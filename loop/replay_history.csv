@@ -1,46 +1,46 @@
 round,timestamp,condition_index,genotype,whorl,readout,predicted,predicted_sd,readout on (1) / off (0),policy,selection
-1,2026-12-19 16:18:06.563361,25,ap2,w2,AP3,0.5,0.5,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.02, best of 20 sealed)"
-1,2026-12-19 16:18:06.563361,26,ap2,w2,PI,0.5,0.5,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.02, best of 20 sealed)"
-1,2026-12-19 16:18:06.563361,27,ap2,w2,AG,0.5384615384615384,0.4985185152621431,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.02, best of 20 sealed)"
-2,2026-12-19 16:18:17.934334,3,WT,w2,AP1,0.6268656716417911,0.4836373655528254,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.16, best of 19 sealed)"
-2,2026-12-19 16:18:17.934334,4,WT,w2,AP3,0.970873786407767,0.1681602725795026,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.16, best of 19 sealed)"
-2,2026-12-19 16:18:17.934334,5,WT,w2,PI,0.970873786407767,0.1681602725795026,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.16, best of 19 sealed)"
-3,2026-12-19 16:18:30.812538,18,35S::AP3+PI,w2,AP1,1.0,0.0,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.16, best of 18 sealed)"
-3,2026-12-19 16:18:30.812538,19,35S::AP3+PI,w2,AG,0.6829268292682927,0.4653361958131442,0.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.16, best of 18 sealed)"
-4,2026-12-19 16:18:41.292363,22,ag,w3,AP1,1.0,0.0,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.04, best of 17 sealed)"
-4,2026-12-19 16:18:41.292363,23,ag,w3,AP3,0.5,0.5,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.04, best of 17 sealed)"
-4,2026-12-19 16:18:41.292363,24,ag,w3,PI,0.5,0.5,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.04, best of 17 sealed)"
-5,2026-12-19 16:18:50.761109,31,lug,w1,AG,0.4406779661016949,0.49646842426701054,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.01, best of 16 sealed)"
-6,2026-12-19 16:19:00.382638,0,WT,w1,AP1,0.6470588235294118,0.47788461203740945,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.12, best of 15 sealed)"
-6,2026-12-19 16:19:00.382638,1,WT,w1,AP3,0.5291005291005291,0.49915244084955573,0.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.12, best of 15 sealed)"
-6,2026-12-19 16:19:00.382638,2,WT,w1,PI,0.5128205128205128,0.4998356074261007,0.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.12, best of 15 sealed)"
-7,2026-12-19 16:19:08.629229,6,WT,w3,AP1,0.6578947368421053,0.4744146415084196,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-7,2026-12-19 16:19:08.629229,7,WT,w3,AP3,0.7874015748031497,0.40914586005564024,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-7,2026-12-19 16:19:08.629229,8,WT,w3,PI,0.7874015748031497,0.40914586005564024,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-7,2026-12-19 16:19:08.629229,9,WT,w3,AG,0.48717948717948717,0.49983560742610067,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-8,2026-12-19 16:19:15.083694,10,WT,w4,AP1,0.5,0.5,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-8,2026-12-19 16:19:15.083694,11,WT,w4,AP3,0.5,0.5,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-8,2026-12-19 16:19:15.083694,12,WT,w4,PI,0.5,0.5,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-8,2026-12-19 16:19:15.083694,13,WT,w4,AG,0.5,0.5,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-9,2026-12-19 16:19:19.561757,42,sup,w4,AP3,0.24242424242424243,0.42854956435548336,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.11, best of 12 sealed)"
-9,2026-12-19 16:19:19.561757,43,sup,w4,PI,0.5085714285714286,0.4999265252137007,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.11, best of 12 sealed)"
-9,2026-12-19 16:19:19.561757,44,sup,w4,AG,1.0,0.0,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.11, best of 12 sealed)"
-10,2026-12-19 16:19:23.193818,14,35S::AP3,w4,PI,0.970873786407767,0.1681602725795026,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-10,2026-12-19 16:19:23.193818,15,35S::AP3,w4,AG,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-11,2026-12-19 16:19:26.487096,16,35S::AP3+PI,w1,AP1,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-11,2026-12-19 16:19:26.487096,17,35S::AP3+PI,w1,AG,0.0,0.0,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-12,2026-12-19 16:19:29.680040,20,35S::AP3+PI,w3,AG,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-13,2026-12-19 16:19:32.761379,21,35S::AP3+PI,w4,AG,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-14,2026-12-19 16:19:35.726148,28,ap3,w2,AP1,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-14,2026-12-19 16:19:35.726148,29,ap3,w2,AG,0.0,0.0,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-15,2026-12-19 16:19:38.399123,30,ap3,w3,AG,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-16,2026-12-19 16:19:40.902854,32,lug,w2,AG,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-17,2026-12-19 16:19:43.116626,33,pi,w2,AP1,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-17,2026-12-19 16:19:43.116626,34,pi,w2,AG,0.0,0.0,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-18,2026-12-19 16:19:44.957363,35,pi,w3,AG,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-19,2026-12-19 16:19:46.692876,36,sup,w1,AP1,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-19,2026-12-19 16:19:46.692876,37,sup,w1,AG,0.0,0.0,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-20,2026-12-19 16:19:47.915366,38,sup,w2,AP1,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-20,2026-12-19 16:19:47.915366,39,sup,w2,AP3,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-20,2026-12-19 16:19:47.915366,40,sup,w2,PI,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
-20,2026-12-19 16:19:47.915366,41,sup,w2,AG,0.0,0.0,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+1,2026-12-19 16:43:23.963856,0,WT,w1,AP1,0.5780346820809249,0.493873048862285,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+1,2026-12-19 16:43:23.963856,1,WT,w1,AP3,0.5,0.5,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+1,2026-12-19 16:43:23.963856,2,WT,w1,PI,0.5,0.5,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+2,2026-12-19 16:43:35.926557,38,sup,w2,AP1,0.8849557522123894,0.3190753341118574,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.10, best of 19 sealed)"
+2,2026-12-19 16:43:35.926557,39,sup,w2,AP3,0.483695652173913,0.4997340975378466,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.10, best of 19 sealed)"
+2,2026-12-19 16:43:35.926557,40,sup,w2,PI,0.5128205128205128,0.4998356074261007,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.10, best of 19 sealed)"
+2,2026-12-19 16:43:35.926557,41,sup,w2,AG,0.5828220858895705,0.49309279257448146,0.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.10, best of 19 sealed)"
+3,2026-12-19 16:43:46.942504,25,ap2,w2,AP3,0.5,0.5,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.12, best of 18 sealed)"
+3,2026-12-19 16:43:46.942504,26,ap2,w2,PI,0.5,0.5,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.12, best of 18 sealed)"
+3,2026-12-19 16:43:46.942504,27,ap2,w2,AG,0.4567901234567901,0.49812940745264234,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.12, best of 18 sealed)"
+4,2026-12-19 16:43:56.964107,3,WT,w2,AP1,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+4,2026-12-19 16:43:56.964107,4,WT,w2,AP3,0.5208333333333334,0.49956578367840826,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+4,2026-12-19 16:43:56.964107,5,WT,w2,PI,0.5208333333333334,0.49956578367840826,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+5,2026-12-19 16:44:05.672116,32,lug,w2,AG,0.4860335195530726,0.4998048993596657,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.08, best of 16 sealed)"
+6,2026-12-19 16:44:13.784910,6,WT,w3,AP1,0.8064516129032258,0.39507899077148034,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+6,2026-12-19 16:44:13.784910,7,WT,w3,AP3,0.5,0.5,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+6,2026-12-19 16:44:13.784910,8,WT,w3,PI,0.5,0.5,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+6,2026-12-19 16:44:13.784910,9,WT,w3,AG,0.40119760479041916,0.4901408845432605,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+7,2026-12-19 16:44:20.878600,10,WT,w4,AP1,0.5,0.5,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+7,2026-12-19 16:44:20.878600,11,WT,w4,AP3,0.5,0.5,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+7,2026-12-19 16:44:20.878600,12,WT,w4,PI,0.5,0.5,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+7,2026-12-19 16:44:20.878600,13,WT,w4,AG,0.5,0.5,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+8,2026-12-19 16:44:25.429471,14,35S::AP3,w4,PI,0.2,0.4,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+8,2026-12-19 16:44:25.429471,15,35S::AP3,w4,AG,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+9,2026-12-19 16:44:29.862217,16,35S::AP3+PI,w1,AP1,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+9,2026-12-19 16:44:29.862217,17,35S::AP3+PI,w1,AG,0.0,0.0,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+10,2026-12-19 16:44:33.574504,18,35S::AP3+PI,w2,AP1,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+10,2026-12-19 16:44:33.574504,19,35S::AP3+PI,w2,AG,0.0,0.0,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+11,2026-12-19 16:44:37.292257,20,35S::AP3+PI,w3,AG,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+12,2026-12-19 16:44:40.862455,21,35S::AP3+PI,w4,AG,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+13,2026-12-19 16:44:44.268352,22,ag,w3,AP1,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+13,2026-12-19 16:44:44.268352,23,ag,w3,AP3,0.5,0.5,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+13,2026-12-19 16:44:44.268352,24,ag,w3,PI,0.5,0.5,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+14,2026-12-19 16:44:47.106486,42,sup,w4,AP3,0.4913294797687861,0.49992481642635034,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.24, best of 7 sealed)"
+14,2026-12-19 16:44:47.106486,43,sup,w4,PI,0.4913294797687861,0.49992481642635034,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.24, best of 7 sealed)"
+14,2026-12-19 16:44:47.106486,44,sup,w4,AG,1.0,0.0,1.0,kernel (discovery),"rules out the most of 100 sampled fitting networks whatever it shows (score 0.24, best of 7 sealed)"
+15,2026-12-19 16:44:49.120916,28,ap3,w2,AP1,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+15,2026-12-19 16:44:49.120916,29,ap3,w2,AG,0.0,0.0,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+16,2026-12-19 16:44:50.789098,30,ap3,w3,AG,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+17,2026-12-19 16:44:52.282241,31,lug,w1,AG,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+18,2026-12-19 16:44:53.438687,33,pi,w2,AP1,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+18,2026-12-19 16:44:53.438687,34,pi,w2,AG,0.0,0.0,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+19,2026-12-19 16:44:54.285493,35,pi,w3,AG,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+20,2026-12-19 16:44:54.967429,36,sup,w1,AP1,1.0,0.0,1.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order
+20,2026-12-19 16:44:54.967429,37,sup,w1,AG,0.0,0.0,0.0,kernel (discovery),every sealed experiment scores 0 on the 100 sampled networks: first in list order

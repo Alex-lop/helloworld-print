@@ -116,22 +116,22 @@
   "WUS -> AG"
  ],
  "kernel": {
-  "laps_to_all": 10,
+  "laps_to_all": 14,
   "proved_per_lap": [
    0,
    0,
    0,
    1,
    1,
-   1,
-   1,
+   2,
    4,
    4,
-   4,
-   7,
-   7,
-   7,
-   7,
+   6,
+   6,
+   6,
+   6,
+   6,
+   6,
    7,
    7,
    7,
@@ -141,26 +141,26 @@
    7
   ],
   "order": [
+   "WT w1",
+   "sup w2",
    "ap2 w2",
    "WT w2",
-   "35S::AP3 35S::PI w2",
-   "ag w3",
-   "lug w1",
-   "WT w1",
+   "lug w2",
    "WT w3",
    "WT w4",
-   "sup w4",
    "35S::AP3 w4",
    "35S::AP3 35S::PI w1",
+   "35S::AP3 35S::PI w2",
    "35S::AP3 35S::PI w3",
    "35S::AP3 35S::PI w4",
+   "ag w3",
+   "sup w4",
    "ap3 w2",
    "ap3 w3",
-   "lug w2",
+   "lug w1",
    "pi w2",
    "pi w3",
-   "sup w1",
-   "sup w2"
+   "sup w1"
   ],
   "solver_seeds": [
    0,
@@ -171,89 +171,45 @@
    5
   ],
   "laps_to_all_per_solver_seed": [
-   10,
-   16,
-   10,
-   9,
    14,
-   17
+   9,
+   10,
+   13,
+   9,
+   15
   ],
-  "laps_to_all_median_over_seeds": 12.0,
+  "laps_to_all_median_over_seeds": 11.5,
   "order_per_solver_seed": [
    [
+    "WT w1",
+    "sup w2",
     "ap2 w2",
     "WT w2",
-    "35S::AP3 35S::PI w2",
-    "ag w3",
-    "lug w1",
-    "WT w1",
-    "WT w3",
-    "WT w4",
-    "sup w4",
-    "35S::AP3 w4",
-    "35S::AP3 35S::PI w1",
-    "35S::AP3 35S::PI w3",
-    "35S::AP3 35S::PI w4",
-    "ap3 w2",
-    "ap3 w3",
     "lug w2",
-    "pi w2",
-    "pi w3",
-    "sup w1",
-    "sup w2"
-   ],
-   [
-    "ap2 w2",
-    "WT w1",
-    "35S::AP3 35S::PI w2",
-    "lug w1",
-    "WT w2",
-    "35S::AP3 35S::PI w1",
     "WT w3",
     "WT w4",
     "35S::AP3 w4",
-    "35S::AP3 35S::PI w3",
-    "35S::AP3 35S::PI w4",
-    "ag w3",
-    "ap3 w2",
-    "ap3 w3",
-    "lug w2",
-    "sup w4",
-    "pi w2",
-    "pi w3",
-    "sup w1",
-    "sup w2"
-   ],
-   [
-    "WT w3",
-    "ag w3",
-    "WT w1",
-    "lug w1",
-    "WT w2",
-    "ap2 w2",
-    "WT w4",
-    "35S::AP3 w4",
     "35S::AP3 35S::PI w1",
-    "sup w4",
     "35S::AP3 35S::PI w2",
     "35S::AP3 35S::PI w3",
     "35S::AP3 35S::PI w4",
+    "ag w3",
+    "sup w4",
     "ap3 w2",
     "ap3 w3",
-    "lug w2",
+    "lug w1",
     "pi w2",
     "pi w3",
-    "sup w1",
-    "sup w2"
+    "sup w1"
    ],
    [
     "WT w3",
-    "ag w3",
     "WT w1",
-    "lug w1",
     "WT w2",
     "ap2 w2",
+    "lug w1",
     "WT w4",
+    "ag w3",
     "sup w4",
     "35S::AP3 w4",
     "35S::AP3 35S::PI w1",
@@ -269,20 +225,20 @@
     "sup w2"
    ],
    [
-    "WT w1",
-    "lug w1",
     "ap2 w2",
-    "35S::AP3 35S::PI w1",
     "WT w2",
-    "WT w3",
-    "WT w4",
-    "35S::AP3 w4",
     "35S::AP3 35S::PI w2",
+    "WT w1",
+    "WT w3",
+    "lug w1",
+    "ag w3",
+    "WT w4",
+    "sup w4",
+    "35S::AP3 w4",
+    "35S::AP3 35S::PI w1",
     "35S::AP3 35S::PI w3",
     "35S::AP3 35S::PI w4",
-    "ag w3",
     "ap3 w2",
-    "sup w4",
     "ap3 w3",
     "lug w2",
     "pi w2",
@@ -292,12 +248,35 @@
    ],
    [
     "WT w1",
+    "ap2 w2",
     "lug w1",
+    "35S::AP3 35S::PI w1",
+    "WT w2",
+    "35S::AP3 35S::PI w2",
     "WT w3",
     "ag w3",
+    "WT w4",
+    "35S::AP3 w4",
+    "35S::AP3 35S::PI w3",
+    "35S::AP3 35S::PI w4",
+    "sup w4",
+    "ap3 w2",
+    "ap3 w3",
+    "lug w2",
+    "pi w2",
+    "pi w3",
+    "sup w1",
+    "sup w2"
+   ],
+   [
+    "WT w3",
+    "ag w3",
+    "WT w1",
+    "lug w1",
     "WT w2",
     "ap2 w2",
     "WT w4",
+    "sup w4",
     "35S::AP3 w4",
     "35S::AP3 35S::PI w1",
     "35S::AP3 35S::PI w2",
@@ -307,13 +286,34 @@
     "ap3 w3",
     "lug w2",
     "pi w2",
+    "pi w3",
+    "sup w1",
+    "sup w2"
+   ],
+   [
+    "WT w1",
+    "WT w2",
+    "35S::AP3 35S::PI w2",
+    "ap2 w2",
+    "WT w3",
+    "lug w1",
+    "WT w4",
+    "35S::AP3 w4",
+    "35S::AP3 35S::PI w1",
+    "35S::AP3 35S::PI w3",
+    "ag w3",
+    "35S::AP3 35S::PI w4",
+    "ap3 w2",
+    "ap3 w3",
     "sup w4",
+    "lug w2",
+    "pi w2",
     "pi w3",
     "sup w1",
     "sup w2"
    ]
   ],
-  "zero_score_laps": 13,
+  "zero_score_laps": 16,
   "networks_left_per_lap": null,
   "networks_left_labels": null,
   "networks_left_cap": 100000,
@@ -322,52 +322,54 @@
     "lap": 1,
     "plate": 1,
     "column": 1,
-    "experiment": "ap2 w2",
-    "genotype": "ap2",
-    "whorl": "w2",
-    "score": 0.02,
-    "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.02, best of 20 sealed)",
+    "experiment": "WT w1",
+    "genotype": "WT",
+    "whorl": "w1",
+    "score": 0.0,
+    "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
     "wells": [
      {
       "well": "A1",
-      "index": 25,
-      "readout": "AP3",
-      "predicted_on": 0.5,
-      "predicted_sd": 0.5,
+      "index": 0,
+      "readout": "AP1",
+      "predicted_on": 0.578,
+      "predicted_sd": 0.494,
       "measured": 1,
       "pmids": [
-       "1685111"
+       "1359429"
       ],
       "sentences": [
-       "New mutations at the APETALA2 locus, ap2-2, ap2-8 and ap2-9, cause homeotic conversions in the outer two whorls: sepals to carpels (or leaves) and petals to stamens."
+       "APETALA1 RNA is uniformly expressed in young flower primordia, and later becomes localized to sepals and petals."
       ]
      },
      {
       "well": "B1",
-      "index": 26,
-      "readout": "PI",
+      "index": 1,
+      "readout": "AP3",
       "predicted_on": 0.5,
       "predicted_sd": 0.5,
-      "measured": 1,
+      "measured": 0,
       "pmids": [
-       "1685111"
+       "1352237",
+       "12096822"
       ],
       "sentences": [
-       "New mutations at the APETALA2 locus, ap2-2, ap2-8 and ap2-9, cause homeotic conversions in the outer two whorls: sepals to carpels (or leaves) and petals to stamens."
+       "In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.",
+       "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens."
       ]
      },
      {
       "well": "C1",
-      "index": 27,
-      "readout": "AG",
-      "predicted_on": 0.538,
-      "predicted_sd": 0.499,
-      "measured": 1,
+      "index": 2,
+      "readout": "PI",
+      "predicted_on": 0.5,
+      "predicted_sd": 0.5,
+      "measured": 0,
       "pmids": [
-       "1685111"
+       "12096822"
       ],
       "sentences": [
-       "New mutations at the APETALA2 locus, ap2-2, ap2-8 and ap2-9, cause homeotic conversions in the outer two whorls: sepals to carpels (or leaves) and petals to stamens."
+       "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens."
       ]
      }
     ],
@@ -383,7 +385,7 @@
     ],
     "note": null,
     "oracle_calls": 3,
-    "timestamp": "2026-12-19 16:18:06.563361",
+    "timestamp": "2026-12-19 16:43:23.963856",
     "proved_so_far": [],
     "newly_proved": []
    },
@@ -391,58 +393,66 @@
     "lap": 2,
     "plate": 1,
     "column": 2,
-    "experiment": "WT w2",
-    "genotype": "WT",
+    "experiment": "sup w2",
+    "genotype": "sup",
     "whorl": "w2",
-    "score": 0.16,
-    "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.16, best of 19 sealed)",
+    "score": 0.1,
+    "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.10, best of 19 sealed)",
     "wells": [
      {
       "well": "A2",
-      "index": 3,
+      "index": 38,
       "readout": "AP1",
-      "predicted_on": 0.627,
-      "predicted_sd": 0.484,
+      "predicted_on": 0.885,
+      "predicted_sd": 0.319,
       "measured": 1,
       "pmids": [
-       "1359429"
+       "12324589"
       ],
       "sentences": [
-       "APETALA1 RNA is uniformly expressed in young flower primordia, and later becomes localized to sepals and petals."
+       "The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs."
       ]
      },
      {
       "well": "B2",
-      "index": 4,
+      "index": 39,
       "readout": "AP3",
-      "predicted_on": 0.971,
-      "predicted_sd": 0.168,
+      "predicted_on": 0.484,
+      "predicted_sd": 0.5,
       "measured": 1,
       "pmids": [
-       "9161038",
-       "1352237",
-       "1346756",
-       "12096822"
+       "12324589"
       ],
       "sentences": [
-       "In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.",
-       "In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.",
-       "The homeotic gene APETALA3 of Arabidopsis thaliana encodes a MADS box and is expressed in petals and stamens.",
-       "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens."
+       "The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs."
       ]
      },
      {
       "well": "C2",
-      "index": 5,
+      "index": 40,
       "readout": "PI",
-      "predicted_on": 0.971,
-      "predicted_sd": 0.168,
+      "predicted_on": 0.513,
+      "predicted_sd": 0.5,
       "measured": 1,
       "pmids": [
-       "12096822"
+       "12324589"
       ],
       "sentences": [
-       "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens."
+       "The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs."
+      ]
+     },
+     {
+      "well": "D2",
+      "index": 41,
+      "readout": "AG",
+      "predicted_on": 0.583,
+      "predicted_sd": 0.493,
+      "measured": 0,
+      "pmids": [
+       "12324589"
+      ],
+      "sentences": [
+       "The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs."
       ]
      }
     ],
@@ -457,8 +467,8 @@
      }
     ],
     "note": null,
-    "oracle_calls": 6,
-    "timestamp": "2026-12-19 16:18:17.934334",
+    "oracle_calls": 7,
+    "timestamp": "2026-12-19 16:43:35.926557",
     "proved_so_far": [],
     "newly_proved": []
    },
@@ -466,38 +476,52 @@
     "lap": 3,
     "plate": 1,
     "column": 3,
-    "experiment": "35S::AP3 35S::PI w2",
-    "genotype": "35S::AP3+PI",
+    "experiment": "ap2 w2",
+    "genotype": "ap2",
     "whorl": "w2",
-    "score": 0.16,
-    "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.16, best of 18 sealed)",
+    "score": 0.12,
+    "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.12, best of 18 sealed)",
     "wells": [
      {
       "well": "A3",
-      "index": 18,
-      "readout": "AP1",
-      "predicted_on": 1.0,
-      "predicted_sd": 0.0,
+      "index": 25,
+      "readout": "AP3",
+      "predicted_on": 0.5,
+      "predicted_sd": 0.5,
       "measured": 1,
       "pmids": [
-       "8565821"
+       "1685111"
       ],
       "sentences": [
-       "Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens."
+       "New mutations at the APETALA2 locus, ap2-2, ap2-8 and ap2-9, cause homeotic conversions in the outer two whorls: sepals to carpels (or leaves) and petals to stamens."
       ]
      },
      {
       "well": "B3",
-      "index": 19,
-      "readout": "AG",
-      "predicted_on": 0.683,
-      "predicted_sd": 0.465,
-      "measured": 0,
+      "index": 26,
+      "readout": "PI",
+      "predicted_on": 0.5,
+      "predicted_sd": 0.5,
+      "measured": 1,
       "pmids": [
-       "8565821"
+       "1685111"
       ],
       "sentences": [
-       "Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens."
+       "New mutations at the APETALA2 locus, ap2-2, ap2-8 and ap2-9, cause homeotic conversions in the outer two whorls: sepals to carpels (or leaves) and petals to stamens."
+      ]
+     },
+     {
+      "well": "C3",
+      "index": 27,
+      "readout": "AG",
+      "predicted_on": 0.457,
+      "predicted_sd": 0.498,
+      "measured": 1,
+      "pmids": [
+       "1685111"
+      ],
+      "sentences": [
+       "New mutations at the APETALA2 locus, ap2-2, ap2-8 and ap2-9, cause homeotic conversions in the outer two whorls: sepals to carpels (or leaves) and petals to stamens."
       ]
      }
     ],
@@ -512,8 +536,8 @@
      }
     ],
     "note": null,
-    "oracle_calls": 8,
-    "timestamp": "2026-12-19 16:18:30.812538",
+    "oracle_calls": 10,
+    "timestamp": "2026-12-19 16:43:46.942504",
     "proved_so_far": [
      "AP2 -| AG"
     ],
@@ -533,64 +557,58 @@
     "lap": 4,
     "plate": 1,
     "column": 4,
-    "experiment": "ag w3",
-    "genotype": "ag",
-    "whorl": "w3",
-    "score": 0.04,
-    "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.04, best of 17 sealed)",
+    "experiment": "WT w2",
+    "genotype": "WT",
+    "whorl": "w2",
+    "score": 0.0,
+    "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
     "wells": [
      {
       "well": "A4",
-      "index": 22,
+      "index": 3,
       "readout": "AP1",
       "predicted_on": 1.0,
       "predicted_sd": 0.0,
       "measured": 1,
       "pmids": [
-       "1685111",
-       "1726485",
-       "7549481"
+       "1359429"
       ],
       "sentences": [
-       "The AGAMOUS mutations, ag-2 and ag-3, affect the third and fourth whorls and cause petals to develop instead of stamens and another flower to arise in place of the gynoecium.",
-       "Petals develop in the third floral whorl rather than the normal stamens, and the cells that would normally develop into the fourth whorl gynoecium behave as if they constituted an ag flower primordium.",
-       "In previously described ag mutants, the third whorl stamens are replaced by petals, and the fourth whorl is replaced by another (mutant) flower."
+       "APETALA1 RNA is uniformly expressed in young flower primordia, and later becomes localized to sepals and petals."
       ]
      },
      {
       "well": "B4",
-      "index": 23,
+      "index": 4,
       "readout": "AP3",
-      "predicted_on": 0.5,
+      "predicted_on": 0.521,
       "predicted_sd": 0.5,
       "measured": 1,
       "pmids": [
-       "1685111",
-       "1726485",
-       "7549481"
+       "9161038",
+       "1352237",
+       "1346756",
+       "12096822"
       ],
       "sentences": [
-       "The AGAMOUS mutations, ag-2 and ag-3, affect the third and fourth whorls and cause petals to develop instead of stamens and another flower to arise in place of the gynoecium.",
-       "Petals develop in the third floral whorl rather than the normal stamens, and the cells that would normally develop into the fourth whorl gynoecium behave as if they constituted an ag flower primordium.",
-       "In previously described ag mutants, the third whorl stamens are replaced by petals, and the fourth whorl is replaced by another (mutant) flower."
+       "In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.",
+       "In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.",
+       "The homeotic gene APETALA3 of Arabidopsis thaliana encodes a MADS box and is expressed in petals and stamens.",
+       "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens."
       ]
      },
      {
       "well": "C4",
-      "index": 24,
+      "index": 5,
       "readout": "PI",
-      "predicted_on": 0.5,
+      "predicted_on": 0.521,
       "predicted_sd": 0.5,
       "measured": 1,
       "pmids": [
-       "1685111",
-       "1726485",
-       "7549481"
+       "12096822"
       ],
       "sentences": [
-       "The AGAMOUS mutations, ag-2 and ag-3, affect the third and fourth whorls and cause petals to develop instead of stamens and another flower to arise in place of the gynoecium.",
-       "Petals develop in the third floral whorl rather than the normal stamens, and the cells that would normally develop into the fourth whorl gynoecium behave as if they constituted an ag flower primordium.",
-       "In previously described ag mutants, the third whorl stamens are replaced by petals, and the fourth whorl is replaced by another (mutant) flower."
+       "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens."
       ]
      }
     ],
@@ -605,8 +623,8 @@
      }
     ],
     "note": null,
-    "oracle_calls": 11,
-    "timestamp": "2026-12-19 16:18:41.292363",
+    "oracle_calls": 13,
+    "timestamp": "2026-12-19 16:43:56.964107",
     "proved_so_far": [
      "AP2 -| AG"
     ],
@@ -616,18 +634,18 @@
     "lap": 5,
     "plate": 1,
     "column": 5,
-    "experiment": "lug w1",
+    "experiment": "lug w2",
     "genotype": "lug",
-    "whorl": "w1",
-    "score": 0.01,
-    "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.01, best of 16 sealed)",
+    "whorl": "w2",
+    "score": 0.08,
+    "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.08, best of 16 sealed)",
     "wells": [
      {
       "well": "A5",
-      "index": 31,
+      "index": 32,
       "readout": "AG",
-      "predicted_on": 0.441,
-      "predicted_sd": 0.496,
+      "predicted_on": 0.486,
+      "predicted_sd": 0.5,
       "measured": 1,
       "pmids": [
        "11058164"
@@ -648,90 +666,28 @@
      }
     ],
     "note": null,
-    "oracle_calls": 12,
-    "timestamp": "2026-12-19 16:18:50.761109",
+    "oracle_calls": 14,
+    "timestamp": "2026-12-19 16:44:05.672116",
     "proved_so_far": [
+     "LUG -| AG",
      "AP2 -| AG"
     ],
-    "newly_proved": []
+    "newly_proved": [
+     {
+      "interaction": "LUG -| AG",
+      "kind": "required",
+      "lean_checked": true,
+      "files": [
+       "cert_replay/LUG_AG.cnf",
+       "cert_replay/LUG_AG.lrat"
+      ]
+     }
+    ]
    },
    {
     "lap": 6,
     "plate": 1,
     "column": 6,
-    "experiment": "WT w1",
-    "genotype": "WT",
-    "whorl": "w1",
-    "score": 0.12,
-    "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.12, best of 15 sealed)",
-    "wells": [
-     {
-      "well": "A6",
-      "index": 0,
-      "readout": "AP1",
-      "predicted_on": 0.647,
-      "predicted_sd": 0.478,
-      "measured": 1,
-      "pmids": [
-       "1359429"
-      ],
-      "sentences": [
-       "APETALA1 RNA is uniformly expressed in young flower primordia, and later becomes localized to sepals and petals."
-      ]
-     },
-     {
-      "well": "B6",
-      "index": 1,
-      "readout": "AP3",
-      "predicted_on": 0.529,
-      "predicted_sd": 0.499,
-      "measured": 0,
-      "pmids": [
-       "1352237",
-       "12096822"
-      ],
-      "sentences": [
-       "In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.",
-       "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens."
-      ]
-     },
-     {
-      "well": "C6",
-      "index": 2,
-      "readout": "PI",
-      "predicted_on": 0.513,
-      "predicted_sd": 0.5,
-      "measured": 0,
-      "pmids": [
-       "12096822"
-      ],
-      "sentences": [
-       "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens."
-      ]
-     }
-    ],
-    "controls": [
-     {
-      "well": "G6",
-      "note": "negative control (blank)"
-     },
-     {
-      "well": "H6",
-      "note": "positive control (reference)"
-     }
-    ],
-    "note": null,
-    "oracle_calls": 15,
-    "timestamp": "2026-12-19 16:19:00.382638",
-    "proved_so_far": [
-     "AP2 -| AG"
-    ],
-    "newly_proved": []
-   },
-   {
-    "lap": 7,
-    "plate": 1,
-    "column": 7,
     "experiment": "WT w3",
     "genotype": "WT",
     "whorl": "w3",
@@ -739,11 +695,11 @@
     "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
     "wells": [
      {
-      "well": "A7",
+      "well": "A6",
       "index": 6,
       "readout": "AP1",
-      "predicted_on": 0.658,
-      "predicted_sd": 0.474,
+      "predicted_on": 0.806,
+      "predicted_sd": 0.395,
       "measured": 0,
       "pmids": [
        "7506995"
@@ -753,11 +709,11 @@
       ]
      },
      {
-      "well": "B7",
+      "well": "B6",
       "index": 7,
       "readout": "AP3",
-      "predicted_on": 0.787,
-      "predicted_sd": 0.409,
+      "predicted_on": 0.5,
+      "predicted_sd": 0.5,
       "measured": 1,
       "pmids": [
        "9161038",
@@ -773,11 +729,11 @@
       ]
      },
      {
-      "well": "C7",
+      "well": "C6",
       "index": 8,
       "readout": "PI",
-      "predicted_on": 0.787,
-      "predicted_sd": 0.409,
+      "predicted_on": 0.5,
+      "predicted_sd": 0.5,
       "measured": 1,
       "pmids": [
        "12096822"
@@ -787,10 +743,121 @@
       ]
      },
      {
-      "well": "D7",
+      "well": "D6",
       "index": 9,
       "readout": "AG",
-      "predicted_on": 0.487,
+      "predicted_on": 0.401,
+      "predicted_sd": 0.49,
+      "measured": 1,
+      "pmids": [
+       "9161038",
+       "1726485"
+      ],
+      "sentences": [
+       "In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.",
+       "In contrast to the early expression pattern, later in flower development, AG RNA is restricted to specific cell types within the stamens and carpels as cellular differentiation occurs in those organs."
+      ]
+     }
+    ],
+    "controls": [
+     {
+      "well": "G6",
+      "note": "negative control (blank)"
+     },
+     {
+      "well": "H6",
+      "note": "positive control (reference)"
+     }
+    ],
+    "note": null,
+    "oracle_calls": 18,
+    "timestamp": "2026-12-19 16:44:13.784910",
+    "proved_so_far": [
+     "LUG -| AG",
+     "AP2 -| AG",
+     "WUS -> AG",
+     "AG -| AP1"
+    ],
+    "newly_proved": [
+     {
+      "interaction": "WUS -> AG",
+      "kind": "required",
+      "lean_checked": true,
+      "files": [
+       "cert_replay/WUS_AG.cnf",
+       "cert_replay/WUS_AG.lrat"
+      ]
+     },
+     {
+      "interaction": "AG -| AP1",
+      "kind": "required",
+      "lean_checked": true,
+      "files": [
+       "cert_replay/AG_AP1.cnf",
+       "cert_replay/AG_AP1.lrat"
+      ]
+     }
+    ]
+   },
+   {
+    "lap": 7,
+    "plate": 1,
+    "column": 7,
+    "experiment": "WT w4",
+    "genotype": "WT",
+    "whorl": "w4",
+    "score": 0.0,
+    "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+    "wells": [
+     {
+      "well": "A7",
+      "index": 10,
+      "readout": "AP1",
+      "predicted_on": 0.5,
+      "predicted_sd": 0.5,
+      "measured": 0,
+      "pmids": [
+       "7506995"
+      ],
+      "sentences": [
+       "Later in development, AP1 RNA is excluded from cells that will give rise to the two inner whorls of organs."
+      ]
+     },
+     {
+      "well": "B7",
+      "index": 11,
+      "readout": "AP3",
+      "predicted_on": 0.5,
+      "predicted_sd": 0.5,
+      "measured": 0,
+      "pmids": [
+       "1352237",
+       "12096822"
+      ],
+      "sentences": [
+       "In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.",
+       "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens."
+      ]
+     },
+     {
+      "well": "C7",
+      "index": 12,
+      "readout": "PI",
+      "predicted_on": 0.5,
+      "predicted_sd": 0.5,
+      "measured": 0,
+      "pmids": [
+       "12096822"
+      ],
+      "sentences": [
+       "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens."
+      ]
+     },
+     {
+      "well": "D7",
+      "index": 13,
+      "readout": "AG",
+      "predicted_on": 0.5,
       "predicted_sd": 0.5,
       "measured": 1,
       "pmids": [
@@ -814,222 +881,20 @@
      }
     ],
     "note": null,
-    "oracle_calls": 19,
-    "timestamp": "2026-12-19 16:19:08.629229",
+    "oracle_calls": 22,
+    "timestamp": "2026-12-19 16:44:20.878600",
     "proved_so_far": [
      "LUG -| AG",
      "AP2 -| AG",
      "WUS -> AG",
      "AG -| AP1"
     ],
-    "newly_proved": [
-     {
-      "interaction": "LUG -| AG",
-      "kind": "required",
-      "lean_checked": true,
-      "files": [
-       "cert_replay/LUG_AG.cnf",
-       "cert_replay/LUG_AG.lrat"
-      ]
-     },
-     {
-      "interaction": "WUS -> AG",
-      "kind": "required",
-      "lean_checked": true,
-      "files": [
-       "cert_replay/WUS_AG.cnf",
-       "cert_replay/WUS_AG.lrat"
-      ]
-     },
-     {
-      "interaction": "AG -| AP1",
-      "kind": "required",
-      "lean_checked": true,
-      "files": [
-       "cert_replay/AG_AP1.cnf",
-       "cert_replay/AG_AP1.lrat"
-      ]
-     }
-    ]
+    "newly_proved": []
    },
    {
     "lap": 8,
     "plate": 1,
     "column": 8,
-    "experiment": "WT w4",
-    "genotype": "WT",
-    "whorl": "w4",
-    "score": 0.0,
-    "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
-    "wells": [
-     {
-      "well": "A8",
-      "index": 10,
-      "readout": "AP1",
-      "predicted_on": 0.5,
-      "predicted_sd": 0.5,
-      "measured": 0,
-      "pmids": [
-       "7506995"
-      ],
-      "sentences": [
-       "Later in development, AP1 RNA is excluded from cells that will give rise to the two inner whorls of organs."
-      ]
-     },
-     {
-      "well": "B8",
-      "index": 11,
-      "readout": "AP3",
-      "predicted_on": 0.5,
-      "predicted_sd": 0.5,
-      "measured": 0,
-      "pmids": [
-       "1352237",
-       "12096822"
-      ],
-      "sentences": [
-       "In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.",
-       "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens."
-      ]
-     },
-     {
-      "well": "C8",
-      "index": 12,
-      "readout": "PI",
-      "predicted_on": 0.5,
-      "predicted_sd": 0.5,
-      "measured": 0,
-      "pmids": [
-       "12096822"
-      ],
-      "sentences": [
-       "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens."
-      ]
-     },
-     {
-      "well": "D8",
-      "index": 13,
-      "readout": "AG",
-      "predicted_on": 0.5,
-      "predicted_sd": 0.5,
-      "measured": 1,
-      "pmids": [
-       "9161038",
-       "1726485"
-      ],
-      "sentences": [
-       "In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.",
-       "In contrast to the early expression pattern, later in flower development, AG RNA is restricted to specific cell types within the stamens and carpels as cellular differentiation occurs in those organs."
-      ]
-     }
-    ],
-    "controls": [
-     {
-      "well": "G8",
-      "note": "negative control (blank)"
-     },
-     {
-      "well": "H8",
-      "note": "positive control (reference)"
-     }
-    ],
-    "note": null,
-    "oracle_calls": 23,
-    "timestamp": "2026-12-19 16:19:15.083694",
-    "proved_so_far": [
-     "LUG -| AG",
-     "AP2 -| AG",
-     "WUS -> AG",
-     "AG -| AP1"
-    ],
-    "newly_proved": []
-   },
-   {
-    "lap": 9,
-    "plate": 1,
-    "column": 9,
-    "experiment": "sup w4",
-    "genotype": "sup",
-    "whorl": "w4",
-    "score": 0.11,
-    "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.11, best of 12 sealed)",
-    "wells": [
-     {
-      "well": "A9",
-      "index": 42,
-      "readout": "AP3",
-      "predicted_on": 0.242,
-      "predicted_sd": 0.429,
-      "measured": 1,
-      "pmids": [
-       "1352237"
-      ],
-      "sentences": [
-       "In contrast, in superman flowers, APETALA3 expression expands to include most of the cells that would normally constitute the fourth whorl."
-      ]
-     },
-     {
-      "well": "B9",
-      "index": 43,
-      "readout": "PI",
-      "predicted_on": 0.509,
-      "predicted_sd": 0.5,
-      "measured": 1,
-      "pmids": [
-       "1352237",
-       "12324589",
-       "7477325"
-      ],
-      "sentences": [
-       "We describe a locus, SUPERMAN, mutations in which result in extra stamens developing at the expense of the central carpels in the Arabidopsis thaliana flower.",
-       "The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs.",
-       "Recessive mutations cause extra stamens to form interior to the normal third whorl stamens, at the expense of fourth whorl carpel development."
-      ]
-     },
-     {
-      "well": "C9",
-      "index": 44,
-      "readout": "AG",
-      "predicted_on": 1.0,
-      "predicted_sd": 0.0,
-      "measured": 1,
-      "pmids": [
-       "1352237",
-       "12324589",
-       "7477325"
-      ],
-      "sentences": [
-       "We describe a locus, SUPERMAN, mutations in which result in extra stamens developing at the expense of the central carpels in the Arabidopsis thaliana flower.",
-       "The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs.",
-       "Recessive mutations cause extra stamens to form interior to the normal third whorl stamens, at the expense of fourth whorl carpel development."
-      ]
-     }
-    ],
-    "controls": [
-     {
-      "well": "G9",
-      "note": "negative control (blank)"
-     },
-     {
-      "well": "H9",
-      "note": "positive control (reference)"
-     }
-    ],
-    "note": null,
-    "oracle_calls": 26,
-    "timestamp": "2026-12-19 16:19:19.561757",
-    "proved_so_far": [
-     "LUG -| AG",
-     "AP2 -| AG",
-     "WUS -> AG",
-     "AG -| AP1"
-    ],
-    "newly_proved": []
-   },
-   {
-    "lap": 10,
-    "plate": 1,
-    "column": 10,
     "experiment": "35S::AP3 w4",
     "genotype": "35S::AP3",
     "whorl": "w4",
@@ -1037,11 +902,11 @@
     "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
     "wells": [
      {
-      "well": "A10",
+      "well": "A8",
       "index": 14,
       "readout": "PI",
-      "predicted_on": 0.971,
-      "predicted_sd": 0.168,
+      "predicted_on": 0.2,
+      "predicted_sd": 0.4,
       "measured": 1,
       "pmids": [
        "7907276"
@@ -1051,7 +916,7 @@
       ]
      },
      {
-      "well": "B10",
+      "well": "B8",
       "index": 15,
       "readout": "AG",
       "predicted_on": 1.0,
@@ -1067,20 +932,19 @@
     ],
     "controls": [
      {
-      "well": "G10",
+      "well": "G8",
       "note": "negative control (blank)"
      },
      {
-      "well": "H10",
+      "well": "H8",
       "note": "positive control (reference)"
      }
     ],
     "note": null,
-    "oracle_calls": 28,
-    "timestamp": "2026-12-19 16:19:23.193818",
+    "oracle_calls": 24,
+    "timestamp": "2026-12-19 16:44:25.429471",
     "proved_so_far": [
      "LUG -| AG",
-     "SUP -| AP3",
      "UFO -> AP3",
      "AP2 -| AG",
      "AP3 -> PI",
@@ -1088,15 +952,6 @@
      "AG -| AP1"
     ],
     "newly_proved": [
-     {
-      "interaction": "SUP -| AP3",
-      "kind": "required",
-      "lean_checked": true,
-      "files": [
-       "cert_replay/SUP_AP3.cnf",
-       "cert_replay/SUP_AP3.lrat"
-      ]
-     },
      {
       "interaction": "UFO -> AP3",
       "kind": "required",
@@ -1118,9 +973,9 @@
     ]
    },
    {
-    "lap": 11,
+    "lap": 9,
     "plate": 1,
-    "column": 11,
+    "column": 9,
     "experiment": "35S::AP3 35S::PI w1",
     "genotype": "35S::AP3+PI",
     "whorl": "w1",
@@ -1128,7 +983,7 @@
     "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
     "wells": [
      {
-      "well": "A11",
+      "well": "A9",
       "index": 16,
       "readout": "AP1",
       "predicted_on": 1.0,
@@ -1142,12 +997,122 @@
       ]
      },
      {
-      "well": "B11",
+      "well": "B9",
       "index": 17,
       "readout": "AG",
       "predicted_on": 0.0,
       "predicted_sd": 0.0,
       "measured": 0,
+      "pmids": [
+       "8565821"
+      ],
+      "sentences": [
+       "Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens."
+      ]
+     }
+    ],
+    "controls": [
+     {
+      "well": "G9",
+      "note": "negative control (blank)"
+     },
+     {
+      "well": "H9",
+      "note": "positive control (reference)"
+     }
+    ],
+    "note": null,
+    "oracle_calls": 26,
+    "timestamp": "2026-12-19 16:44:29.862217",
+    "proved_so_far": [
+     "LUG -| AG",
+     "UFO -> AP3",
+     "AP2 -| AG",
+     "AP3 -> PI",
+     "WUS -> AG",
+     "AG -| AP1"
+    ],
+    "newly_proved": []
+   },
+   {
+    "lap": 10,
+    "plate": 1,
+    "column": 10,
+    "experiment": "35S::AP3 35S::PI w2",
+    "genotype": "35S::AP3+PI",
+    "whorl": "w2",
+    "score": 0.0,
+    "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+    "wells": [
+     {
+      "well": "A10",
+      "index": 18,
+      "readout": "AP1",
+      "predicted_on": 1.0,
+      "predicted_sd": 0.0,
+      "measured": 1,
+      "pmids": [
+       "8565821"
+      ],
+      "sentences": [
+       "Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens."
+      ]
+     },
+     {
+      "well": "B10",
+      "index": 19,
+      "readout": "AG",
+      "predicted_on": 0.0,
+      "predicted_sd": 0.0,
+      "measured": 0,
+      "pmids": [
+       "8565821"
+      ],
+      "sentences": [
+       "Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens."
+      ]
+     }
+    ],
+    "controls": [
+     {
+      "well": "G10",
+      "note": "negative control (blank)"
+     },
+     {
+      "well": "H10",
+      "note": "positive control (reference)"
+     }
+    ],
+    "note": null,
+    "oracle_calls": 28,
+    "timestamp": "2026-12-19 16:44:33.574504",
+    "proved_so_far": [
+     "LUG -| AG",
+     "UFO -> AP3",
+     "AP2 -| AG",
+     "AP3 -> PI",
+     "WUS -> AG",
+     "AG -| AP1"
+    ],
+    "newly_proved": []
+   },
+   {
+    "lap": 11,
+    "plate": 1,
+    "column": 11,
+    "experiment": "35S::AP3 35S::PI w3",
+    "genotype": "35S::AP3+PI",
+    "whorl": "w3",
+    "score": 0.0,
+    "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+    "wells": [
+     {
+      "well": "A11",
+      "index": 20,
+      "readout": "AG",
+      "predicted_on": 1.0,
+      "predicted_sd": 0.0,
+      "measured": 1,
       "pmids": [
        "8565821"
       ],
@@ -1167,11 +1132,10 @@
      }
     ],
     "note": null,
-    "oracle_calls": 30,
-    "timestamp": "2026-12-19 16:19:26.487096",
+    "oracle_calls": 29,
+    "timestamp": "2026-12-19 16:44:37.292257",
     "proved_so_far": [
      "LUG -| AG",
-     "SUP -| AP3",
      "UFO -> AP3",
      "AP2 -| AG",
      "AP3 -> PI",
@@ -1184,15 +1148,15 @@
     "lap": 12,
     "plate": 1,
     "column": 12,
-    "experiment": "35S::AP3 35S::PI w3",
+    "experiment": "35S::AP3 35S::PI w4",
     "genotype": "35S::AP3+PI",
-    "whorl": "w3",
+    "whorl": "w4",
     "score": 0.0,
     "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
     "wells": [
      {
       "well": "A12",
-      "index": 20,
+      "index": 21,
       "readout": "AG",
       "predicted_on": 1.0,
       "predicted_sd": 0.0,
@@ -1216,11 +1180,10 @@
      }
     ],
     "note": null,
-    "oracle_calls": 31,
-    "timestamp": "2026-12-19 16:19:29.680040",
+    "oracle_calls": 30,
+    "timestamp": "2026-12-19 16:44:40.862455",
     "proved_so_far": [
      "LUG -| AG",
-     "SUP -| AP3",
      "UFO -> AP3",
      "AP2 -| AG",
      "AP3 -> PI",
@@ -1233,24 +1196,64 @@
     "lap": 13,
     "plate": 2,
     "column": 1,
-    "experiment": "35S::AP3 35S::PI w4",
-    "genotype": "35S::AP3+PI",
-    "whorl": "w4",
+    "experiment": "ag w3",
+    "genotype": "ag",
+    "whorl": "w3",
     "score": 0.0,
     "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
     "wells": [
      {
       "well": "A1",
-      "index": 21,
-      "readout": "AG",
+      "index": 22,
+      "readout": "AP1",
       "predicted_on": 1.0,
       "predicted_sd": 0.0,
       "measured": 1,
       "pmids": [
-       "8565821"
+       "1685111",
+       "1726485",
+       "7549481"
       ],
       "sentences": [
-       "Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens."
+       "The AGAMOUS mutations, ag-2 and ag-3, affect the third and fourth whorls and cause petals to develop instead of stamens and another flower to arise in place of the gynoecium.",
+       "Petals develop in the third floral whorl rather than the normal stamens, and the cells that would normally develop into the fourth whorl gynoecium behave as if they constituted an ag flower primordium.",
+       "In previously described ag mutants, the third whorl stamens are replaced by petals, and the fourth whorl is replaced by another (mutant) flower."
+      ]
+     },
+     {
+      "well": "B1",
+      "index": 23,
+      "readout": "AP3",
+      "predicted_on": 0.5,
+      "predicted_sd": 0.5,
+      "measured": 1,
+      "pmids": [
+       "1685111",
+       "1726485",
+       "7549481"
+      ],
+      "sentences": [
+       "The AGAMOUS mutations, ag-2 and ag-3, affect the third and fourth whorls and cause petals to develop instead of stamens and another flower to arise in place of the gynoecium.",
+       "Petals develop in the third floral whorl rather than the normal stamens, and the cells that would normally develop into the fourth whorl gynoecium behave as if they constituted an ag flower primordium.",
+       "In previously described ag mutants, the third whorl stamens are replaced by petals, and the fourth whorl is replaced by another (mutant) flower."
+      ]
+     },
+     {
+      "well": "C1",
+      "index": 24,
+      "readout": "PI",
+      "predicted_on": 0.5,
+      "predicted_sd": 0.5,
+      "measured": 1,
+      "pmids": [
+       "1685111",
+       "1726485",
+       "7549481"
+      ],
+      "sentences": [
+       "The AGAMOUS mutations, ag-2 and ag-3, affect the third and fourth whorls and cause petals to develop instead of stamens and another flower to arise in place of the gynoecium.",
+       "Petals develop in the third floral whorl rather than the normal stamens, and the cells that would normally develop into the fourth whorl gynoecium behave as if they constituted an ag flower primordium.",
+       "In previously described ag mutants, the third whorl stamens are replaced by petals, and the fourth whorl is replaced by another (mutant) flower."
       ]
      }
     ],
@@ -1265,11 +1268,10 @@
      }
     ],
     "note": null,
-    "oracle_calls": 32,
-    "timestamp": "2026-12-19 16:19:32.761379",
+    "oracle_calls": 33,
+    "timestamp": "2026-12-19 16:44:44.268352",
     "proved_so_far": [
      "LUG -| AG",
-     "SUP -| AP3",
      "UFO -> AP3",
      "AP2 -| AG",
      "AP3 -> PI",
@@ -1282,6 +1284,101 @@
     "lap": 14,
     "plate": 2,
     "column": 2,
+    "experiment": "sup w4",
+    "genotype": "sup",
+    "whorl": "w4",
+    "score": 0.24,
+    "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.24, best of 7 sealed)",
+    "wells": [
+     {
+      "well": "A2",
+      "index": 42,
+      "readout": "AP3",
+      "predicted_on": 0.491,
+      "predicted_sd": 0.5,
+      "measured": 1,
+      "pmids": [
+       "1352237"
+      ],
+      "sentences": [
+       "In contrast, in superman flowers, APETALA3 expression expands to include most of the cells that would normally constitute the fourth whorl."
+      ]
+     },
+     {
+      "well": "B2",
+      "index": 43,
+      "readout": "PI",
+      "predicted_on": 0.491,
+      "predicted_sd": 0.5,
+      "measured": 1,
+      "pmids": [
+       "1352237",
+       "12324589",
+       "7477325"
+      ],
+      "sentences": [
+       "We describe a locus, SUPERMAN, mutations in which result in extra stamens developing at the expense of the central carpels in the Arabidopsis thaliana flower.",
+       "The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs.",
+       "Recessive mutations cause extra stamens to form interior to the normal third whorl stamens, at the expense of fourth whorl carpel development."
+      ]
+     },
+     {
+      "well": "C2",
+      "index": 44,
+      "readout": "AG",
+      "predicted_on": 1.0,
+      "predicted_sd": 0.0,
+      "measured": 1,
+      "pmids": [
+       "1352237",
+       "12324589",
+       "7477325"
+      ],
+      "sentences": [
+       "We describe a locus, SUPERMAN, mutations in which result in extra stamens developing at the expense of the central carpels in the Arabidopsis thaliana flower.",
+       "The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs.",
+       "Recessive mutations cause extra stamens to form interior to the normal third whorl stamens, at the expense of fourth whorl carpel development."
+      ]
+     }
+    ],
+    "controls": [
+     {
+      "well": "G2",
+      "note": "negative control (blank)"
+     },
+     {
+      "well": "H2",
+      "note": "positive control (reference)"
+     }
+    ],
+    "note": null,
+    "oracle_calls": 36,
+    "timestamp": "2026-12-19 16:44:47.106486",
+    "proved_so_far": [
+     "LUG -| AG",
+     "SUP -| AP3",
+     "UFO -> AP3",
+     "AP2 -| AG",
+     "AP3 -> PI",
+     "WUS -> AG",
+     "AG -| AP1"
+    ],
+    "newly_proved": [
+     {
+      "interaction": "SUP -| AP3",
+      "kind": "required",
+      "lean_checked": true,
+      "files": [
+       "cert_replay/SUP_AP3.cnf",
+       "cert_replay/SUP_AP3.lrat"
+      ]
+     }
+    ]
+   },
+   {
+    "lap": 15,
+    "plate": 2,
+    "column": 3,
     "experiment": "ap3 w2",
     "genotype": "ap3",
     "whorl": "w2",
@@ -1289,7 +1386,7 @@
     "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
     "wells": [
      {
-      "well": "A2",
+      "well": "A3",
       "index": 28,
       "readout": "AP1",
       "predicted_on": 1.0,
@@ -1305,63 +1402,12 @@
       ]
      },
      {
-      "well": "B2",
+      "well": "B3",
       "index": 29,
       "readout": "AG",
       "predicted_on": 0.0,
       "predicted_sd": 0.0,
       "measured": 0,
-      "pmids": [
-       "7948893",
-       "1346756"
-      ],
-      "sentences": [
-       "Among the homeotic mutants with altered floral organs, two mutants of Arabidopsis thaliana, apetala3 and pistillata, and two mutants of Antirrhinum majus, deficiens and globosa, have a homeotic conversion of the floral organs in whorl 2 and 3, namely petals to sepals and stamens to carpels.",
-       "Mutations in the APETALA3 (AP3) gene of A. thaliana result in homeotic transformations of petals to sepals and stamens to carpels."
-      ]
-     }
-    ],
-    "controls": [
-     {
-      "well": "G2",
-      "note": "negative control (blank)"
-     },
-     {
-      "well": "H2",
-      "note": "positive control (reference)"
-     }
-    ],
-    "note": "not both AP3 and PI on",
-    "oracle_calls": 34,
-    "timestamp": "2026-12-19 16:19:35.726148",
-    "proved_so_far": [
-     "LUG -| AG",
-     "SUP -| AP3",
-     "UFO -> AP3",
-     "AP2 -| AG",
-     "AP3 -> PI",
-     "WUS -> AG",
-     "AG -| AP1"
-    ],
-    "newly_proved": []
-   },
-   {
-    "lap": 15,
-    "plate": 2,
-    "column": 3,
-    "experiment": "ap3 w3",
-    "genotype": "ap3",
-    "whorl": "w3",
-    "score": 0.0,
-    "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
-    "wells": [
-     {
-      "well": "A3",
-      "index": 30,
-      "readout": "AG",
-      "predicted_on": 1.0,
-      "predicted_sd": 0.0,
-      "measured": 1,
       "pmids": [
        "7948893",
        "1346756"
@@ -1383,8 +1429,8 @@
      }
     ],
     "note": "not both AP3 and PI on",
-    "oracle_calls": 35,
-    "timestamp": "2026-12-19 16:19:38.399123",
+    "oracle_calls": 38,
+    "timestamp": "2026-12-19 16:44:49.120916",
     "proved_so_far": [
      "LUG -| AG",
      "SUP -| AP3",
@@ -1400,24 +1446,26 @@
     "lap": 16,
     "plate": 2,
     "column": 4,
-    "experiment": "lug w2",
-    "genotype": "lug",
-    "whorl": "w2",
+    "experiment": "ap3 w3",
+    "genotype": "ap3",
+    "whorl": "w3",
     "score": 0.0,
     "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
     "wells": [
      {
       "well": "A4",
-      "index": 32,
+      "index": 30,
       "readout": "AG",
       "predicted_on": 1.0,
       "predicted_sd": 0.0,
       "measured": 1,
       "pmids": [
-       "11058164"
+       "7948893",
+       "1346756"
       ],
       "sentences": [
-       "Mutations in LEUNIG cause ectopic AGAMOUS mRNA expression in the outer two whorls of a flower, leading to homeotic transformations of floral organ identity as well as loss of floral organs."
+       "Among the homeotic mutants with altered floral organs, two mutants of Arabidopsis thaliana, apetala3 and pistillata, and two mutants of Antirrhinum majus, deficiens and globosa, have a homeotic conversion of the floral organs in whorl 2 and 3, namely petals to sepals and stamens to carpels.",
+       "Mutations in the APETALA3 (AP3) gene of A. thaliana result in homeotic transformations of petals to sepals and stamens to carpels."
       ]
      }
     ],
@@ -1431,9 +1479,9 @@
       "note": "positive control (reference)"
      }
     ],
-    "note": null,
-    "oracle_calls": 36,
-    "timestamp": "2026-12-19 16:19:40.902854",
+    "note": "not both AP3 and PI on",
+    "oracle_calls": 39,
+    "timestamp": "2026-12-19 16:44:50.789098",
     "proved_so_far": [
      "LUG -| AG",
      "SUP -| AP3",
@@ -1449,42 +1497,24 @@
     "lap": 17,
     "plate": 2,
     "column": 5,
-    "experiment": "pi w2",
-    "genotype": "pi",
-    "whorl": "w2",
+    "experiment": "lug w1",
+    "genotype": "lug",
+    "whorl": "w1",
     "score": 0.0,
     "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
     "wells": [
      {
       "well": "A5",
-      "index": 33,
-      "readout": "AP1",
+      "index": 31,
+      "readout": "AG",
       "predicted_on": 1.0,
       "predicted_sd": 0.0,
       "measured": 1,
       "pmids": [
-       "7948893",
-       "11158635"
+       "11058164"
       ],
       "sentences": [
-       "Among the homeotic mutants with altered floral organs, two mutants of Arabidopsis thaliana, apetala3 and pistillata, and two mutants of Antirrhinum majus, deficiens and globosa, have a homeotic conversion of the floral organs in whorl 2 and 3, namely petals to sepals and stamens to carpels.",
-       "Flower phenotypes of these apple mutants are strikingly similar to those of the Arabidopsis mutant pistillata (pi), which produces flowers where petals are transformed to sepals and stamens to carpels."
-      ]
-     },
-     {
-      "well": "B5",
-      "index": 34,
-      "readout": "AG",
-      "predicted_on": 0.0,
-      "predicted_sd": 0.0,
-      "measured": 0,
-      "pmids": [
-       "7948893",
-       "11158635"
-      ],
-      "sentences": [
-       "Among the homeotic mutants with altered floral organs, two mutants of Arabidopsis thaliana, apetala3 and pistillata, and two mutants of Antirrhinum majus, deficiens and globosa, have a homeotic conversion of the floral organs in whorl 2 and 3, namely petals to sepals and stamens to carpels.",
-       "Flower phenotypes of these apple mutants are strikingly similar to those of the Arabidopsis mutant pistillata (pi), which produces flowers where petals are transformed to sepals and stamens to carpels."
+       "Mutations in LEUNIG cause ectopic AGAMOUS mRNA expression in the outer two whorls of a flower, leading to homeotic transformations of floral organ identity as well as loss of floral organs."
       ]
      }
     ],
@@ -1498,9 +1528,9 @@
       "note": "positive control (reference)"
      }
     ],
-    "note": "not both AP3 and PI on",
-    "oracle_calls": 38,
-    "timestamp": "2026-12-19 16:19:43.116626",
+    "note": null,
+    "oracle_calls": 40,
+    "timestamp": "2026-12-19 16:44:52.282241",
     "proved_so_far": [
      "LUG -| AG",
      "SUP -| AP3",
@@ -1516,19 +1546,35 @@
     "lap": 18,
     "plate": 2,
     "column": 6,
-    "experiment": "pi w3",
+    "experiment": "pi w2",
     "genotype": "pi",
-    "whorl": "w3",
+    "whorl": "w2",
     "score": 0.0,
     "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
     "wells": [
      {
       "well": "A6",
-      "index": 35,
-      "readout": "AG",
+      "index": 33,
+      "readout": "AP1",
       "predicted_on": 1.0,
       "predicted_sd": 0.0,
       "measured": 1,
+      "pmids": [
+       "7948893",
+       "11158635"
+      ],
+      "sentences": [
+       "Among the homeotic mutants with altered floral organs, two mutants of Arabidopsis thaliana, apetala3 and pistillata, and two mutants of Antirrhinum majus, deficiens and globosa, have a homeotic conversion of the floral organs in whorl 2 and 3, namely petals to sepals and stamens to carpels.",
+       "Flower phenotypes of these apple mutants are strikingly similar to those of the Arabidopsis mutant pistillata (pi), which produces flowers where petals are transformed to sepals and stamens to carpels."
+      ]
+     },
+     {
+      "well": "B6",
+      "index": 34,
+      "readout": "AG",
+      "predicted_on": 0.0,
+      "predicted_sd": 0.0,
+      "measured": 0,
       "pmids": [
        "7948893",
        "11158635"
@@ -1550,8 +1596,8 @@
      }
     ],
     "note": "not both AP3 and PI on",
-    "oracle_calls": 39,
-    "timestamp": "2026-12-19 16:19:44.957363",
+    "oracle_calls": 42,
+    "timestamp": "2026-12-19 16:44:53.438687",
     "proved_so_far": [
      "LUG -| AG",
      "SUP -| AP3",
@@ -1567,38 +1613,26 @@
     "lap": 19,
     "plate": 2,
     "column": 7,
-    "experiment": "sup w1",
-    "genotype": "sup",
-    "whorl": "w1",
+    "experiment": "pi w3",
+    "genotype": "pi",
+    "whorl": "w3",
     "score": 0.0,
     "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
     "wells": [
      {
       "well": "A7",
-      "index": 36,
-      "readout": "AP1",
+      "index": 35,
+      "readout": "AG",
       "predicted_on": 1.0,
       "predicted_sd": 0.0,
       "measured": 1,
       "pmids": [
-       "12324589"
+       "7948893",
+       "11158635"
       ],
       "sentences": [
-       "The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs."
-      ]
-     },
-     {
-      "well": "B7",
-      "index": 37,
-      "readout": "AG",
-      "predicted_on": 0.0,
-      "predicted_sd": 0.0,
-      "measured": 0,
-      "pmids": [
-       "12324589"
-      ],
-      "sentences": [
-       "The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs."
+       "Among the homeotic mutants with altered floral organs, two mutants of Arabidopsis thaliana, apetala3 and pistillata, and two mutants of Antirrhinum majus, deficiens and globosa, have a homeotic conversion of the floral organs in whorl 2 and 3, namely petals to sepals and stamens to carpels.",
+       "Flower phenotypes of these apple mutants are strikingly similar to those of the Arabidopsis mutant pistillata (pi), which produces flowers where petals are transformed to sepals and stamens to carpels."
       ]
      }
     ],
@@ -1613,8 +1647,8 @@
      }
     ],
     "note": "not both AP3 and PI on",
-    "oracle_calls": 41,
-    "timestamp": "2026-12-19 16:19:46.692876",
+    "oracle_calls": 43,
+    "timestamp": "2026-12-19 16:44:54.285493",
     "proved_so_far": [
      "LUG -| AG",
      "SUP -| AP3",
@@ -1630,15 +1664,15 @@
     "lap": 20,
     "plate": 2,
     "column": 8,
-    "experiment": "sup w2",
+    "experiment": "sup w1",
     "genotype": "sup",
-    "whorl": "w2",
+    "whorl": "w1",
     "score": 0.0,
     "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
     "wells": [
      {
       "well": "A8",
-      "index": 38,
+      "index": 36,
       "readout": "AP1",
       "predicted_on": 1.0,
       "predicted_sd": 0.0,
@@ -1652,35 +1686,7 @@
      },
      {
       "well": "B8",
-      "index": 39,
-      "readout": "AP3",
-      "predicted_on": 1.0,
-      "predicted_sd": 0.0,
-      "measured": 1,
-      "pmids": [
-       "12324589"
-      ],
-      "sentences": [
-       "The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs."
-      ]
-     },
-     {
-      "well": "C8",
-      "index": 40,
-      "readout": "PI",
-      "predicted_on": 1.0,
-      "predicted_sd": 0.0,
-      "measured": 1,
-      "pmids": [
-       "12324589"
-      ],
-      "sentences": [
-       "The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs."
-      ]
-     },
-     {
-      "well": "D8",
-      "index": 41,
+      "index": 37,
       "readout": "AG",
       "predicted_on": 0.0,
       "predicted_sd": 0.0,
@@ -1703,9 +1709,9 @@
       "note": "positive control (reference)"
      }
     ],
-    "note": null,
+    "note": "not both AP3 and PI on",
     "oracle_calls": 45,
-    "timestamp": "2026-12-19 16:19:47.915366",
+    "timestamp": "2026-12-19 16:44:54.967429",
     "proved_so_far": [
      "LUG -| AG",
      "SUP -| AP3",
@@ -1717,14 +1723,114 @@
     ],
     "newly_proved": []
    }
-  ]
+  ],
+  "draws": [
+   {
+    "draw": 1,
+    "source": "commit 758f327",
+    "laps_to_all_per_solver_seed": [
+     10,
+     16,
+     10,
+     9,
+     14,
+     17
+    ]
+   },
+   {
+    "draw": 2,
+    "source": "replay.py run of 2026-12-19 16:43",
+    "laps_to_all_per_solver_seed": [
+     14,
+     9,
+     10,
+     13,
+     9,
+     15
+    ]
+   }
+  ],
+  "pooled": {
+   "runs": 12,
+   "laps_to_all": [
+    10,
+    16,
+    10,
+    9,
+    14,
+    17,
+    14,
+    9,
+    10,
+    13,
+    9,
+    15
+   ],
+   "median": 11.5,
+   "best": 9,
+   "worst": 17
+  }
+ },
+ "list_order": {
+  "forward": {
+   "laps_to_all": 20,
+   "proved_per_lap": [
+    0,
+    0,
+    0,
+    2,
+    2,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    7
+   ]
+  },
+  "reversed": {
+   "laps_to_all": 18,
+   "proved_per_lap": [
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    6,
+    7,
+    7,
+    7
+   ]
+  }
  },
  "random": {
   "laps_to_all_median": 19.0,
   "best": 9,
   "worst": 20,
-  "matched_or_beat_kernel": 2,
-  "matched_or_beat_kernel_median": 3,
+  "matched_or_beat_kernel": 11,
+  "matched_or_beat_kernel_median": 2,
   "of": 100,
   "mean_proved_per_lap": [
    0.0,
@@ -1850,15 +1956,17 @@
    20,
    17,
    13
-  ]
+  ],
+  "matched_or_beat_kernel_pooled_median": 2
  },
  "caveats": [
   "Only the order is tested: the model space was built knowing all 20 results.",
   "Early laps: after laps 1-4 the kernel's order has proved [0, 0, 1, 1], random [0.0, 0.51, 1.07, 1.45] on average. In the 3:20 PM run (12 laps) the kernel's order proved nothing in its first four laps, where random proved 1.3 on average.",
   "One case: 20 experiments on one flower network.",
   "The picker scores on the first 100 fitting networks the solver finds, not a uniform sample.",
-  "The kernel's number moves with which 100 networks the solver lists first, and that moves with incidental process state: the 3:20 PM script gave 12 laps; the same file copied to another folder gives 10, and 12 again with LabLoop's libraries imported. Under 6 solver seeds the kernel's order needs [10, 16, 10, 9, 14, 17] laps (median 12.0). Quote the spread, not one run.",
-  "In 13 of 20 laps of the run shown, every sealed experiment scored 0 on the sample and the pick fell to the spec's list order."
+  "The kernel's number moves with which 100 networks the solver lists first, and that moves with incidental process state: the 3:20 PM script gave 12 laps; the same file copied to another folder gives 10, and 12 again with LabLoop's libraries imported. Under 6 solver seeds the kernel's order needs [14, 9, 10, 13, 9, 15] laps (median 11.5). Quote the spread, not one run.",
+  "In 16 of 20 laps of the run shown, every sealed experiment scored 0 on the sample and the pick fell to the spec's list order. List order alone, with no picker, needs 20 laps (18 reversed), against random's median of 19.0.",
+  "Two draws of 6 solver seeds are pooled (commit 758f327; replay.py run of 2026-12-19 16:43). They differ only by incidental solver state, which moves the 100 networks the picker scores on."
  ],
  "controls": "Blank and reference are LabLoop's default wells; what they mean for a gene readout is not settled.",
  "lap_1": "The LFY knockout (loop/run.py, lap1.json) is SIMULATED and separate: the experiment the loop asks for after the replay, which none of these papers ran.",
@@ -1868,6 +1976,12 @@
   "replay_history.csv",
   "replay_bench_plans.txt",
   "cert_replay/",
-  "flower_campaign.json"
+  "flower_campaign.json",
+  "pool_draws.py"
+ ],
+ "headline": "All 7 interactions proved after a median of 11.5 laps in the kernel's order (9 to 17 over 12 runs), against 19 for a random order (100 orders).",
+ "not_done": [
+  "Ties broken at random instead of by list position.",
+  "Networks left after each lap: the counts take ~3 minutes a lap and were stopped for time."
  ]
 }

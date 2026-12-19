@@ -1,229 +1,229 @@
-ROUND 1 — Plate 1, Column 1            Generated 16:18, Dec 19
+ROUND 1 — Plate 1, Column 1            Generated 16:43, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A1    ap2             w2              AP3              0.50 +/- 0.50
-B1    ap2             w2              PI               0.50 +/- 0.50
-C1    ap2             w2              AG               0.54 +/- 0.50
+A1    WT              w1              AP1              0.58 +/- 0.49
+B1    WT              w1              AP3              0.50 +/- 0.50
+C1    WT              w1              PI               0.50 +/- 0.50
 
 Controls: G1 = negative control (blank)   H1 = positive control (reference)
 Objective: readout on (1) / off (0)    Samples: 3
-Replayed: A1 AP3 ON (PMID 1685111)   B1 PI ON (PMID 1685111)   C1 AG ON (PMID 1685111)
+Replayed: A1 AP1 ON (PMID 1359429)   B1 AP3 OFF (PMID 1352237, 12096822)   C1 PI OFF (PMID 12096822)
 
-ROUND 2 — Plate 1, Column 2            Generated 16:18, Dec 19
+ROUND 2 — Plate 1, Column 2            Generated 16:43, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A2    WT              w2              AP1              0.63 +/- 0.48
-B2    WT              w2              AP3              0.97 +/- 0.17
-C2    WT              w2              PI               0.97 +/- 0.17
+A2    sup             w2              AP1              0.88 +/- 0.32
+B2    sup             w2              AP3              0.48 +/- 0.50
+C2    sup             w2              PI               0.51 +/- 0.50
+D2    sup             w2              AG               0.58 +/- 0.49
 
 Controls: G2 = negative control (blank)   H2 = positive control (reference)
-Objective: readout on (1) / off (0)    Samples: 3
-Replayed: A2 AP1 ON (PMID 1359429)   B2 AP3 ON (PMID 9161038, 1352237, 1346756, 12096822)   C2 PI ON (PMID 12096822)
+Objective: readout on (1) / off (0)    Samples: 4
+Replayed: A2 AP1 ON (PMID 12324589)   B2 AP3 ON (PMID 12324589)   C2 PI ON (PMID 12324589)   D2 AG OFF (PMID 12324589)
 
-ROUND 3 — Plate 1, Column 3            Generated 16:18, Dec 19
+ROUND 3 — Plate 1, Column 3            Generated 16:43, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A3    35S::AP3+PI     w2              AP1              1.00 +/- 0.00
-B3    35S::AP3+PI     w2              AG               0.68 +/- 0.47
+A3    ap2             w2              AP3              0.50 +/- 0.50
+B3    ap2             w2              PI               0.50 +/- 0.50
+C3    ap2             w2              AG               0.46 +/- 0.50
 
 Controls: G3 = negative control (blank)   H3 = positive control (reference)
-Objective: readout on (1) / off (0)    Samples: 2
-Replayed: A3 AP1 ON (PMID 8565821)   B3 AG OFF (PMID 8565821)
+Objective: readout on (1) / off (0)    Samples: 3
+Replayed: A3 AP3 ON (PMID 1685111)   B3 PI ON (PMID 1685111)   C3 AG ON (PMID 1685111)
 
-ROUND 4 — Plate 1, Column 4            Generated 16:18, Dec 19
+ROUND 4 — Plate 1, Column 4            Generated 16:43, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A4    ag              w3              AP1              1.00 +/- 0.00
-B4    ag              w3              AP3              0.50 +/- 0.50
-C4    ag              w3              PI               0.50 +/- 0.50
+A4    WT              w2              AP1              1.00 +/- 0.00
+B4    WT              w2              AP3              0.52 +/- 0.50
+C4    WT              w2              PI               0.52 +/- 0.50
 
 Controls: G4 = negative control (blank)   H4 = positive control (reference)
 Objective: readout on (1) / off (0)    Samples: 3
-Replayed: A4 AP1 ON (PMID 1685111, 1726485, 7549481)   B4 AP3 ON (PMID 1685111, 1726485, 7549481)   C4 PI ON (PMID 1685111, 1726485, 7549481)
+Replayed: A4 AP1 ON (PMID 1359429)   B4 AP3 ON (PMID 9161038, 1352237, 1346756, 12096822)   C4 PI ON (PMID 12096822)
 
-ROUND 5 — Plate 1, Column 5            Generated 16:18, Dec 19
+ROUND 5 — Plate 1, Column 5            Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A5    lug             w1              AG               0.44 +/- 0.50
+A5    lug             w2              AG               0.49 +/- 0.50
 
 Controls: G5 = negative control (blank)   H5 = positive control (reference)
 Objective: readout on (1) / off (0)    Samples: 1
 Replayed: A5 AG ON (PMID 11058164)
 
-ROUND 6 — Plate 1, Column 6            Generated 16:19, Dec 19
+ROUND 6 — Plate 1, Column 6            Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A6    WT              w1              AP1              0.65 +/- 0.48
-B6    WT              w1              AP3              0.53 +/- 0.50
-C6    WT              w1              PI               0.51 +/- 0.50
+A6    WT              w3              AP1              0.81 +/- 0.40
+B6    WT              w3              AP3              0.50 +/- 0.50
+C6    WT              w3              PI               0.50 +/- 0.50
+D6    WT              w3              AG               0.40 +/- 0.49
 
 Controls: G6 = negative control (blank)   H6 = positive control (reference)
-Objective: readout on (1) / off (0)    Samples: 3
-Replayed: A6 AP1 ON (PMID 1359429)   B6 AP3 OFF (PMID 1352237, 12096822)   C6 PI OFF (PMID 12096822)
+Objective: readout on (1) / off (0)    Samples: 4
+Replayed: A6 AP1 OFF (PMID 7506995)   B6 AP3 ON (PMID 9161038, 1352237, 1346756, 12096822)   C6 PI ON (PMID 12096822)   D6 AG ON (PMID 9161038, 1726485)
 
-ROUND 7 — Plate 1, Column 7            Generated 16:19, Dec 19
+ROUND 7 — Plate 1, Column 7            Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A7    WT              w3              AP1              0.66 +/- 0.47
-B7    WT              w3              AP3              0.79 +/- 0.41
-C7    WT              w3              PI               0.79 +/- 0.41
-D7    WT              w3              AG               0.49 +/- 0.50
+A7    WT              w4              AP1              0.50 +/- 0.50
+B7    WT              w4              AP3              0.50 +/- 0.50
+C7    WT              w4              PI               0.50 +/- 0.50
+D7    WT              w4              AG               0.50 +/- 0.50
 
 Controls: G7 = negative control (blank)   H7 = positive control (reference)
 Objective: readout on (1) / off (0)    Samples: 4
-Replayed: A7 AP1 OFF (PMID 7506995)   B7 AP3 ON (PMID 9161038, 1352237, 1346756, 12096822)   C7 PI ON (PMID 12096822)   D7 AG ON (PMID 9161038, 1726485)
+Replayed: A7 AP1 OFF (PMID 7506995)   B7 AP3 OFF (PMID 1352237, 12096822)   C7 PI OFF (PMID 12096822)   D7 AG ON (PMID 9161038, 1726485)
 
-ROUND 8 — Plate 1, Column 8            Generated 16:19, Dec 19
+ROUND 8 — Plate 1, Column 8            Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A8    WT              w4              AP1              0.50 +/- 0.50
-B8    WT              w4              AP3              0.50 +/- 0.50
-C8    WT              w4              PI               0.50 +/- 0.50
-D8    WT              w4              AG               0.50 +/- 0.50
+A8    35S::AP3        w4              PI               0.20 +/- 0.40
+B8    35S::AP3        w4              AG               1.00 +/- 0.00
 
 Controls: G8 = negative control (blank)   H8 = positive control (reference)
-Objective: readout on (1) / off (0)    Samples: 4
-Replayed: A8 AP1 OFF (PMID 7506995)   B8 AP3 OFF (PMID 1352237, 12096822)   C8 PI OFF (PMID 12096822)   D8 AG ON (PMID 9161038, 1726485)
+Objective: readout on (1) / off (0)    Samples: 2
+Replayed: A8 PI ON (PMID 7907276)   B8 AG ON (PMID 7907276)
 
-ROUND 9 — Plate 1, Column 9            Generated 16:19, Dec 19
+ROUND 9 — Plate 1, Column 9            Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A9    sup             w4              AP3              0.24 +/- 0.43
-B9    sup             w4              PI               0.51 +/- 0.50
-C9    sup             w4              AG               1.00 +/- 0.00
+A9    35S::AP3+PI     w1              AP1              1.00 +/- 0.00
+B9    35S::AP3+PI     w1              AG               0.00 +/- 0.00
 
 Controls: G9 = negative control (blank)   H9 = positive control (reference)
-Objective: readout on (1) / off (0)    Samples: 3
-Replayed: A9 AP3 ON (PMID 1352237)   B9 PI ON (PMID 1352237, 12324589, 7477325)   C9 AG ON (PMID 1352237, 12324589, 7477325)
+Objective: readout on (1) / off (0)    Samples: 2
+Replayed: A9 AP1 ON (PMID 8565821)   B9 AG OFF (PMID 8565821)
 
-ROUND 10 — Plate 1, Column 10          Generated 16:19, Dec 19
+ROUND 10 — Plate 1, Column 10          Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A10   35S::AP3        w4              PI               0.97 +/- 0.17
-B10   35S::AP3        w4              AG               1.00 +/- 0.00
+A10   35S::AP3+PI     w2              AP1              1.00 +/- 0.00
+B10   35S::AP3+PI     w2              AG               0.00 +/- 0.00
 
 Controls: G10 = negative control (blank)   H10 = positive control (reference)
 Objective: readout on (1) / off (0)    Samples: 2
-Replayed: A10 PI ON (PMID 7907276)   B10 AG ON (PMID 7907276)
+Replayed: A10 AP1 ON (PMID 8565821)   B10 AG OFF (PMID 8565821)
 
-ROUND 11 — Plate 1, Column 11          Generated 16:19, Dec 19
+ROUND 11 — Plate 1, Column 11          Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A11   35S::AP3+PI     w1              AP1              1.00 +/- 0.00
-B11   35S::AP3+PI     w1              AG               0.00 +/- 0.00
+A11   35S::AP3+PI     w3              AG               1.00 +/- 0.00
 
 Controls: G11 = negative control (blank)   H11 = positive control (reference)
-Objective: readout on (1) / off (0)    Samples: 2
-Replayed: A11 AP1 ON (PMID 8565821)   B11 AG OFF (PMID 8565821)
+Objective: readout on (1) / off (0)    Samples: 1
+Replayed: A11 AG ON (PMID 8565821)
 
-ROUND 12 — Plate 1, Column 12          Generated 16:19, Dec 19
+ROUND 12 — Plate 1, Column 12          Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A12   35S::AP3+PI     w3              AG               1.00 +/- 0.00
+A12   35S::AP3+PI     w4              AG               1.00 +/- 0.00
 
 Controls: G12 = negative control (blank)   H12 = positive control (reference)
 Objective: readout on (1) / off (0)    Samples: 1
 Replayed: A12 AG ON (PMID 8565821)
 
-ROUND 13 — Plate 2, Column 1           Generated 16:19, Dec 19
+ROUND 13 — Plate 2, Column 1           Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A1    35S::AP3+PI     w4              AG               1.00 +/- 0.00
+A1    ag              w3              AP1              1.00 +/- 0.00
+B1    ag              w3              AP3              0.50 +/- 0.50
+C1    ag              w3              PI               0.50 +/- 0.50
 
 Controls: G1 = negative control (blank)   H1 = positive control (reference)
-Objective: readout on (1) / off (0)    Samples: 1
-Replayed: A1 AG ON (PMID 8565821)
+Objective: readout on (1) / off (0)    Samples: 3
+Replayed: A1 AP1 ON (PMID 1685111, 1726485, 7549481)   B1 AP3 ON (PMID 1685111, 1726485, 7549481)   C1 PI ON (PMID 1685111, 1726485, 7549481)
 
-ROUND 14 — Plate 2, Column 2           Generated 16:19, Dec 19
+ROUND 14 — Plate 2, Column 2           Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A2    ap3             w2              AP1              1.00 +/- 0.00
-B2    ap3             w2              AG               0.00 +/- 0.00
+A2    sup             w4              AP3              0.49 +/- 0.50
+B2    sup             w4              PI               0.49 +/- 0.50
+C2    sup             w4              AG               1.00 +/- 0.00
 
 Controls: G2 = negative control (blank)   H2 = positive control (reference)
-Objective: readout on (1) / off (0)    Samples: 2
-Replayed: A2 AP1 ON (PMID 7948893, 1346756)   B2 AG OFF (PMID 7948893, 1346756)
-Note (not a well): not both AP3 and PI on
+Objective: readout on (1) / off (0)    Samples: 3
+Replayed: A2 AP3 ON (PMID 1352237)   B2 PI ON (PMID 1352237, 12324589, 7477325)   C2 AG ON (PMID 1352237, 12324589, 7477325)
 
-ROUND 15 — Plate 2, Column 3           Generated 16:19, Dec 19
+ROUND 15 — Plate 2, Column 3           Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A3    ap3             w3              AG               1.00 +/- 0.00
+A3    ap3             w2              AP1              1.00 +/- 0.00
+B3    ap3             w2              AG               0.00 +/- 0.00
 
 Controls: G3 = negative control (blank)   H3 = positive control (reference)
-Objective: readout on (1) / off (0)    Samples: 1
-Replayed: A3 AG ON (PMID 7948893, 1346756)
+Objective: readout on (1) / off (0)    Samples: 2
+Replayed: A3 AP1 ON (PMID 7948893, 1346756)   B3 AG OFF (PMID 7948893, 1346756)
 Note (not a well): not both AP3 and PI on
 
-ROUND 16 — Plate 2, Column 4           Generated 16:19, Dec 19
+ROUND 16 — Plate 2, Column 4           Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A4    lug             w2              AG               1.00 +/- 0.00
+A4    ap3             w3              AG               1.00 +/- 0.00
 
 Controls: G4 = negative control (blank)   H4 = positive control (reference)
 Objective: readout on (1) / off (0)    Samples: 1
-Replayed: A4 AG ON (PMID 11058164)
+Replayed: A4 AG ON (PMID 7948893, 1346756)
+Note (not a well): not both AP3 and PI on
 
-ROUND 17 — Plate 2, Column 5           Generated 16:19, Dec 19
+ROUND 17 — Plate 2, Column 5           Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A5    pi              w2              AP1              1.00 +/- 0.00
-B5    pi              w2              AG               0.00 +/- 0.00
+A5    lug             w1              AG               1.00 +/- 0.00
 
 Controls: G5 = negative control (blank)   H5 = positive control (reference)
-Objective: readout on (1) / off (0)    Samples: 2
-Replayed: A5 AP1 ON (PMID 7948893, 11158635)   B5 AG OFF (PMID 7948893, 11158635)
-Note (not a well): not both AP3 and PI on
+Objective: readout on (1) / off (0)    Samples: 1
+Replayed: A5 AG ON (PMID 11058164)
 
-ROUND 18 — Plate 2, Column 6           Generated 16:19, Dec 19
+ROUND 18 — Plate 2, Column 6           Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A6    pi              w3              AG               1.00 +/- 0.00
+A6    pi              w2              AP1              1.00 +/- 0.00
+B6    pi              w2              AG               0.00 +/- 0.00
 
 Controls: G6 = negative control (blank)   H6 = positive control (reference)
-Objective: readout on (1) / off (0)    Samples: 1
-Replayed: A6 AG ON (PMID 7948893, 11158635)
+Objective: readout on (1) / off (0)    Samples: 2
+Replayed: A6 AP1 ON (PMID 7948893, 11158635)   B6 AG OFF (PMID 7948893, 11158635)
 Note (not a well): not both AP3 and PI on
 
-ROUND 19 — Plate 2, Column 7           Generated 16:19, Dec 19
+ROUND 19 — Plate 2, Column 7           Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A7    sup             w1              AP1              1.00 +/- 0.00
-B7    sup             w1              AG               0.00 +/- 0.00
+A7    pi              w3              AG               1.00 +/- 0.00
 
 Controls: G7 = negative control (blank)   H7 = positive control (reference)
-Objective: readout on (1) / off (0)    Samples: 2
-Replayed: A7 AP1 ON (PMID 12324589)   B7 AG OFF (PMID 12324589)
+Objective: readout on (1) / off (0)    Samples: 1
+Replayed: A7 AG ON (PMID 7948893, 11158635)
 Note (not a well): not both AP3 and PI on
 
-ROUND 20 — Plate 2, Column 8           Generated 16:19, Dec 19
+ROUND 20 — Plate 2, Column 8           Generated 16:44, Dec 19
 ──────────────────────────────────────────────────────────────
 Well  genotype        whorl           readout              Predicted
 ──────────────────────────────────────────────────────────────
-A8    sup             w2              AP1              1.00 +/- 0.00
-B8    sup             w2              AP3              1.00 +/- 0.00
-C8    sup             w2              PI               1.00 +/- 0.00
-D8    sup             w2              AG               0.00 +/- 0.00
+A8    sup             w1              AP1              1.00 +/- 0.00
+B8    sup             w1              AG               0.00 +/- 0.00
 
 Controls: G8 = negative control (blank)   H8 = positive control (reference)
-Objective: readout on (1) / off (0)    Samples: 4
-Replayed: A8 AP1 ON (PMID 12324589)   B8 AP3 ON (PMID 12324589)   C8 PI ON (PMID 12324589)   D8 AG OFF (PMID 12324589)
+Objective: readout on (1) / off (0)    Samples: 2
+Replayed: A8 AP1 ON (PMID 12324589)   B8 AG OFF (PMID 12324589)
+Note (not a well): not both AP3 and PI on

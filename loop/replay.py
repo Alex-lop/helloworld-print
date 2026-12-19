@@ -11,7 +11,8 @@ test. The model space is the repaired one, which was built knowing all 20 result
 
 Run:  .venv/bin/python -B -u replay.py > replay_log.txt      about 5 minutes; reads ../kernel and ../LabLoop/src
 Writes replay.json, replay_report.txt, replay_history.csv, replay_bench_plans.txt, cert_replay/ and
-flower_campaign.json. The network counts at the end take most of the time.
+flower_campaign.json, all before the network counts, which take ~3 minutes a lap under the cap
+and rewrite the two summary files when done.
 """
 import json
 import pathlib
@@ -216,6 +217,9 @@ rlaps = [first(c) for c in curves]
 assert curve[-1] == target and all(c[-1] == target for c in curves)  # same end state whatever the order
 mean = [round(sum(c[i] for c in curves) / SEEDS, 2) for i in range(len(curve))]
 say(f"random order, {SEEDS} seeds: median {statistics.median(rlaps)} laps, best {min(rlaps)}, worst {max(rlaps)}")
+# Control: the spec's list order with no picker, which is where a pick falls when every score is 0.
+listed = {k: [len(proved(o[:i])) for i in range(len(o) + 1)] for k, o in (("forward", list(exps)), ("reversed", list(exps)[::-1]))}
+say(f"list order alone: all {target} proved after {first(listed['forward'])} laps, {first(listed['reversed'])} reversed")
 
 # The kernel's order in the shape LabLoop's interface reads (CampaignData, frontend/lib/types.ts on GitHub).
 fixed, rv, cv = {"readout": "AG"}, "genotype", "whorl"
@@ -259,6 +263,7 @@ def write(left):
                    "laps_to_all_median_over_seeds": statistics.median(spread), "order_per_solver_seed": orders,
                    "zero_score_laps": zero, "networks_left_per_lap": left, "networks_left_labels": label,
                    "networks_left_cap": CAP, "laps": laps},
+        "list_order": {k: {"laps_to_all": first(c), "proved_per_lap": c} for k, c in listed.items()},
         "random": {"laps_to_all_median": statistics.median(rlaps), "best": min(rlaps), "worst": max(rlaps),
                    "matched_or_beat_kernel": sum(n <= first(curve) for n in rlaps),
                    "matched_or_beat_kernel_median": sum(n <= statistics.median(spread) for n in rlaps), "of": SEEDS,
@@ -275,7 +280,9 @@ def write(left):
             f"10, and 12 again with LabLoop's libraries imported. Under {KSEEDS} solver seeds the kernel's order "
             f"needs {spread} laps (median {statistics.median(spread)}). Quote the spread, not one run.",
         ] + ([f"In {zero} of {len(exps)} laps of the run shown, every sealed experiment scored 0 on the sample "
-              "and the pick fell to the spec's list order."] if zero else []),
+              f"and the pick fell to the spec's list order. List order alone, with no picker, needs "
+              f"{first(listed['forward'])} laps ({first(listed['reversed'])} reversed), against random's median of "
+              f"{statistics.median(rlaps)}."] if zero else []),
         "controls": "Blank and reference are LabLoop's default wells; what they mean for a gene readout is not settled.",
         "lap_1": "The LFY knockout (loop/run.py, lap1.json) is SIMULATED and separate: the experiment the loop asks for "
                  "after the replay, which none of these papers ran.",
@@ -299,7 +306,9 @@ def write(left):
     L += ["", f"Random order, {SEEDS} seeds, same loop: all {target} proved after {r['laps_to_all_median']} laps (median), "
           f"best {r['best']}, worst {r['worst']}; as fast as the kernel's run shown or faster in "
           f"{r['matched_or_beat_kernel']} of {SEEDS}, as fast as its median or faster in {r['matched_or_beat_kernel_median']}.",
-          f"  mean proved after each lap: {mean}", "", "Caveats:"] + [f"  - {c}" for c in D["caveats"]]
+          f"  mean proved after each lap: {mean}",
+          f"List order alone, no picker: all {target} proved after {first(listed['forward'])} laps "
+          f"({first(listed['reversed'])} reversed); proved after each lap: {listed['forward']}", "", "Caveats:"] + [f"  - {c}" for c in D["caveats"]]
     L += [f"  - {D['controls']}", f"  - {D['lap_1']}", "", f"Files: {', '.join(D['files'])}"]
     (HERE / "replay.json").write_text(json.dumps(D, indent=1, ensure_ascii=False) + "\n")
     (HERE / "replay_report.txt").write_text("\n".join(L) + "\n")
