@@ -1,10 +1,10 @@
 <section id="finding" data-transition="fade">
-<div class="rail"><p class="label">05 · THE FINDING</p><p class="dim">HelloWorld("print")</p></div>
-<h2>It found a hole in the claimed wiring</h2>
+<div class="rail"><p class="label">LAP 0 · THE PAPERS</p><p class="dim">HelloWorld("print")</p></div>
+<h2>Lap zero: the papers alone don’t fit</h2>
 <div class="split">
 <div class="find-l">
 <p class="zero">0</p>
-<p class="t">of 524,288 networks built from the 19 interactions the abstracts claim fit these four results. Lean-checked.</p>
+<p class="t">of 524,288 networks built from the 19 interactions that 300 abstracts claim fit these four results. Lean-checked.</p>
 </div>
 <div class="find-r">
 <div class="rcell"><p class="ink">Wild type, whorl 3</p></div><div class="rcell"><p class="t">B genes on</p></div>
@@ -25,5 +25,5 @@
 </div>
 <p class="t">Checked against the published 2004 model: it uses one of the six, AG activates AP3, and stops fitting these results without it. The agent extracted no such claim.</p>
 </div>
-<aside>This is the result I did not expect. The agent read 300 abstracts and pulled out 19 interactions that the papers claim. Then I asked the solver for every network built from those 19 that fits the published results. There are 524,288 candidates and none fits. It names the four results that clash: the B genes are on in whorl 3 and off in whorl 4, and losing the gene SUPERMAN switches AP3 on in whorl 4 but leaves whorl 1 normal. Nothing the abstracts claim explains that. Then it lists exactly six interactions that would each repair it. So it did not only check the literature, it said what is missing. And when I checked the six against the published 2004 model of this network, one of them is in it and the model needs it: AG activates AP3, and without that arrow the published model stops fitting these results. This is a rediscovery of a known interaction, and that is the validation: the system found it from the experiments, with no abstract claiming it. About 45 seconds. [Honest limits to say if asked: this is for on/off networks, with the organ code and whorl inputs fixed, and biology may explain it another way. Of the six repairs the published model has two (AG → AP3, AG → PI), has two with the opposite sign (AP1 → AP3, AP1 → PI) and lacks two (the WUS ones). It still fits without AG → PI, so only AG → AP3 is needed there. The solver’s claim is “at least one of these six”, not all six. Source: kernel/score_report.txt. Sources: superman whorl 4 is PMID 1352237, whorl 1 is PMID 12324589.]</aside>
+<aside>Alex: Every loop starts from what is already known. An agent read 300 abstracts and kept 128 findings, each with its sentence and PMID. They claim 19 interactions between 11 flower genes. Build every network from those 19 and ask which fit the published results: none of 524,288. Four results clash: the B genes are on in whorl 3 and off in whorl 4, and losing SUPERMAN switches AP3 on in whorl 4 but leaves whorl 1 normal. The solver then names exactly six missing interactions that would each repair it. One of them, AG activates AP3, is in the published 2004 model of this network, and that model stops fitting without it. No abstract we read claims it: a rediscovery, and that is the validation. About 35 seconds. [If asked: on/off networks, organ code and whorl inputs fixed. Of the six, the 2004 model has two (AG → AP3, AG → PI), has two with the opposite sign (the AP1 ones) and lacks two (WUS). The claim is “at least one of these six”. Sources: kernel/exact_report.txt, kernel/score_report.txt; superman whorl 4 is PMID 1352237, whorl 1 is PMID 12324589.]</aside>
 </section>
