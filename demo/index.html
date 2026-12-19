@@ -39,12 +39,16 @@ p, h1, h2, h3, h4 { margin: 0; }
 .st:hover { border-color: var(--c); }
 .st.on { background: var(--c); color: var(--ground); }
 .st.skip { opacity: .3; }
+.st.back { border-color: var(--c); border-style: dashed; }
+#strip .ret { font-size: .8rem; color: var(--dim); padding: 0 .2rem; }
+#strip .ret.on { color: var(--red); }
 #strip .to { font: .7rem var(--mono); color: var(--dim); }
 .btn { font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; border: 1px solid var(--soft); padding: .45rem .8rem; }
 .btn:hover, .btn.on { background: var(--ink); color: var(--ground); border-color: var(--ink); }
 .btn.blue { color: var(--blue); border-color: var(--blue); }
 .btn.blue:hover, .btn.blue.on { background: var(--blue); color: var(--ground); }
 #mode { margin-left: auto; display: flex; flex: none; }
+#mode[hidden] { display: none; }
 #mode .btn + .btn { border-left: 0; }
 .caption { display: flex; align-items: baseline; gap: 1rem; padding: .65rem 1.25rem; border-bottom: 1px solid var(--line); min-height: 3.4rem; }
 .caption .lab { flex: none; }
@@ -56,6 +60,9 @@ p, h1, h2, h3, h4 { margin: 0; }
 main { display: grid; grid-template-columns: minmax(20rem, 28fr) minmax(30rem, 45fr) minmax(19rem, 27fr); min-height: 0; position: relative; }
 .col { display: flex; flex-direction: column; gap: .65rem; min-height: 0; min-width: 0; padding: .75rem 1rem; }
 .col + .col { border-left: 1px solid var(--line); }
+.stage { font: .68rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage b { color: var(--ink); font-weight: 600; }
+.stage b.blue { color: var(--blue); }
 
 /* status tags */
 .tag { display: inline-block; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; padding: .08rem .35rem; border: 1px solid var(--line); color: var(--soft); white-space: nowrap; }
@@ -138,6 +145,7 @@ mark.bad.sel { color: var(--ink); }
 .read { fill: var(--ink); stroke: var(--ink); stroke-width: 1.4; }
 .read.off { fill: var(--ground); }
 .grid { display: grid; grid-template-columns: 3.7rem repeat(var(--n), minmax(0, 1fr)); gap: 3px; align-items: center; }
+.grid[hidden], .legend[hidden], #bench[hidden] { display: none; }
 .grid .h { font: .66rem var(--mono); color: var(--soft); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .grid .w { text-align: left; }
 .cell { display: flex; justify-content: center; align-items: center; gap: 3px; height: 1.45rem; border: 1px solid var(--line); }
@@ -169,7 +177,7 @@ button.cell:hover { border-color: var(--soft); }
 .well.s.off { background: var(--ground); }
 .plate .use + span { color: var(--ink); }
 .side { display: flex; flex-direction: column; gap: .45rem; min-width: 0; align-items: flex-start; }
-.sheet { margin: 0; font: .62rem/1.5 var(--mono); color: var(--ink); overflow-x: auto; max-width: 100%; border-left: 2px solid var(--blue); padding-left: .7rem; }
+.sheet { margin: 0; font: .57rem/1.5 var(--mono); color: var(--ink); overflow-x: auto; max-width: 100%; border-left: 2px solid var(--blue); padding-left: .7rem; }
 .door { border: 1px solid var(--blue); padding: .7rem .8rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; font-size: .8rem; color: var(--soft); }
 .readout { font: 600 1.6rem/1 var(--display); display: flex; align-items: center; gap: .6rem; }
 .rec { border-collapse: collapse; font: .6rem var(--mono); color: var(--soft); }
@@ -225,11 +233,12 @@ footer .tags { display: flex; gap: .4rem; flex: none; }
 </head>
 <body>
 <header class="top">
-  <div class="brand">HelloWorld("print")</div>
-  <nav id="steps" aria-label="Steps"></nav>
+  <div class="brand">HelloWorld("print") × LabLoop</div>
+  <nav id="strip" aria-label="The loop"></nav>
   <button class="btn" id="next" type="button" data-act="next">Next</button>
 </header>
-<div class="caption" aria-live="polite"><span class="lab" id="cap-n"></span><h1 id="cap-title"></h1><p id="cap-text"></p></div>
+<div class="caption" aria-live="polite"><span class="lab" id="cap-n"></span><h1 id="cap-title"></h1><p id="cap-text"></p>
+  <span id="mode" hidden><span class="lab" style="align-self:center;margin-right:.6rem">Mode</span><button class="btn" data-act="mode" data-id="discovery">Discovery</button><button class="btn blue" data-act="mode" data-id="optimization">Optimization</button></span></div>
 <main>
   <section class="col" aria-label="Papers and what the agent read">
     <h2 class="stage" id="st-read"></h2>
@@ -242,14 +251,16 @@ footer .tags { display: flex; gap: .4rem; flex: none; }
     <div class="net" id="net"></div>
     <div class="grid" id="grid"></div>
     <div class="legend" id="legend"></div>
+    <div id="bench" hidden></div>
   </section>
   <section class="col" aria-label="Lean">
     <h2 class="stage" id="st-lean"></h2>
     <div id="lean"></div>
   </section>
+  <section id="opt" hidden aria-label="Optimization mode"></section>
 </main>
 <footer>
-  <span>The reading is not proved, so every line shows its sentence. Everything after it is checked.</span>
+  <span>Nothing here was run in a wet lab. Every result is quoted from a paper or simulated, and says which.</span>
   <span class="tags" id="tags"></span>
 </footer>
 <script src="data.js"></script>
@@ -269,6 +280,9 @@ const TAGS = {
   REPAIR: ['t-repair', 'Proposed by the solver. No abstract claims it.'],
   'LEAN-CHECKED': ['t-lean', "Lean's verified checker confirmed the certificate."],
   REJECTED: ['t-no', 'The second model did not agree, so it was dropped.'],
+  SIMULATED: ['t-sim', 'Not measured in a lab. A sealed hidden network answered, and it is the only way this page learns an outcome.'],
+  'PLANNED BY LABLOOP': ['t-blue', "LabLoop turned the pick into wells and controls. The sheet is its own output, word for word."],
+  "LABLOOP'S RESULT": ['t-blue', "Measured by LabLoop on its own test case, copied from its README. Not recomputed here."],
 };
 const tag = t => `<span class="tag ${TAGS[t][0]}" title="${esc(TAGS[t][1])}">${t}</span>`;
 
@@ -284,6 +298,9 @@ const say = v => v.replace('=1', ' on').replace('=0', ' off');
 const plants = [...new Set(X.map(plant))];
 const proved = D.fixed.proved, repairs = E.map((e, i) => i).filter(i => E[i].repair);
 const NEXT = D.next, nextGene = NEXT.ko || NEXT.oe;
+const LAP = D.lap, LL = D.labloop, lapEdge = LAP.edge;  // one lap of the joint loop, from loop/lap1.json
+const WELLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map(r => r + '1');
+const wellNote = Object.fromEntries(LAP.controls.map(c => [c.well, c.note]));
 const best = X.map((x, k) => k).sort((a, b) => X[b].off.falls.length - X[a].off.falls.length)[0];  // the result most proofs lean on
 
 // Sentences of one paper, in the order they appear, each with the findings read from it.
@@ -301,20 +318,30 @@ const firstPaper = (D.papers.filter(p => p.kept && p.bad.length && p.kept.some(f
   .sort((a, b) => b.kept.length - a.kept.length)[0] || D.papers[0]).pmid;
 
 // ---------- state ----------
+// The loop strip, as in the README: QUESTION · READ · PROVE · PLAN · RUN · LEARN.
+// Red is this repo, blue is LabLoop. Each step names the station it stands at.
+// name, colour, the step a click jumps to. LEARN is the second half of step 7, after the door.
+const STATIONS = [['QUESTION', '', 5], ['READ', 'r', 1], ['PROVE', 'r', 2], ['PLAN', 'b', 6], ['RUN', 'b', 7], ['LEARN', 'r', 7]];
 const STEPS = [
-  ['Read', () => `An agent reads <b>${fmt(D.reader.abstracts)}</b> PubMed abstracts. A finding is kept only if its sentence is in the abstract word for word and a second model agrees: <b>${D.reader.kept}</b> kept, <b>${D.reader.rejected}</b> rejected.`],
-  ['The hole', () => `Take only the <b>${D.hole.arrows}</b> arrows the abstracts claim. Of <b>${fmt(D.hole.possible)}</b> networks, <b>none</b> fits. ${D.hole.clash.length} results clash.`],
-  ['The repair', () => `The solver finds <b>${repairs.length}</b> arrows no abstract claims; any one of them removes the clash. Allow them: <b>${fmt(D.fixed.fit)}</b> of <b>${fmt(D.fixed.possible)}</b> networks fit.`],
-  ['Proved', () => `<b>${proved.length}</b> arrows are in every one of the ${fmt(D.fixed.fit)}. Each has a certificate that Lean's checker confirmed. Switch a result off to see which fall.`],
-  ['Next experiment', () => `${NEXT.ko ? 'Knock out' : 'Force on'} ${nextGene} and read ${NEXT.read} in whorl ${NEXT.whorl}. Whichever way it comes out, <b>${NEXT.share.toFixed(1)}%</b> of what is left is ruled out.`],
+  ['Read', 1, () => `An agent reads <b>${fmt(D.reader.abstracts)}</b> PubMed abstracts. A finding is kept only if its sentence is in the abstract word for word and a second model agrees: <b>${D.reader.kept}</b> kept, <b>${D.reader.rejected}</b> rejected.`],
+  ['The hole', 2, () => `Take only the <b>${D.hole.arrows}</b> arrows the abstracts claim. Of <b>${fmt(D.hole.possible)}</b> networks, <b>none</b> fits. ${D.hole.clash.length} results clash.`],
+  ['The repair', 2, () => `The solver finds <b>${repairs.length}</b> arrows no abstract claims; any one of them removes the clash. Allow them: <b>${fmt(D.fixed.fit)}</b> of <b>${fmt(D.fixed.possible)}</b> networks fit.`],
+  ['Proved', 2, () => `<b>${proved.length}</b> arrows are in every one of the ${fmt(D.fixed.fit)}. Each has a certificate that Lean's checker confirmed. Switch a result off to see which fall.`],
+  ['Next experiment', 0, () => `${NEXT.ko ? 'Knock out' : 'Force on'} ${nextGene} and read ${NEXT.read} in whorl ${NEXT.whorl}. Whichever way it comes out, <b>${NEXT.share.toFixed(1)}%</b> of what is left is ruled out.`],
+  ['Plan', 3, () => `LabLoop turns the pick into wells: the sample in <b>${LAP.well}</b>, ${LAP.controls.map(c => `<b>${c.well}</b> the ${c.note.replace(/ \(.*/, '')}`).join(', ')}. The sheet beside it is LabLoop's own output.`],
+  ['Run and learn', 4, () => S.ran
+    ? `The hidden network answered <b>${NEXT.read} off</b>. Nothing was measured in a lab. ${fmt(LAP.before)} networks become <b>${fmt(LAP.after)}</b>, and <b>${ename(E[lapEdge])}</b> is proved in every one of them.`
+    : `The plan goes through LabLoop's sealed door: one call, one readout, recorded. Here the door opens onto a hidden network, not a bench.`],
 ];
-const S = { step: 1, focus: null, sent: 0, off: null, outcome: null };
+const S = { step: 1, focus: null, sent: 0, off: null, outcome: null, ran: false, mode: 'discovery' };
 
 function go(step) {
-  Object.assign(S, { step, off: null, outcome: null });
+  Object.assign(S, { step, off: null, outcome: null, ran: false });
+  if (step < 6) S.mode = 'discovery';
   if (step === 1) openPaper(firstPaper);
   else S.focus = [null, null, { t: 'clash' }, { t: 'e', id: repairs[0] },
-    { t: 'e', id: proved.find(i => ename(E[i]) === 'LUG ⊣ AG') ?? proved[0] }, { t: 'next' }][step];
+    { t: 'e', id: proved.find(i => ename(E[i]) === 'LUG ⊣ AG') ?? proved[0] }, { t: 'next' },
+    { t: 'e', id: lapEdge }, { t: 'e', id: lapEdge }][step];
 }
 function openPaper(pmid) {
   S.focus = { t: 'paper', id: pmid };
@@ -337,7 +364,7 @@ function cited() {
   const src = f.t === 'x' ? X[f.id].src : f.t === 'e' ? [...E[f.id].src, ...[...L.x].flatMap(k => X[k].src)] : [...L.x].flatMap(k => X[k].src);
   return new Set(f.t === 'paper' ? [] : src.map(q => String(q.pmid)));
 }
-const holds = i => S.step >= 4 && proved.includes(i) && !(S.off != null && X[S.off].off.falls.includes(i));
+const holds = i => (S.step >= 4 && proved.includes(i) && !(S.off != null && X[S.off].off.falls.includes(i))) || (S.ran && i === lapEdge);
 const fell = i => S.step >= 4 && S.off != null && X[S.off].off.falls.includes(i);
 
 // ---------- left: papers and sentences ----------
@@ -395,7 +422,14 @@ function expView(k) {
 
 function edgeView(i) {
   const e = E[i], share = `In <b>${fmt(e.in)}</b> of the ${fmt(D.fixed.fit)} networks that fit.`;
-  let h = `<h3>${ename(e)}</h3><p class="meta">${tag(e.repair ? 'REPAIR' : 'CLAIMED')}${holds(i) ? tag('LEAN-CHECKED') : ''}</p>`;
+  let h = `<h3>${ename(e)}</h3><p class="meta">${tag(e.repair ? 'REPAIR' : 'CLAIMED')}${holds(i) ? tag('LEAN-CHECKED') : ''}${S.ran && i === lapEdge ? tag('SIMULATED') : ''}</p>`;
+  if (i === lapEdge && S.step >= 6) {
+    h += `<p><b>${e.src.length} sentences claim this arrow and not one of the ${X.length} results tests it.</b> ${share}
+      That is what the loop is for: the plant the papers never read.</p>`;
+    if (S.ran) h += `<p>The simulated result forces it in all ${fmt(LAP.after)} that remain. The certificate below is
+      Lean-checked; the readout it rests on was never measured.</p>${certLine(LAP.cert)}`;
+    return h + quotes(e.src, 'CLAIMED');
+  }
   if (e.why && S.step >= 4) {
     h += fell(i)
       ? `<div class="result"><span>With <b>${esc(X[S.off].name)}</b> switched off, this is no longer forced.</span></div>`
@@ -467,12 +501,14 @@ function drawNet() {
   const L = lit(), f = S.focus, out = S.outcome ? NEXT[S.outcome] : null;
   const x = !f ? null : f.t === 'x' ? X[f.id] : f.t === 'paper' && L.x.size ? X[[...L.x][0]] : null;  // the plant drawn on the genes
   const r = n => n.toFixed(1);
+  let mark = null;  // where to write CLAIMED / SIMULATED on the arrow the loop is about
   const edges = E.map((e, i) => {
     if (e.repair && S.step < 3) return '';
     const p = curve(e, at, mid, rn, s), n = p.length - 1, hd = 6.5 * s;
     const ang = Math.atan2(p[n][1] - p[n - 1][1], p[n][0] - p[n - 1][0]), c = Math.cos(ang), sn = Math.sin(ang);
     const pt = (u, v) => r(p[n][0] + u * c - v * sn) + ' ' + r(p[n][1] + u * sn + v * c);  // along and across the arrow's end
     const d = 'M' + p.map(q => r(q[0]) + ' ' + r(q[1])).join('L');
+    if (i === lapEdge && S.step >= 5) mark = p[Math.round(n / 2)];
     const head = e.sign === '+' ? `<path class="hd" d="M${pt(hd, 0)}L${pt(-hd * .15, hd * .55)}L${pt(-hd * .15, -hd * .55)}Z"/>`
       : `<path class="hd bar" d="M${pt(hd * .5, -hd * .7)}L${pt(hd * .5, hd * .7)}"/>`;
     const cls = ['edge', e.repair && 'repair', holds(i) && 'proved', fell(i) && 'fallen',
@@ -480,14 +516,20 @@ function drawNet() {
     return `<g class="${cls}" data-act="e" data-id="${i}"><title>${ename(e)}</title><path class="hit" d="${d}"/><path class="ln" d="${d}"/>${head}</g>`;
   }).join('');
   const nodes = D.genes.map(g => {
-    const [gx, gy] = at[g], ko = x ? x.ko.includes(g) : S.step === 5 && NEXT.ko === g, oe = x ? x.oe.includes(g) : S.step === 5 && NEXT.oe === g;
-    const v = x && g in x.final ? x.final[g] : null, z = 7 * s;
+    const [gx, gy] = at[g], ko = x ? x.ko.includes(g) : S.step >= 5 && NEXT.ko === g, oe = x ? x.oe.includes(g) : S.step >= 5 && NEXT.oe === g;
+    const v = x && g in x.final ? x.final[g] : (S.ran && g === NEXT.read ? LAP.measured : null), z = 7 * s;
     return `<g class="node ${D.inputs.includes(g) ? 'input' : 'core'}${ko ? ' ko' : ''}${oe ? ' oe' : ''}"><title>${esc(D.full[g])}</title>
       <circle cx="${r(gx)}" cy="${r(gy)}" r="${r(rn)}"/><text x="${r(gx)}" y="${r(gy)}" style="font-size:${r(10 * s)}px">${g}</text>
       ${v == null ? '' : `<rect class="read${v ? '' : ' off'}" x="${r(gx + rn * .62)}" y="${r(gy - rn * .62 - z)}" width="${r(z)}" height="${r(z)}"/>`}</g>`;
   }).join('');
   const sel = (f && f.t === 'e') || L.e.size;
-  box.innerHTML = `<svg class="${sel ? 'has-sel' : ''}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Gene network: ${S.step < 3 ? D.hole.arrows : D.fixed.arrows} candidate arrows among ${D.genes.length} genes">${edges}${nodes}</svg>`;
+  let label = '';
+  if (mark) {
+    const t = S.ran ? 'SIMULATED' : 'CLAIMED', wd = (t.length * 5.6 + 10) * s, ht = 11 * s;
+    label = `<g class="elab${S.ran ? ' sim' : ''}"><rect x="${r(mark[0] - wd / 2)}" y="${r(mark[1] - ht / 2)}" width="${r(wd)}" height="${r(ht)}"/>
+      <text x="${r(mark[0])}" y="${r(mark[1])}" style="font-size:${r(7.5 * s)}px">${t}</text></g>`;
+  }
+  box.innerHTML = `<svg class="${sel ? 'has-sel' : ''}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Gene network: ${S.step < 3 ? D.hole.arrows : D.fixed.arrows} candidate arrows among ${D.genes.length} genes">${edges}${nodes}${label}</svg>`;
 }
 
 function drawGrid() {
@@ -508,6 +550,28 @@ function drawGrid() {
   $('grid').innerHTML = h;
 }
 
+// ---------- middle, steps 6 and 7: LabLoop's plate, its sheet, its sealed door ----------
+function drawBench() {
+  const plate = WELLS.map(w => {
+    const use = w === LAP.well || w in wellNote;
+    const cls = ['well', use && 'use', w === LAP.well && 's', w === LAP.well && S.ran && !LAP.measured && 'off'].filter(Boolean).join(' ');
+    return `<span class="mono">${w}</span><span class="${cls}"></span><span>${w === LAP.well
+      ? esc(`${NEXT.ko ? 'ko' : '35S::'}${nextGene} · read ${NEXT.read} · whorl ${NEXT.whorl}`) : esc(wellNote[w] || '')}</span>`;
+  }).join('');
+  const sheet = `<span class="tag t-blue" title="${esc(TAGS['PLANNED BY LABLOOP'][1])}">PLANNED BY LABLOOP</span>
+    <pre class="sheet">${esc(LAP.sheet)}</pre>`;
+  const door = `<div class="door"><p class="lab">LabLoop's oracle · one call</p>
+    ${S.ran ? `<p class="readout">${NEXT.read} ${LAP.measured ? 'on' : 'off'} ${tag('SIMULATED')}</p>
+      <p>The ${esc(LAP.oracle)} behind the door fits all ${X.length} published results. It was asked once, for well ${LAP.well}.</p>
+      <table class="rec"><tr>${['round', 'well', 'readout', 'policy', 'why'].map(c => `<th>${c}</th>`).join('')}</tr>
+        <tr><td>1</td><td>${LAP.well}</td><td>${LAP.measured}</td><td>${esc(LAP.record[1][LAP.record[0].indexOf('policy')])}</td>
+        <td>${esc(LAP.record[1][LAP.record[0].indexOf('selection')])}</td></tr></table>
+      <p class="note">One row of loop/history.csv, LabLoop's record of the lap.</p>`
+    : `<p>Sealed. The only way this page learns a readout, and it is not a bench.</p>
+       <button class="btn blue" data-act="run">Run</button>`}</div>`;
+  $('bench').innerHTML = `<div class="plate">${plate}</div><div class="side">${S.step === 7 ? door : sheet}</div>`;
+}
+
 let shown = null, raf = 0;
 function drawCount() {
   let c;
@@ -515,6 +579,7 @@ function drawCount() {
   else if (S.step === 2) c = ['0', `Fit all ${X.length} results`, `of ${fmt(D.hole.possible)}`];
   else if (S.off != null && S.step >= 4) c = [X[S.off].off.left == null ? fmt(D.cap) + '+' : fmt(X[S.off].off.left), `Fit the other ${X.length - 1} results`, `with ${X[S.off].name} switched off`];
   else if (S.outcome) c = [fmt(NEXT[S.outcome].left), 'Would be left', `if ${NEXT.read} turns out ${S.outcome} in that plant`];
+  else if (S.ran) c = [fmt(LAP.after), `Fit all ${X.length + 1} results`, `${fmt(LAP.before)} → ${fmt(LAP.after)} · the last one simulated`];
   else c = [fmt(D.fixed.fit), `Fit all ${X.length} results`, `of ${fmt(D.fixed.possible)} · ${D.fixed.arrows} arrows in or out, one sign per pair of genes`];
   $('count').classList.toggle('zero', S.step === 2);
   $('num-label').textContent = c[1]; $('num-sub').textContent = c[2];
@@ -531,34 +596,73 @@ function drawCount() {
 
 // ---------- right: what Lean checked ----------
 function drawLean() {
-  const f = S.focus || {}, sec = (title, from, body) => S.step >= from ? `<section class="sec"><p class="lab">${title}</p>${body()}</section>`
+  const f = S.focus || {}, lap = S.step >= 6;  // on the LabLoop half, the first two sections are history
+  const sec = (title, from, body) => S.step >= from ? `<section class="sec"><p class="lab">${title}</p>${body()}</section>`
     : `<section class="sec wait"><p class="lab">${title}</p><p>Step ${from}</p></section>`;
-  $('lean').innerHTML = sec('Contradiction', 2, () => `<button class="card${f.t === 'clash' ? ' on' : ''}" data-act="clash">
+  $('lean').innerHTML = (lap ? '' : sec('Contradiction', 2, () => `<button class="card${f.t === 'clash' ? ' on' : ''}" data-act="clash">
       <span class="big">${D.hole.arrows} claimed arrows cannot give these ${D.hole.clash.length} results</span>
       <span class="chips">${D.hole.clash.map(k => `<span class="chip red">${esc(X[k].name)}</span>`).join('')} ${tag('LEAN-CHECKED')}</span>${certLine(D.hole.cert)}</button>`)
-    + sec('Repairs', 3, () => `<p>Proposed by the solver. No abstract claims them.</p><div class="chips">${repairs.map(echip).join('')} ${tag('REPAIR')}</div>`)
-    + sec(`Proved · in every network that fits`, 4, () => proved.map(i => `<button class="prow${f.t === 'e' && f.id === i ? ' on' : ''}${fell(i) ? ' fallen' : ''}" data-act="e" data-id="${i}">
+    + sec('Repairs', 3, () => `<p>Proposed by the solver. No abstract claims them.</p><div class="chips">${repairs.map(echip).join('')} ${tag('REPAIR')}</div>`))
+    + sec(lap ? 'Proved from the papers · lap 0' : 'Proved · in every network that fits', 4, () => proved.map(i => `<button class="prow${f.t === 'e' && f.id === i ? ' on' : ''}${fell(i) ? ' fallen' : ''}" data-act="e" data-id="${i}">
         <span class="arrow">${ename(E[i])}</span><span class="by">${E[i].why.length} results force it</span>${fell(i) ? '<span class="tag t-claimed">not forced now</span>' : tag('LEAN-CHECKED')}</button>`
         + (f.t === 'e' && f.id === i && !fell(i) ? certLine(E[i].cert) : '')).join('')
-      + `<p>What if a result is wrong? Pick one in the grid and switch it off. <button class="lnk" data-act="try">Try ${esc(X[best].name)}</button></p>`)
-    + sec('Next experiment', 5, () => `<p class="big">${NEXT.ko ? 'Knock out' : 'Force on'} ${nextGene}. Read ${NEXT.read} in whorl ${NEXT.whorl}.</p>
-      <div class="two">${['off', 'on'].map(v => `<button class="btn${S.outcome === v ? ' on' : ''}" data-act="out" data-id="${v}">${NEXT.read} ${v}<b>${fmt(NEXT[v].left)}</b>left</button>`).join('')}</div>
+      + (lap ? '' : `<p>What if a result is wrong? Pick one in the grid and switch it off. <button class="lnk" data-act="try">Try ${esc(X[best].name)}</button></p>`))
+    + sec(lap ? 'Next experiment · lap 1' : 'Next experiment', 5, () => `<p class="big">${NEXT.ko ? 'Knock out' : 'Force on'} ${nextGene}. Read ${NEXT.read} in whorl ${NEXT.whorl}.</p>`
+      + (lap ? '' : `<div class="two">${['off', 'on'].map(v => `<button class="btn${S.outcome === v ? ' on' : ''}" data-act="out" data-id="${v}">${NEXT.read} ${v}<b>${fmt(NEXT[v].left)}</b>left</button>`).join('')}</div>
       <p>${S.outcome ? (o => [o.required.length && 'It would put ' + o.required.map(i => `<b>${ename(E[i])}</b>`).join(', ') + ' in every network.',
           o.forbidden.length && 'It would rule out ' + o.forbidden.map(i => `<b>${ename(E[i])}</b>`).join(', ') + '.'].filter(Boolean).join(' ') || 'No new arrow is forced.')(NEXT[S.outcome])
-        : `Either answer rules out ${NEXT.share.toFixed(1)}% of the ${fmt(D.fixed.fit)}.`}</p>`);
+        : `Either answer rules out ${NEXT.share.toFixed(1)}% of the ${fmt(D.fixed.fit)}.`}</p>
+      <button class="btn blue" data-act="step" data-id="6">Send to LabLoop →</button>`))
+    + sec('Plan · LabLoop', 6, () => `<p>The pick, as wells. Sample <b>${LAP.well}</b>${LAP.controls.map(c => `, <b>${c.well}</b> ${esc(c.note)}`).join('')}.</p>
+      <p class="chips">${tag('PLANNED BY LABLOOP')}<a class="lnk" href="${LL.url}" target="_blank" rel="noopener">LabLoop</a></p>`)
+    + sec('Learn', 7, () => S.ran
+      ? `<p class="big">${proved.length} + 1 proved</p>
+         <button class="prow on" data-act="e" data-id="${lapEdge}"><span class="arrow">${ename(E[lapEdge])}</span>
+          <span class="by">from lap 1</span><span class="tags">${tag('LEAN-CHECKED')}${tag('SIMULATED')}</span></button>${certLine(LAP.cert)}
+         <p>${fmt(LAP.before)} → <b>${fmt(LAP.after)}</b> networks. ${proved.length} from the papers, 1 from this lap, and that one rests on a
+         readout no one measured. It is counted apart for that reason.</p>`
+      : `<p>Nothing learned yet. Open the door.</p>`);
+}
+
+function drawOpt() {
+  const figs = [[fmt(LL.conditions), 'conditions in the space', 'A full factorial screen is every one of them.'],
+    [LL.median, 'experiments, median', 'to get within 5% of the best yield.'],
+    [`${LL.reached}/${LL.runs}`, 'runs arrived', `over ${LL.runs} seeds, censored not dropped.`],
+    [`${LL.over100}/${LL.noisyRuns}`, 'report over 100%', `at plate noise sd ${LL.sd}. The best measured well wins, and luck measures high.`]];
+  $('opt').innerHTML = `<p class="lab">Optimization mode · the same loop, the other objective</p>
+    <h2>LabLoop on reaction yields: which conditions are best?</h2>
+    <div class="figs">${figs.map(([b, l, s]) => `<div><b>${b}</b><span class="lab">${l}</span><span>${s}</span></div>`).join('')}</div>
+    <p>No papers are read here and nothing is proved: a GP over measured yields picks the next batch. ${tag("LABLOOP'S RESULT")}
+      <a class="lnk" href="${LL.url}" target="_blank" rel="noopener">github.com/victornguyen7/LabLoop</a></p>
+    <p class="note">A yield can be fooled by luck, as the last column shows. A hypothesis eliminated by a certified contradiction cannot.
+      That is the whole argument for discovery mode.</p>`;
 }
 
 // ---------- everything ----------
 function render() {
-  $('steps').innerHTML = STEPS.map((st, i) => `<button class="step${S.step === i + 1 ? ' on' : ''}" data-act="step" data-id="${i + 1}"${S.step === i + 1 ? ' aria-current="step"' : ''}>${i + 1} ${st[0]}</button>`).join('');
+  // Optimization mode skips the reading and proving half: only QUESTION, PLAN and RUN run.
+  const opt = S.mode === 'optimization', skipped = [1, 2, 5];
+  const here = opt ? 3 : S.step === 7 && S.ran ? 5 : STEPS[S.step - 1][1];
+  $('strip').innerHTML = STATIONS.map(([name, c, to], i) =>
+    `<button class="st ${c}${here === i ? ' on' : ''}${opt && skipped.includes(i) ? ' skip' : ''}${!opt && S.ran && i === 1 ? ' back' : ''}" data-act="step" data-id="${to}"
+      ${here === i ? ' aria-current="step"' : ''}>${name}</button>`).join('<span class="to">·</span>') + `<span class="ret${S.ran && !opt ? ' on' : ''}" title="A result becomes a new fact, and the loop reads again">↻</span>`;
   $('next').textContent = S.step === STEPS.length ? 'Start again' : 'Next →';
-  $('cap-n').textContent = `Step ${S.step} of ${STEPS.length}`;
-  $('cap-title').textContent = STEPS[S.step - 1][0];
-  $('cap-text').innerHTML = STEPS[S.step - 1][1]();
+  $('cap-n').textContent = opt ? 'Mode' : `Step ${S.step} of ${STEPS.length}`;
+  $('cap-title').textContent = opt ? 'Optimization' : STEPS[S.step - 1][0];
+  $('cap-text').innerHTML = opt
+    ? 'The fork is at the plan. This mode reads no papers and proves nothing: it maximises a measured number, and the figures below are LabLoop\'s own.'
+    : STEPS[S.step - 1][2]();
+  $('mode').hidden = S.step < 6;
+  for (const b of $('mode').children) b.classList?.toggle('on', b.dataset.id === S.mode);
+  $('opt').hidden = S.mode !== 'optimization';
+  if (S.mode === 'optimization') return void drawOpt();
   const used = S.step < 3 ? D.hole.arrows : D.fixed.arrows;
   $('st-read').innerHTML = `<b>Papers</b> ${D.reader.abstracts} → <b>Agent reads</b> ${D.reader.kept} kept · ${D.reader.rejected} rejected`;
-  $('st-solver').innerHTML = `→ <b>Solver</b> ${X.length} results · ${used} arrows`;
-  $('st-lean').innerHTML = `→ <b>Lean</b> ${S.step < 2 ? 'nothing to check yet' : (S.step >= 4 ? proved.length + 1 : 1) + ' certificate' + (S.step >= 4 ? 's' : '') + ' checked'}`;
+  $('st-solver').innerHTML = S.step >= 6 ? `→ <b class="blue">LabLoop</b> plate ${LAP.well} · ${LAP.controls.length} controls · ${S.ran ? '1 oracle call' : 'sealed'}`
+    : `→ <b>Solver</b> ${X.length} results · ${used} arrows`;
+  $('st-lean').innerHTML = `→ <b>Lean</b> ${S.step < 2 ? 'nothing to check yet'
+    : S.ran ? `${proved.length + 2} certificates · ${proved.length} from the papers`
+    : (S.step >= 4 ? proved.length + 1 : 1) + ' certificate' + (S.step >= 4 ? 's' : '') + ' checked'}`;
   const f = S.focus;
   $('ev').innerHTML = !f ? '' : f.t === 'paper' ? paperView(P[f.id]) : f.t === 'x' ? expView(f.id) : f.t === 'e' ? edgeView(f.id) : f.t === 'clash' ? clashView() : nextView();
   const cite = cited();
@@ -566,8 +670,15 @@ function render() {
     el.classList.toggle('on', !!f && f.t === 'paper' && el.dataset.id === f.id);
     el.classList.toggle('cited', cite.has(el.dataset.id));
   }
-  drawCount(); drawNet(); drawGrid(); drawLean();
-  $('legend').innerHTML = `<span><i class="on"></i>on <i style="margin-left:.6rem"></i>off, in the order ${CORE.join(' ')}</span><span>Click a result for its sentences${S.step >= 4 ? ', then switch it off' : ''}.</span>`;
+  const bench = S.step >= 6;
+  $('grid').hidden = $('legend').hidden = bench;
+  $('bench').hidden = !bench;
+  drawCount(); drawNet(); drawLean();
+  if (bench) drawBench();
+  else {
+    drawGrid();
+    $('legend').innerHTML = `<span><i class="on"></i>on <i style="margin-left:.6rem"></i>off, in the order ${CORE.join(' ')}</span><span>Click a result for its sentences${S.step >= 4 ? ', then switch it off' : ''}.</span>`;
+  }
 }
 
 document.addEventListener('click', ev => {
@@ -584,6 +695,8 @@ document.addEventListener('click', ev => {
   else if (act === 'off') { S.off = S.off === +id ? null : +id; S.outcome = null; }
   else if (act === 'try') { S.focus = { t: 'x', id: best }; S.off = best; S.outcome = null; }
   else if (act === 'out') { S.outcome = S.outcome === id ? null : id; S.off = null; S.focus = { t: 'next' }; }
+  else if (act === 'run') { S.ran = true; S.focus = { t: 'e', id: lapEdge }; }
+  else if (act === 'mode') S.mode = id;
   render();
   if (S.focus !== was) $('ev').scrollTop = 0;
   if (act !== 'sent') seePaper();
@@ -600,9 +713,9 @@ addEventListener('keydown', e => {
 addEventListener('resize', drawNet);
 const seePaper = () => document.querySelector('.paper.on, .paper.cited')?.scrollIntoView({ block: 'nearest' });
 
-$('tags').innerHTML = ['QUOTED', 'CLAIMED', 'REPAIR', 'LEAN-CHECKED'].map(tag).join('');
+$('tags').innerHTML = ['QUOTED', 'CLAIMED', 'REPAIR', 'LEAN-CHECKED', 'SIMULATED'].map(tag).join('');
 drawPapers();
-go(/^#step-[1-5]$/.test(location.hash) ? +location.hash.slice(6) : 1);
+go(/^#step-[1-7]$/.test(location.hash) ? +location.hash.slice(6) : 1);
 render(); seePaper();
 </script>
 </body>
