@@ -34,7 +34,8 @@ possible early. Then stop and wait; Alex or the coordinator will say "final" ton
    **Print in capitals which file was used.** If it was the `film.mp4` fallback, the last
    line of the run and of your report must say so: the fallback is a silent animation, it
    passes the format check, and it would score badly, so nothing else would catch it.
-4. `docs/slides.pptx`: `deck/slides.pptx` if it exists. Otherwise the baseline: one slide per
+4. `docs/slides.pptx`: `pitch/slides.pptx` if it exists (copied from the working folder; it is
+   not in git), else `deck/slides.pptx`. Print which. Otherwise the baseline: one slide per
    page of the current deck (`deck/project/slides/*.html`, rendered to an image with headless
    Chrome), each with its title as real text. Baseline numbers for LabLoop are stale; say so
    in your report, do not fix the deck.
