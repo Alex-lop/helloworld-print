@@ -23,8 +23,10 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 html { font-size: clamp(13px, 0.95vw, 18px); }
-body { background: var(--ground); color: var(--ink); font-family: var(--body); line-height: 1.45;
-  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden; }
+body { background: var(--ground); color: var(--ink); font-family: var(--body); line-height: 1.45; }
+#app { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; height: 100vh; }
+#app[hidden], #site[hidden] { display: none; }
+body.demo { overflow: hidden; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
 a { color: var(--soft); }
 a:hover { color: var(--ink); }
@@ -71,7 +73,7 @@ details > summary::marker { color: var(--faint); }
 main { display: grid; grid-template-columns: minmax(20rem, 28fr) minmax(30rem, 45fr) minmax(19rem, 27fr); min-height: 0; position: relative; }
 /* One thing per step: only the step's own panels are in the grid, and a lone one is centred and larger. */
 main.one { font-size: 1.06rem; }
-main.one .col { width: 100%; max-width: 62rem; margin: 0 auto; padding: 1rem 2rem; }
+main.one .col { width: 100%; max-width: 88rem; padding: 1rem 2.5rem; }
 main.one .rank { font-size: 1.12rem; padding: .6rem .8rem; grid-template-columns: 5.5rem minmax(0, 1fr) auto; }
 main.one .two { gap: 1rem; margin-top: .4rem; }
 main.one .two .btn { padding: 1.3rem .6rem; font-size: .8rem; }
@@ -152,18 +154,19 @@ mark.bad.sel { color: var(--ink); }
 .count .sub { color: var(--dim); font-size: .82rem; }
 .net { flex: 1; min-height: 0; position: relative; }
 .net.half { flex: 0 1 52%; }
+.net.faint svg { opacity: .5; }
 .plate .well.s { animation: pick .7s var(--ease) 2; }
 @keyframes pick { 50% { transform: scale(2.1); } }
 .net svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .edge { --c: #aeb2a2; }
-.edge .ln { fill: none; stroke: var(--c); stroke-width: 1.2; }
+.edge .ln { fill: none; stroke: var(--c); stroke-width: 1.5; }
 .edge .hd { fill: var(--c); stroke: none; }
 .edge .hd.bar { fill: none; stroke: var(--c); stroke-width: 2; }
 .edge .hit { fill: none; stroke: transparent; stroke-width: 13; pointer-events: stroke; cursor: pointer; }
 .edge.repair .ln { stroke-dasharray: 4 4; }
 .edge:hover { --c: var(--ink); }
 .edge.proved { --c: var(--flag); }
-.edge.proved .ln { stroke-width: 2.4; }
+.edge.proved .ln { stroke-width: 3; }
 .edge.fallen, .edge.iff { --c: var(--ink); }
 .edge.fallen .ln { stroke-width: 2; stroke-dasharray: 1.5 5; }
 .edge.iff .ln { stroke-width: 2.4; }
@@ -247,6 +250,105 @@ button.cell:hover { border-color: var(--forest); }
 .live .frame span { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; text-align: center; color: var(--dim); }
 .live iframe { position: relative; width: 100%; height: 100%; border: 0; background: transparent; }
 
+/* ---------- the landing page: one idea per screen ---------- */
+#site section { min-height: 100vh; display: grid; align-content: safe center; gap: 1.8rem; padding: 6vh max(4vw, 2rem); }
+#site section + section { border-top: 1px solid var(--line); }
+#site h2 { font: 300 clamp(2.2rem, 3.4vw, 3.4rem)/1.05 var(--display); letter-spacing: -.04em; max-width: 24ch; }
+#site p { font-size: clamp(1rem, 1.15vw, 1.2rem); color: var(--soft); max-width: 58ch; }
+#site .eyebrow { font: .72rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--sage); }
+#site .cta { display: flex; gap: .8rem; align-items: center; margin-top: .6rem; }
+#site .rail { display: grid; grid-auto-flow: column; justify-content: start; align-items: start; gap: clamp(1.5rem, 4vw, 4.5rem); }
+#site .fig { font: 300 clamp(4rem, 9vw, 9.5rem)/.85 var(--display); letter-spacing: -.05em; display: block; }
+#site .rail .to { font: 300 2.4rem/.85 var(--display); color: var(--faint); align-self: center; }
+#site .rail span.lab { display: block; margin-top: .8rem; max-width: 16ch; color: var(--dim); }
+#site .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+#site .card { border: 1px solid var(--line); border-radius: 10px; background: var(--paper); padding: 1.6rem 1.5rem 1.8rem; display: flex; flex-direction: column; gap: .5rem; }
+#site .card .lab { color: var(--flag); }
+#site .card b { font: 300 clamp(3rem, 5vw, 4.6rem)/.9 var(--display); letter-spacing: -.04em; }
+#site .card strong { font-weight: 600; color: var(--ink); }
+#site .card p { font-size: 1rem; }
+#site .two-up { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+#site .two-up > div { display: grid; gap: 1.1rem; align-content: center; }
+#site .foot { display: flex; flex-wrap: wrap; gap: 1.2rem 2.5rem; align-items: baseline; }
+
+/* hero: full-bleed loop behind, forest over it, cream type */
+.hero { position: relative; min-height: 100vh; color: var(--paper); background: var(--forest); overflow: hidden; }
+.hero .bg { position: absolute; inset: 0; }
+.hero video { filter: saturate(1.05); }
+.hero .veil { background: linear-gradient(94deg, rgba(20,24,17,.99) 0 38%, rgba(20,24,17,.9) 54%, rgba(44,59,30,.5) 76%, rgba(44,59,30,.28)); }
+.hero .wrap { position: relative; display: grid; gap: 1.2rem; align-content: center; max-width: 52rem; }
+.hero h1 { font: 300 clamp(2.8rem, 5.4vw, 5.2rem)/1 var(--display); letter-spacing: -.045em; }
+.hero p { color: #e8e9df; font-size: clamp(1.05rem, 1.25vw, 1.3rem); max-width: 46ch; }
+.hero .btn { border-color: rgba(250,250,245,.45); background: transparent; color: var(--paper); }
+.hero .btn:hover { border-color: var(--paper); }
+.hero .btn.go { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.dots circle { fill: var(--sage); opacity: .18; animation: land 14s var(--ease) infinite; }
+@keyframes land { 0%, 45% { opacity: .1; r: 2; } 60% { opacity: .55; r: 3.4; } 85%, 100% { opacity: .1; r: 2; } }
+
+/* the film session's loops behind sections (video/loops/) */
+#site section { position: relative; overflow: hidden; }
+#site section > :not(.bg) { position: relative; z-index: 1; }
+#site .bg { position: absolute; inset: 0; z-index: 0; }
+#site .bg video { width: 100%; height: 100%; object-fit: cover; display: block; }
+#site .bg.soft::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ink) 0 34%, rgba(20,24,17,.93) 52%, rgba(20,24,17,.55) 88%, rgba(20,24,17,.4)); }
+#site .bg.edge::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ground) 0 40%, rgba(239,238,230,.94) 58%, rgba(239,238,230,.8)); }
+#site section.dark { color: var(--paper); background: var(--ink); }
+#site section.dark h2 { color: var(--paper); }
+#site section.dark p, #site section.dark .lab { color: #d8dacd; }
+#site section.dark .receipt p, #site section.dark .receipt { color: var(--soft); }
+#site section.dark b { color: var(--paper); }
+#site .bg.right::after { background: linear-gradient(270deg, rgba(239,238,230,.55) 0 8%, rgba(239,238,230,.9) 26%, var(--ground) 46%); }
+.dots { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* the receipt: the one object to remember */
+.receipt { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 1.1rem 1.2rem 1.2rem;
+  font-family: var(--mono); font-size: .76rem; line-height: 1.6; color: var(--soft); box-shadow: 0 1px 0 var(--line2), 0 18px 40px -28px rgba(20,24,17,.5);
+  max-width: 32rem; position: relative; }
+.receipt hr { border: 0; border-top: 1px dashed var(--line); margin: .7rem 0; }
+.receipt .q { color: var(--ink); font-family: var(--body); font-size: .98rem; line-height: 1.45; margin-bottom: .3rem; }
+.receipt .k { color: var(--dim); }
+.receipt .big-ok { font-size: 1.5rem; color: var(--forest); letter-spacing: -.02em; }
+.receipt .big-no { font-size: 1.5rem; color: var(--flag); letter-spacing: -.02em; }
+.receipt.bad { max-width: 26rem; box-shadow: none; opacity: .97; }
+
+/* the first screen: the problem, the value, and the loop going round */
+#open { position: absolute; inset: 0; background: var(--ground); display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; gap: 3rem; padding: 2rem 3.5rem; }
+#open[hidden] { display: none; }
+#open .say { display: flex; flex-direction: column; gap: 1.1rem; max-width: 48rem; }
+#open h1 { font: 300 2.8rem/1.08 var(--display); letter-spacing: -.04em; }
+#open .lede { font-size: 1.08rem; color: var(--soft); max-width: 42rem; }
+#open .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+#open .three div { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); padding: .7rem .85rem .8rem; }
+#open .three .lab { margin-bottom: .45rem; color: var(--forest); }
+#open .three b { display: block; font: 300 2.1rem/1 var(--display); letter-spacing: -.03em; color: var(--ink); }
+#open .three div:first-child b { color: var(--flag); }
+#open .three span { display: block; margin-top: .35rem; font-size: .74rem; line-height: 1.45; color: var(--dim); }
+.btn.big { font-size: 1rem; padding: .65rem 1.3rem; align-self: flex-start; }
+.ring circle.rc { fill: none; stroke: var(--line); stroke-width: 1; }
+.ring .dot { fill: var(--flag); offset-path: path('M120,34 A86,86 0 1,1 120,206 A86,86 0 1,1 120,34'); animation: lap 12s linear infinite; }
+.ring text { font: 500 10px var(--mono); fill: var(--dim); letter-spacing: .1em; text-anchor: middle; animation: lit 12s linear infinite; }
+@keyframes lap { to { offset-distance: 100%; } }
+@keyframes lit { 0%, 11% { fill: var(--flag); } 17%, 100% { fill: var(--dim); } }
+.ring text.ll { animation-name: litll; }
+@keyframes litll { 0%, 11% { fill: var(--forest); } 17%, 100% { fill: var(--dim); } }
+body.playing { cursor: none; }
+@media (prefers-reduced-motion: reduce) { .dots circle, .ring .dot, .ring text, #site .rise { animation: none !important; } }
+.lnk.back { margin-left: 1.2rem; font-size: .7rem; }
+
+/* the one focal number, in the same place on every step */
+.caption { align-items: center; gap: 1.6rem; }
+.focal { flex: none; max-width: 42%; }
+.focal b { display: block; font: 300 clamp(3rem, 5.2vw, 5.6rem)/.85 var(--display); letter-spacing: -.045em; white-space: nowrap; }
+.focal .lab { display: block; margin-top: .5rem; max-width: 26ch; line-height: 1.35; }
+.caption.zero .focal b { color: var(--flag); }
+.says { display: grid; gap: .3rem; }
+.caption h1 { font: 300 clamp(1.5rem, 2.2vw, 2.1rem)/1.1 var(--display); letter-spacing: -.03em; }
+.caption p { font-size: 1rem; }
+
+/* de-hairball: only the arrows this step is about */
+.edge.dim { opacity: .1; }
+.edge.dim:hover { opacity: .6; }
 /* the replay: the same 20 results in two orders, placed as his curve is in optimization mode */
 #replay { position: absolute; inset: 0; background: var(--ground); display: grid; grid-template-columns: minmax(0, 33%) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr); gap: 2rem; padding: 1.6rem 2.5rem; }
@@ -312,32 +414,32 @@ footer .tags { display: flex; gap: .4rem; flex: none; }
 </style>
 </head>
 <body>
+<div id="site"></div>
+<div id="app" hidden>
 <header class="top">
   <div class="brand">HelloWorld("print") × LabLoop</div>
   <nav id="strip" aria-label="The loop"></nav>
+  <button class="lnk back" type="button" data-act="site">← Overview</button>
   <div class="act"><button class="lnk" id="again" type="button" data-act="step" data-id="1" hidden>Start again</button>
     <button class="btn" id="all" type="button" data-act="all" title="Show every panel at once">Everything</button>
-    <button class="btn go" id="next" type="button" data-act="step">Next</button>
-    <span class="hint">or press →</span></div>
+    <button class="btn go" id="next" type="button" data-act="step">Next</button></div>
 </header>
-<div class="caption" aria-live="polite"><span class="lab" id="cap-n"></span><h1 id="cap-title"></h1><p id="cap-text"></p>
+<div class="caption" aria-live="polite">
+  <div class="focal"><b id="cap-num"></b><span class="lab" id="cap-why"></span></div>
+  <div class="says"><h1 id="cap-title"></h1><p id="cap-text"></p></div>
   <span id="mode" hidden><span class="lab" style="align-self:center;margin-right:.6rem">Mode</span><button class="btn" data-act="mode" data-id="discovery">Discovery</button><button class="btn ll" data-act="mode" data-id="optimization">Optimization</button></span></div>
 <main id="main">
   <section class="col" id="c-read" aria-label="Papers and what the agent read">
-    <h2 class="stage" id="st-read"></h2>
     <div class="list" id="papers"></div>
     <div class="ev" id="ev"></div>
   </section>
   <section class="col" id="c-solver" aria-label="Solver">
-    <h2 class="stage" id="st-solver"></h2>
-    <div class="count" id="count"><div class="num" id="num"></div><div><div class="lab" id="num-label"></div><div class="sub" id="num-sub"></div></div></div>
     <div class="net" id="net"></div>
     <div class="grid" id="grid"></div>
     <div class="legend" id="legend"></div>
     <div id="bench" hidden></div>
   </section>
   <section class="col" id="c-lean" aria-label="Lean">
-    <h2 class="stage" id="st-lean"></h2>
     <div id="lean"></div>
   </section>
   <section id="opt" hidden aria-label="Optimization mode"></section>
@@ -345,8 +447,9 @@ footer .tags { display: flex; gap: .4rem; flex: none; }
 </main>
 <footer>
   <span>Nothing here was run in a wet lab. Every result is quoted from a paper or simulated, and says which.</span>
-  <span class="tags" id="tags"></span>
+
 </footer>
+</div>
 <script src="data.js?v=cc8adc4e086a"></script>
 <script>
 'use strict';
@@ -356,7 +459,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = n => n.toLocaleString('en-US');
 const kb = n => n < 1e5 ? (n / 1000).toFixed(1) + ' KB' : Math.round(n / 1000) + ' KB';
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;  // also set by ?t=, so a seeked frame is still
 
 const TAGS = {
   QUOTED: ['', 'Read by the agent from an abstract, word for word. Not proved.'],
@@ -412,17 +515,20 @@ const firstPaper = (D.papers.filter(p => p.kept && p.bad.length && p.kept.some(f
 // name, colour, the step a click jumps to. LEARN is the second half of step 7, after the door.
 const STATIONS = [['QUESTION', '', 5], ['READ', 'r', 1], ['PROVE', 'r', 2], ['PLAN', 'b', 6], ['RUN', 'b', 7], ['LEARN', 'r', 7]];
 const STEPS = [
-  ['Read', 1, () => `An agent reads <b>${fmt(D.reader.abstracts)}</b> abstracts: <b>${D.reader.kept}</b> kept, <b>${D.reader.rejected}</b> thrown out.`],
-  ['The hole', 2, () => `On the <b>${D.hole.arrows}</b> claimed arrows, <b>none</b> of ${fmt(D.hole.possible)} networks fits all ${X.length} results.`],
-  ['The repair', 2, () => `<b>${repairs.length}</b> arrows no abstract claims. Allow them and <b>${fmt(D.fixed.fit)}</b> networks fit.`],
-  ['Proved', 2, () => `<b>${proved.length}</b> arrows hold in every network that fits. Each one Lean-checked.`],
-  ['Next experiment', 0, () => `${NEXT.ko ? 'Knock out' : 'Force on'} ${nextGene}, read ${NEXT.read} in whorl ${NEXT.whorl}: either answer rules out <b>${NEXT.share.toFixed(1)}%</b>.`],
-  ['Plan', 3, () => `LabLoop turns the pick into wells: sample <b>${LAP.well}</b>, ${LAP.controls.map(c => `<b>${c.well}</b> ${c.note.replace(/ \(.*/, '')}`).join(', ')}.`],
-  ['Run and learn', 4, () => S.ran
+  ['Every fact keeps the sentence it came from.', 1, () => `An agent reads <b>${fmt(D.reader.abstracts)}</b> abstracts and keeps <b>${D.reader.kept}</b> findings, each one still tied to the sentence that says it.`],
+  ['The papers contradict each other.', 2, () => `Taken together the papers contradict each other: <b>no</b> way of wiring these genes explains all ${X.length} results.`],
+  ['Six links nobody wrote down would make them agree.', 2, () => `<b>${repairs.length}</b> links no paper writes down. Allow them and <b>${fmt(D.fixed.fit)}</b> wirings explain every result.`],
+  ['Seven links hold in every case. Lean checked each.', 2, () => `<b>${proved.length}</b> links hold in every one of those wirings, so the papers force them. Lean checks each proof.`],
+  ['This experiment settles the most.', 0, () => `${NEXT.ko ? 'Switch off' : 'Force on'} ${nextGene} and look at ${NEXT.read} in the flower's ${['', 'first', 'second', 'third', 'fourth'][NEXT.whorl]} ring: either answer rules out <b>${NEXT.share.toFixed(1)}%</b> of what is left.`],
+  ['LabLoop plans it on a plate.', 3, () => `LabLoop turns the pick into a bench plan: sample <b>${LAP.well}</b>, ${LAP.controls.map(c => `<b>${c.well}</b> ${c.note.replace(/ \(.*/, '')}`).join(', ')}.`],
+  ['A sealed network answers, in place of a bench.', 4, () => S.ran
     ? `<b>${NEXT.read} off</b>. ${fmt(LAP.before)} networks become <b>${fmt(LAP.after)}</b>, and <b>${ename(E[lapEdge])}</b> is proved in all of them.`
-    : `One call through LabLoop's sealed door. A hidden network answers, not a bench.`],
+    : `One call through LabLoop's sealed door: a hidden network answers in place of a bench.`],
 ];
-const S = { step: 1, focus: null, sent: 0, off: null, outcome: null, ran: false, replay: false, all: false, opened: false, mode: 'discovery' };
+const S = { step: 1, focus: null, sent: 0, off: null, outcome: null, ran: false, replay: false, all: false, opened: false, cold: false, playing: false, mode: 'discovery' };
+// ?play=1 walks the page by itself: frame, then seconds to hold it. 128 s in all.
+const PLAY = [['s-hero', 8], ['s-problem', 9], ['s-how', 9], ['s-receipt', 10], ['s-loop', 9], ['s-limits', 6],
+  [1, 8], [2, 8], [3, 8], [4, 10], [5, 10], [6, 7], [7, 6], ['run', 9], ['replay', 11]];
 // What each step is about: the other panels are out of the way until "Everything".
 const FOCUS = [['read'], ['solver', 'lean'], ['solver', 'lean'], ['solver', 'lean'], ['lean'], ['solver'], ['solver']];
 const WIDE = { read: '28fr', solver: '45fr', lean: '27fr' };
@@ -592,12 +698,16 @@ function curve(e, at, mid, rn, s) {
 function drawNet() {
   const box = $('net'), w = box.clientWidth, h = box.clientHeight;
   if (!w || !h) return;
-  const s = Math.max(.8, Math.min(w / 640, h / 400)), rn = 17 * s, mid = [w / 2, h / 2], at = {};
+  const s = Math.max(.8, Math.min(w / 640, h / 400)), rn = 20 * s, mid = [w / 2, h / 2], at = {};
   D.genes.forEach((g, i) => {
     const a = Math.PI - i * 2 * Math.PI / D.genes.length, [ux, uy] = known ? SPOT[g] : [Math.cos(a) * .9, -Math.sin(a) * .9];
     at[g] = [mid[0] + ux * (w / 2 - rn - 6), mid[1] + uy * (h / 2 - rn * 2.6) / .86];
   });
   const L = lit(), f = S.focus, out = S.outcome ? NEXT[S.outcome] : null;
+  // only the arrows this step is about carry full weight; the rest stay as a faint frame
+  const star = S.all || S.step < 3 ? null : new Set(S.step === 3 ? repairs : S.step === 4 ? proved
+    : S.ran ? [lapEdge, ...proved] : [lapEdge]);
+  if (star && f && f.t === 'e') star.add(f.id);
   const x = !f ? null : f.t === 'x' ? X[f.id] : f.t === 'paper' && L.x.size ? X[[...L.x][0]] : null;  // the plant drawn on the genes
   const r = n => n.toFixed(1);
   let mark = null;  // where to write CLAIMED / SIMULATED on the arrow the loop is about
@@ -611,7 +721,8 @@ function drawNet() {
     const head = e.sign === '+' ? `<path class="hd" d="M${pt(hd, 0)}L${pt(-hd * .15, hd * .55)}L${pt(-hd * .15, -hd * .55)}Z"/>`
       : `<path class="hd bar" d="M${pt(hd * .5, -hd * .7)}L${pt(hd * .5, hd * .7)}"/>`;
     const cls = ['edge', e.repair && 'repair', holds(i) && 'proved', fell(i) && 'fallen',
-      out && out.required.includes(i) && 'iff', out && out.forbidden.includes(i) && 'gone', (f && f.t === 'e' && f.id === i) && 'sel', L.e.has(i) && 'lit'].filter(Boolean).join(' ');
+      out && out.required.includes(i) && 'iff', out && out.forbidden.includes(i) && 'gone', (f && f.t === 'e' && f.id === i) && 'sel', L.e.has(i) && 'lit',
+      star && !star.has(i) && 'dim'].filter(Boolean).join(' ');
     return `<g class="${cls}" data-act="e" data-id="${i}"><title>${ename(e)}</title><path class="hit" d="${d}"/><path class="ln"${holds(i) && !e.repair && !fell(i) ? ' pathLength="1" stroke-dasharray="1"' : ''} d="${d}"/>${head}</g>`;
   }).join('');
   const nodes = D.genes.map(g => {
@@ -674,17 +785,20 @@ function drawBench() {
 let shown = null, raf = 0;
 function drawCount() {
   let c;
-  if (S.step === 1) c = [fmt(D.hole.possible), 'Networks to choose from', `${D.hole.arrows} claimed arrows, each in or out`];
-  else if (S.step === 2) c = ['0', `Fit all ${X.length} results`, `of ${fmt(D.hole.possible)}`];
-  else if (S.off != null && S.step >= 4) c = [X[S.off].off.left == null ? fmt(D.cap) + '+' : fmt(X[S.off].off.left), `Fit the other ${X.length - 1} results`, `with ${X[S.off].name} switched off`];
-  else if (S.outcome) c = [fmt(NEXT[S.outcome].left), 'Would be left', `if ${NEXT.read} turns out ${S.outcome} in that plant`];
-  else if (S.ran) c = [fmt(LAP.after), `Fit all ${X.length + 1} results`, `${fmt(LAP.before)} → ${fmt(LAP.after)} · the last one simulated`];
-  else c = [fmt(D.fixed.fit), `Fit all ${X.length} results`, `of ${fmt(D.fixed.possible)} · ${D.fixed.arrows} arrows in or out, one sign per pair of genes`];
-  $('count').classList.toggle('zero', S.step === 2);
-  $('num-label').textContent = c[1]; $('num-sub').textContent = c[2];
-  const el = $('num'), to = /^[\d,]+$/.test(c[0]) ? +c[0].replace(/,/g, '') : null, from = shown;
+  if (S.off != null && S.step >= 4) c = [X[S.off].off.left == null ? fmt(D.cap) + '+' : fmt(X[S.off].off.left), `explanations fit the other ${X.length - 1} results`];
+  else if (S.outcome) c = [fmt(NEXT[S.outcome].left), `left if ${NEXT.read} comes back ${S.outcome}`];
+  else if (S.step === 1) c = [fmt(D.reader.kept), 'facts kept, each with its sentence'];
+  else if (S.step === 2) c = [String(D.hole.fit), `wirings explain all ${X.length} results`];
+  else if (S.step === 3) c = [fmt(D.fixed.fit), 'explanations still standing'];
+  else if (S.step === 4) c = [String(proved.length), 'links proved in every wiring'];
+  else if (S.step === 5) c = [NEXT.share.toFixed(1) + '%', 'ruled out either way the answer goes'];
+  else if (S.step === 6) c = [String(1 + LAP.controls.length), 'wells: one test, two controls'];
+  else c = S.ran ? [fmt(LAP.after), `still standing, down from ${fmt(LAP.before)}`] : [fmt(LAP.before), 'explanations still standing'];
+  document.querySelector('.caption').classList.toggle('zero', S.step === 2);
+  $('cap-why').textContent = c[1];
+  const el = $('cap-num'), to = /^[\d,]+$/.test(c[0]) ? +c[0].replace(/,/g, '') : null, from = shown;
   shown = to; cancelAnimationFrame(raf);
-  if (to == null || from == null || from === to || calm) return void (el.textContent = c[0]);
+  if (to == null || from == null || from === to || calm || Math.min(from, to) < 1000) return void (el.textContent = c[0]);
   const t0 = performance.now();
   (function tick(now) {
     const p = Math.min(1, (now - t0) / 600);
@@ -756,6 +870,129 @@ function drawOpt() {
     </figure>`;
 }
 
+// ---------- the landing page ----------
+// the film session's loops (video/loops/, theirs to change; we only point at them)
+const loop = (name, cls = '') => `<div class="bg ${cls}"><video autoplay muted loop playsinline preload="metadata"
+  poster="../video/loops/${name}.jpg"><source src="../video/loops/${name}.mp4" type="video/mp4"></video></div>`;
+
+function ringSvg(size) {
+  const names = [['QUESTION', 0], ['READ', 0], ['PROVE', 0], ['PLAN', 1], ['RUN', 1], ['LEARN', 0]], R = 86, C = 120;
+  const lab = names.map(([n, ll], i) => {
+    const a = (i * 360 / names.length - 90) * Math.PI / 180, x = C + Math.cos(a) * (R + 22), y = C + Math.sin(a) * (R + 22);
+    return `<text class="${ll ? 'll' : ''}" x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" style="animation-delay:${(i * 12 / names.length).toFixed(1)}s">${n}</text>`;
+  }).join('');
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 240 240" role="img"
+    aria-label="The loop: question, read, prove, plan, run, learn, and round again">
+    <circle class="rc" cx="${C}" cy="${C}" r="${R}"/>${lab}
+    <circle class="dot" cx="0" cy="0" r="6"/></svg>`;
+}
+
+function drawSite() {
+  if ($('site').dataset.drawn) return;
+  $('site').dataset.drawn = '1';
+  const ri = E.findIndex(e => ename(e) === arrows(CK.claim)), rc = E[ri], src = rc.src[0];
+  const dots = [...Array(240).keys()].map(i => {  // the offline fallback, under the hero's video
+    const x = 20 + (i % 20) * 50 + (i % 3) * 7, y = 30 + Math.floor(i / 20) * 58 + (i % 5) * 6;
+    return `<circle cx="${x}" cy="${y}" r="2" style="animation-delay:${(-(i % 29) * .48).toFixed(2)}s"/>`;
+  }).join('');
+  $('site').innerHTML = `
+  <section class="hero" id="s-hero">
+    <svg class="dots bg" viewBox="0 0 1040 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${dots}</svg>
+    ${loop('papers')}
+    <div class="bg veil"></div>
+    <div class="wrap">
+      <p class="eyebrow">HelloWorld("print") × LabLoop · AI for science</p>
+      <h1>AI reads the papers. A proof checker signs off.</h1>
+      <p>For the biologist choosing the next experiment. Every answer arrives with a receipt: the sentence it came from,
+        and a proof a machine has checked.</p>
+      <p class="cta"><button class="btn go big" data-act="see">See it work →</button>
+        <a class="btn" href="https://github.com/Alex-lop/helloworld-print" target="_blank" rel="noopener">GitHub ↗</a></p>
+    </div>
+  </section>
+
+  <section id="s-problem" class="dark">
+    ${loop('field', 'soft')}
+    <h2>The papers already disagree. Nobody can see where.</h2>
+    <div class="rail">
+      <div><b class="fig">${fmt(D.reader.abstracts)}</b><span class="lab">papers read</span></div>
+      <span class="to">→</span>
+      <div><b class="fig">${D.hole.arrows}</b><span class="lab">claims about the genes</span></div>
+      <span class="to">→</span>
+      <div><b class="fig" style="color:var(--flag)">${D.hole.fit}</b><span class="lab">wirings fit all ${X.length} results</span></div>
+    </div>
+    <p>Every one of the ${fmt(D.hole.possible)} possible wirings fails on something published. A summary will not tell you where,
+      and the experiment that would settle it takes weeks of growing plants.</p>
+  </section>
+
+  <section id="s-how">
+    <h2>Read the papers. Prove what they force. Choose what to run.</h2>
+    <div class="cards">
+      <div class="card"><p class="lab">Read</p><b>${fmt(D.reader.kept)}</b><p>facts kept from ${fmt(D.reader.abstracts)} abstracts,
+        each with the sentence it came from and its paper ID.</p></div>
+      <div class="card"><p class="lab">Prove</p><b>${proved.length}</b><p>links true in every wiring that fits the results.
+        Not likely: forced, and checked by Lean.</p></div>
+      <div class="card"><p class="lab">Choose</p><b>${RP.median}</b><p>results to prove all ${proved.length} when the loop picks the order.
+        Random took ${RP.randomMedian}, straight down the list took ${RP.list}.</p></div>
+    </div>
+  </section>
+
+  <section id="s-receipt" class="dark">
+    ${loop('receipt', 'soft')}
+    <div class="two-up">
+      <div>
+        <h2>Don't trust the model. Check the receipt.</h2>
+        <p>Every claim the system makes comes with the sentence behind it, a proof, and a verdict from Lean's checker —
+          which says <b>false</b> the moment the proof does not match the claim.</p>
+      </div>
+      <div>
+        <div class="receipt">
+          <span class="k">CLAIM</span> ${ename(rc)}<hr>
+          <p class="q">“${esc(src.sentence)}”</p>
+          <span class="k">SOURCE</span> <a href="https://pubmed.ncbi.nlm.nih.gov/${src.pmid}/" target="_blank" rel="noopener">PMID ${src.pmid}</a><hr>
+          <span class="k">PROOF</span> ${rc.cert.lrat[0]} · ${kb(rc.cert.lrat[1])}<br>
+          <span class="k">FORMULA</span> ${rc.cert.cnf[0]} · ${kb(rc.cert.cnf[1])}<hr>
+          <span class="k">LEAN</span> <span class="big-ok">check = true</span>
+        </div>
+        <div class="receipt bad" style="margin-top:1rem">
+          <span class="k">SAME CHECKER, ${arrows(CK.other)}'S PROOF</span><br>
+          <span class="big-no">check = false</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-loop">
+    <div class="two-up">
+      <div>
+        <h2>One loop, two halves.</h2>
+        <p>We read and prove. <b>LabLoop</b> plans the experiment and keeps the record. The answer comes back and sharpens
+          the next choice.</p>
+        <div class="card" style="max-width:26rem">
+          <p class="lab" style="color:var(--forest)">LabLoop</p>
+          <b>${fmt(LL.conditions)}</b><p>reaction conditions. LabLoop finds one within 5% of the best after a median of
+            <strong>${LL.median}</strong> experiments.</p>
+          <p><a class="btn ll" href="${LL.live}" target="_blank" rel="noopener">Open LabLoop ↗</a></p>
+        </div>
+        <p class="note">One lap has run end to end: the loop asked for a knock-out, LabLoop planned the plate, a sealed network
+          answered, and an eighth link was proved. ${tag('SIMULATED')}</p>
+      </div>
+      <div style="justify-self:center">${ringSvg('min(32vw, 26rem)')}</div>
+    </div>
+  </section>
+
+  <section id="s-limits">
+    <h2>What this is not.</h2>
+    <p>The seven proved links are textbook biology — that is the point: the method rediscovers them from the papers alone.
+      The eighth rests on a simulated result and says so. Nothing here was run in a wet lab.</p>
+    <div class="foot">
+      <div><p class="lab">HelloWorld("print")</p><p>Alex Lopez — reading and proving</p></div>
+      <div><p class="lab">LabLoop</p><p>the author of <a href="https://github.com/victornguyen7/LabLoop" target="_blank" rel="noopener">LabLoop ↗</a> — planning and running</p></div>
+      <div><p class="lab">Code</p><p><a href="https://github.com/Alex-lop/helloworld-print" target="_blank" rel="noopener">github.com/Alex-lop/helloworld-print ↗</a></p></div>
+    </div>
+    <p class="cta"><button class="btn go big" data-act="see">See it work →</button></p>
+  </section>`;
+}
+
 // ---------- the replay: proved against laps, the kernel's order and a random one ----------
 function drawReplay() {
   if ($('replay').dataset.drawn) return;
@@ -799,6 +1036,11 @@ function drawReplay() {
 // ---------- everything ----------
 let onStep = 0;  // which step the panels were last drawn for, so the motion plays once
 function render() {
+  drawSite();
+  $('site').hidden = !S.site;
+  $('app').hidden = S.site;
+  document.body.classList.toggle('demo', !S.site);
+  if (S.site) return;
   // Optimization mode skips the reading and proving half: only QUESTION, PLAN and RUN run.
   const opt = S.mode === 'optimization', skipped = [1, 2, 5];
   const here = opt ? 3 : S.step === 7 && S.ran ? 5 : STEPS[S.step - 1][1];
@@ -812,18 +1054,19 @@ function render() {
   $('again').hidden = !(S.ran || opt);
   $('all').classList.toggle('on', S.all);
   $('all').hidden = S.replay || opt;
-  $('cap-n').textContent = opt ? 'Mode' : `Step ${S.step} of ${STEPS.length}`;
-  $('cap-title').textContent = opt ? 'Optimization' : STEPS[S.step - 1][0];
-  $('cap-text').innerHTML = opt ? 'The same loop, measured instead of proved.' : STEPS[S.step - 1][2]();
+  $('cap-title').textContent = opt ? 'The same loop, measured instead of proved.'
+    : S.step === 7 && S.ran ? 'The result comes back. Half the possibilities vanish.' : STEPS[S.step - 1][0];
+  $('cap-text').innerHTML = opt ? "LabLoop's half of the same loop: measured, where ours is proved." : STEPS[S.step - 1][2]();
   $('mode').hidden = S.step < 6 || S.replay;
   for (const b of $('mode').children) b.classList?.toggle('on', b.dataset.id === S.mode);
   $('opt').hidden = S.mode !== 'optimization';
   if (S.mode === 'optimization') return void drawOpt();
   $('replay').hidden = !S.replay;
   if (S.replay) {
-    $('cap-n').textContent = 'Check';
-    $('cap-title').textContent = 'Replay';
-    $('cap-text').innerHTML = `The same ${RP.results} results, revealed one a lap, in the kernel's order and in a random one.`;
+    $('cap-num').textContent = RP.median;
+    $('cap-why').textContent = `results to prove all ${proved.length}, against ${RP.randomMedian} at random`;
+    $('cap-title').textContent = 'Does the order help? Replay the same 20 results and see.';
+    $('cap-text').innerHTML = `Each result revealed one a lap, in the loop's order and in a random one.`;
     return void drawReplay();
   }
   // only this step's panels, unless the user asked for everything or clicked something with evidence behind it
@@ -833,15 +1076,8 @@ function render() {
   $('main').style.gridTemplateColumns = cols.length === 1 ? 'minmax(0, 1fr)' : cols.map(c => `minmax(0, ${WIDE[c]})`).join(' ');
   $('main').classList.toggle('one', cols.length === 1);
   $('main').classList.toggle('mid', cols.length === 1 && S.step >= 5);  // short screens sit in the middle
-  if (onStep !== S.step) { $('main').classList.remove('anim'); void $('main').offsetWidth; $('main').classList.add('anim'); }
+  if (onStep !== S.step && !calm) { $('main').classList.remove('anim'); void $('main').offsetWidth; $('main').classList.add('anim'); }
   onStep = S.step;
-  const used = S.step < 3 ? D.hole.arrows : D.fixed.arrows;
-  $('st-read').innerHTML = `<b>Papers</b> ${D.reader.abstracts} → <b>Agent reads</b> ${D.reader.kept} kept · ${D.reader.rejected} thrown out`;
-  $('st-solver').innerHTML = S.step >= 6 ? `→ <b class="ll">LabLoop</b> plate ${LAP.well} · ${LAP.controls.length} controls · ${S.ran ? '1 oracle call' : 'sealed'}`
-    : `→ <b>Solver</b> ${X.length} results · ${used} arrows`;
-  $('st-lean').innerHTML = `→ <b>Lean</b> ${S.step < 2 ? 'nothing to check yet'
-    : S.ran ? `${proved.length + 2} certificates · ${proved.length} from the papers`
-    : (S.step >= 4 ? proved.length + 1 : 1) + ' certificate' + (S.step >= 4 ? 's' : '') + ' checked'}`;
   const f = S.focus;
   $('ev').innerHTML = !f ? '' : f.t === 'paper' ? paperView(P[f.id]) : f.t === 'x' ? expView(f.id) : f.t === 'e' ? edgeView(f.id) : f.t === 'clash' ? clashView() : nextView();
   const cite = cited();
@@ -853,6 +1089,7 @@ function render() {
   $('grid').hidden = $('legend').hidden = !showGrid;
   $('bench').hidden = !bench;
   $('net').classList.toggle('half', bench);
+  $('net').classList.toggle('faint', S.step === 2 && !S.all);
   $('net').hidden = !S.all && S.step === 6;  // the plate is the point of the plan step
   $('bench').classList.toggle('big', !S.all && S.step === 6);
   drawCount(); drawNet(); drawLean();
@@ -865,9 +1102,11 @@ function render() {
 
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]');
-  if (!el) return;
+  if (!el || S.playing) return;
   const act = el.dataset.act, id = el.dataset.id, was = S.focus;
-  if (act === 'step') go(+id);
+  if (act === 'see') { S.site = false; go(1); }
+  else if (act === 'site') { S.site = true; scrollTo(0, 0); }
+  else if (act === 'step') go(+id);
   else if (act === 'all') S.all = !S.all;
   else if (act === 'paper') openPaper(id);
   else if (act === 'sent') S.sent = +id;
@@ -886,7 +1125,7 @@ document.addEventListener('click', ev => {
   if (act !== 'sent') seePaper();
 });
 addEventListener('keydown', e => {
-  if (e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey || S.playing || S.site) return;
   if (e.key === 'Enter' && e.target.matches('[role=button]')) return void e.target.click();
   if (e.key === 'ArrowRight') return void $('next').click();  // the arrow key does whatever the one button does
   else if (e.key === 'ArrowLeft') go(Math.max(1, S.step - 1));
@@ -897,10 +1136,60 @@ addEventListener('keydown', e => {
 addEventListener('resize', drawNet);
 const seePaper = () => document.querySelector('.paper.on, .paper.cited')?.scrollIntoView({ block: 'nearest' });
 
-$('tags').innerHTML = ['QUOTED', 'CLAIMED', 'REPAIR', 'LEAN-CHECKED', 'SIMULATED'].map(tag).join('');
 drawPapers();
-go(/^#step-[1-7]$/.test(location.hash) ? +location.hash.slice(6) : 1);
+const deep = /^#step-[1-7]$/.test(location.hash);
+go(deep ? +location.hash.slice(6) : 1);
+S.site = !deep;
 render(); seePaper();
+
+// The page walking itself: same frames, same dwell, no cursor and no input.
+const url = new URLSearchParams(location.search), asked = url.get('play'), at = parseFloat(url.get('t'));
+const section = what => typeof what === 'string' && what.startsWith('s-');
+const frameState = what => {
+  if (section(what)) S.site = true;
+  else if (what === 'run') { S.ran = true; S.focus = { t: 'e', id: lapEdge }; }
+  else if (what === 'replay') S.replay = true;
+  else { S.site = false; go(what); }
+};
+// where the scroll is at second `at`: each landing frame eases to its section over .8 s
+function scrollAt(at) {
+  let t0 = 0, from = 0, now = 0;
+  for (const [what, hold] of PLAY) {
+    const top = section(what) ? ($(what)?.offsetTop ?? 0) : null;
+    if (at < t0 + hold) {
+      if (top == null) return now;
+      const u = Math.min(1, Math.max(0, at - t0) / .8);
+      return from + (top - from) * (1 - Math.pow(1 - u, 3));
+    }
+    if (top != null) { from = top; now = top; }
+    t0 += hold;
+  }
+  return now;
+}
+if (asked || at >= 0) {
+  S.playing = true;
+  document.body.classList.add('playing');
+}
+if (at >= 0) {
+  // ?t=12.5: the state the timer would be in at that second, held still, for frame-by-frame capture.
+  calm = true;
+  let end = 0;
+  for (const [what, hold] of PLAY) { frameState(what); if (at < (end += hold)) break; }
+  render();
+  scrollTo(0, scrollAt(at));
+  for (const a of document.getAnimations()) { a.pause(); try { a.currentTime = at * 1000; } catch {} }
+  for (const v of document.querySelectorAll('video')) { v.pause(); try { v.currentTime = at % (v.duration || 1e9); } catch {} }
+} else if (asked) {
+  let i = 0;
+  (function frame() {
+    const [what, hold] = PLAY[i];
+    frameState(what);
+    render();
+    if (section(what)) $(what).scrollIntoView({ behavior: i ? 'smooth' : 'auto', block: 'start' });
+    i = (i + 1) % PLAY.length;
+    if (i || asked === 'loop') setTimeout(frame, hold * 1000);
+  })();
+}
 </script>
 </body>
 </html>
