@@ -347,7 +347,7 @@ footer .tags { display: flex; gap: .4rem; flex: none; }
   <span>Nothing here was run in a wet lab. Every result is quoted from a paper or simulated, and says which.</span>
   <span class="tags" id="tags"></span>
 </footer>
-<script src="data.js?v=7e50ca659b4f"></script>
+<script src="data.js?v=cc8adc4e086a"></script>
 <script>
 'use strict';
 // Every number and sentence on the page is read from data.js, which gen.py writes from the kernel's files.
@@ -772,14 +772,16 @@ function drawReplay() {
   $('replay').innerHTML = `<div class="say">
       <h2>All ${high} proved after a median of ${RP.median} results, against ${RP.randomMedian} at random.</h2>
       <div class="figs">
-        <div><b>${RP.seeds[0]}–${RP.seeds[RP.seeds.length - 1]}</b>laps over ${RP.seeds.length} solver seeds</div>
+        <div><b>${RP.best}–${RP.worst}</b>laps over ${RP.runs} runs</div>
         <div><b>${RP.beat}/${RP.of}</b>random orders as fast or faster</div></div>
       <p class="chips">${tag('REPLAYED')}<span>Every readout is a published result. The LFY lap stays separate.</span></p>
       <p class="note">Random leads for the first laps. The loop wins by finishing.</p>
-      <details><summary class="lab">The spread, not one run</summary><p class="note">Six solver seeds need ${RP.seeds.join(', ')} laps
-        (median ${RP.median}); random needs ${RP.best} at best and ${RP.worst} at worst over ${RP.of} orders. The kernel's number moves with
-        which ${RP.of} fitting networks the solver lists first, so the median is the number to quote. Only the order is tested: the model
-        space was built knowing all ${RP.results} results.</p></details>
+      <details><summary class="lab">The spread, not one run</summary><p class="note">The ${RP.runs} runs need ${RP.laps.join(', ')} laps
+        (median ${RP.median}); random needs ${RP.rbest} at best and ${RP.rworst} at worst over ${RP.of} orders. With no picker at all the
+        spec's list order needs all ${RP.list} laps and its reverse ${RP.listRev}, and in ${RP.zero} of the ${RP.results} laps plotted every
+        sealed experiment scored 0 on the sample, so the pick fell to that list order. The kernel's number moves with which ${RP.of} fitting
+        networks the solver lists first, which is why the median over runs is the number to quote. Only the order is tested: the model space
+        was built knowing all ${RP.results} results.</p></details>
       </div>
     <figure class="plot"><figcaption class="lab">Interactions proved · after each result revealed</figcaption>
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Proved interactions against results revealed: the kernel's order reaches ${high} at lap ${RP.run}, a random order averages slower and reaches ${high} at lap ${top}">
@@ -789,7 +791,7 @@ function drawReplay() {
         ${[0, high].map(v => `<text x="${ml - 8}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end">${v}</text>`).join('')}
         ${med(RP.median, 'kt', 'median ' + RP.median)}${med(RP.randomMedian, 'rt', RP.randomMedian + ' at random')}
         <path class="rl" d="${mean}"/><path class="kl" d="${step}"/>
-        ${key(0, 'kl', step, "the kernel's order · one run")}${key(1, 'rl', mean, 'random · mean of ' + RP.of)}
+        ${key(0, 'kl', step, `the kernel's order · one run, all ${high} at lap ${RP.run}`)}${key(1, 'rl', mean, 'random · mean of ' + RP.of)}
         <text x="${W - mr + 8}" y="${(y(high) + 3.5).toFixed(1)}" class="kt">all ${high}</text>
       </svg></figure>`;
 }

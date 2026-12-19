@@ -265,17 +265,21 @@ def main():
 
     # ---- the replay: the same 20 results, revealed one per lap (loop/replay.json, read not rerun) ----
     rp = json.load(open(L / "replay.json"))
-    kr, rnd = rp["kernel"], rp["random"]
+    kr, pool, rnd, lo = rp["kernel"], rp["kernel"]["pooled"], rp["random"], rp["list_order"]
     assert rp["status"].startswith("REPLAYED") and rp["results"] == len(FIXED["experiments"]) == 20
     assert sorted(rp["proved_at_end"]) == sorted(names[i] for i in req), rp["proved_at_end"]  # the page's seven
     assert len(kr["proved_per_lap"]) == len(rnd["mean_proved_per_lap"]) == 21
     assert kr["proved_per_lap"][-1] == max(kr["proved_per_lap"]) == len(req)
-    assert (kr["laps_to_all_median_over_seeds"], rnd["laps_to_all_median"]) == (12.0, 19.0)
-    assert sorted(kr["laps_to_all_per_solver_seed"]) == [9, 10, 10, 14, 16, 17]  # the spread the page quotes
+    assert kr["proved_per_lap"].index(len(req)) == kr["laps_to_all"] == 14  # the plotted run, one run of the pool
+    assert (pool["runs"], pool["median"], pool["best"], pool["worst"]) == (12, 11.5, 9, 17)  # the figure the page quotes
+    assert (rnd["laps_to_all_median"], rnd["matched_or_beat_kernel_pooled_median"], rnd["of"]) == (19.0, 2, 100)
+    assert (lo["forward"]["laps_to_all"], lo["reversed"]["laps_to_all"]) == (20, 18)  # the no-picker control
     replay = {"curve": kr["proved_per_lap"], "random": rnd["mean_proved_per_lap"], "run": kr["laps_to_all"],
-              "median": kr["laps_to_all_median_over_seeds"], "randomMedian": rnd["laps_to_all_median"],
-              "seeds": sorted(kr["laps_to_all_per_solver_seed"]), "beat": rnd["matched_or_beat_kernel_median"],
-              "of": rnd["of"], "best": rnd["best"], "worst": rnd["worst"], "results": rp["results"]}
+              "median": pool["median"], "randomMedian": rnd["laps_to_all_median"], "runs": pool["runs"],
+              "laps": sorted(pool["laps_to_all"]), "best": pool["best"], "worst": pool["worst"],
+              "beat": rnd["matched_or_beat_kernel_pooled_median"], "of": rnd["of"],
+              "rbest": rnd["best"], "rworst": rnd["worst"], "zero": kr["zero_score_laps"],
+              "list": lo["forward"]["laps_to_all"], "listRev": lo["reversed"]["laps_to_all"], "results": rp["results"]}
 
     # ---- LabLoop's own result, copied from his README, not recomputed ----
     src, = sorted(HERE.glob("labloop_results_*.md"))  # the dated copy; one file, so there is one source
@@ -388,8 +392,8 @@ def main():
     print(f"lap 1 (SIMULATED): {lap['pick']} -> {readout} {'on' if lap['measured'] else 'off'}; "
           f"{lap['left_before']:,} -> {lap['left_after']:,}; proved 7 -> 8, {new[0]} Lean-checked ({stem.name}.cnf)")
     print(f"replay (REPLAYED): all {len(req)} proved after a median of {replay['median']:g} of {replay['results']} results "
-          f"({'/'.join(map(str, replay['seeds']))} over {len(replay['seeds'])} solver seeds), against {replay['randomMedian']:g} at random; "
-          f"{replay['beat']} of {replay['of']} random orders as fast or faster")
+          f"({replay['best']} to {replay['worst']} over {replay['runs']} runs), against {replay['randomMedian']:g} at random; "
+          f"{replay['beat']} of {replay['of']} random orders as fast or faster; no picker: {replay['list']} laps, reversed {replay['listRev']}")
     print(f"LabLoop ({src.name}, commit {labloop['src']}): {labloop['conditions']:,} conditions, median "
           f"{labloop['median']} to within 5%, {labloop['reached']}/{labloop['runs']} vs greedy {labloop['greedy']} "
           f"and random {labloop['random']}; sd {labloop['sd']}: {labloop['over100']}/{labloop['noisyRuns']} over 100%")
