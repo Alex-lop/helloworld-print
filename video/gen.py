@@ -142,10 +142,10 @@ plate = ([{"well": lap["well"], "role": "sample", "perturbation": "LFY knockout"
 want([r["role"] for r in plate] == ["sample", "neg", "pos"], "the plate no longer has one sample and two controls")
 
 # ------------------------------------------------------- LabLoop's own numbers and own curves
-# Scene 7 is the teammate's work: his exported runs, not recomputed here.
-LLREAD = text(LL / "README.md")
-for s in ("3,955 conditions", "| **labloop** | **99.1 +/- 1.6** | **19/20** | **48** |", "| 2 | 100.2 | 98.0 | 2.2 | **14/20** |"):
-    want(s in LLREAD, f"LabLoop's README no longer says: {s}")
+# Scene 7 is the teammate's work: his exported runs, not recomputed here. These exported JSONs
+# are an OLDER run than his published table below (he changed the model at 1:41 PM): the film
+# keeps the run its curves were drawn from, the pitch cards quote the published table. The two
+# medians differ on purpose; `pub` is the current one.
 UI = LL / "frontend" / "public" / "data"
 bench, camp, noise = (load(UI / f) for f in ("benchmark.json", "campaign.json", "noise.json"))
 series = {s["policy"]: s for s in bench["series"]}
@@ -170,6 +170,44 @@ labloop = {
               "actual": sd2["policies"]["labloop"]["actual"],
               "impossible": sd2["policies"]["labloop"]["impossible"], "seeds": noise["seeds"]},
 }
+
+# LabLoop's published table, from the dated copy in demo/ (his live README moved at 1:41 PM and
+# the local checkout is behind it on purpose: the replay run imports from that checkout).
+PUB = text(HERE.parent / "demo" / "labloop_results_2026-12-19.md")
+for s in ("3,955 conditions",
+          "| **labloop** | **99.3 +/- 1.4** | **20/20** | 28 |",
+          "| greedy | 97.9 +/- 3.4 | 16/20 | **26** |",
+          "| random | 92.9 +/- 5.4 | 9/20 | >80 |"):
+    want(s in PUB, f"the dated LabLoop copy no longer says: {s}")
+pub = {"conditions": 3955, "median": 28, "hit": "20/20", "best": "99.3 +/- 1.4",
+       "greedy_hit": "16/20", "greedy_median": 26, "random_hit": "9/20",
+       "asof": "19 Dec 2026", "src": "demo/labloop_results_2026-12-19.md"}
+
+# ------------------------------------------- the replay: the 20 published results, one at a time
+# loop/replay.json when the replay session writes it; until then the printed report it already
+# produced. Both carry the same two figures, so the cards can be built before the JSON lands.
+if (LOOP / "replay.json").exists():
+    rp = load(LOOP / "replay.json")
+    replay = {"results": rp["results"], "proved": rp["proved"], "kernel_laps": rp["kernel_laps"],
+              "random_median": rp["random_median"], "kernel_curve": rp["kernel_curve"],
+              "random_curve": rp["random_curve"], "src": "loop/replay.json"}
+else:
+    RP = text(LOOP / "replay_report.txt")
+    grab = lambda pat: re.search(pat, RP)
+    k = grab(r"kernel picks: all (\d+) proved after (\d+) laps")
+    r = grab(r"random order, (\d+) seeds: all (\d+) proved after (\d+) laps \(median\)")
+    curves = re.findall(r"proved after each lap(?:, mean)?: \[([^\]]+)\]", RP)
+    want(k and r and len(curves) == 2, "replay_report.txt no longer has the two orders and two curves")
+    want(k.group(1) == r.group(2) == "7", "the replay no longer proves 7 interactions")
+    replay = {"results": 20, "proved": 7, "kernel_laps": int(k.group(2)),
+              "random_median": int(r.group(3)), "random_seeds": int(r.group(1)),
+              "kernel_curve": [float(v) for v in curves[0].split(",")],
+              "random_curve": [float(v) for v in curves[1].split(",")],
+              "src": "loop/replay_report.txt"}
+want(replay["kernel_laps"] < replay["random_median"],
+     "the replay no longer shows the kernel's order beating random — the 1:58 card's claim is gone")
+want(len(replay["kernel_curve"]) == len(replay["random_curve"]) == 21,
+     "the replay curves are no longer 21 points (lap 0 to 20)")
 
 # ------------------------------------------------------------------ scene 3: one real abstract
 by_pmid = abstracts  # abstracts.json is keyed by PMID
@@ -196,6 +234,8 @@ FILM = {
     "plate": {"rows": plate, "sheet": sheet, "readout": lap["measured"]},
     "lap": {**lap, "gained": gained, "cert": lap["new_proved"][gained]["files"][1]},
     "labloop": labloop,
+    "pub": pub,
+    "replay": replay,
     "score": {"proved_in": 6, "proved_of": 7, "wrong": 0},
     "end": {"proved": len(lap["proved_after"]), "open": len(edges) - len(lap["proved_after"]),
             "repo": "github.com/Alex-lop/helloworld-print"},

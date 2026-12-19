@@ -70,15 +70,18 @@ def main():
     p.add_argument("--still", type=float, default=None)
     p.add_argument("--name", default=None)
     p.add_argument("--out", default="film.mp4")
+    p.add_argument("--pitch", action="store_true",
+                   help="draw the pitch's 26-second opening instead of the film")
     args = p.parse_args()
     srv, port = serve()
+    mode = "&pitch=1" if args.pitch else ""
 
     if args.still is not None:
         stills = HERE / "stills"
         stills.mkdir(exist_ok=True)
         name = args.name or f"t{args.still:g}"
         shot = stills / f"{name}.png"
-        proc = chrome(f"http://127.0.0.1:{port}/film.html?t={args.still}",
+        proc = chrome(f"http://127.0.0.1:{port}/film.html?t={args.still}{mode}",
                       ["--screenshot=" + str(shot), "--virtual-time-budget=4000"])
         proc.wait(timeout=120)
         print(f"{shot}  ({shot.stat().st_size:,} bytes)" if shot.exists() else "no screenshot written")
@@ -87,7 +90,7 @@ def main():
     if FRAMES.exists():
         shutil.rmtree(FRAMES)
     FRAMES.mkdir()
-    url = f"http://127.0.0.1:{port}/film.html?render=1"
+    url = f"http://127.0.0.1:{port}/film.html?render=1{mode}"
     if args.a is not None:
         url += f"&from={args.a}"
     if args.b is not None:

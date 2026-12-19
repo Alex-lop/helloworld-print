@@ -11,6 +11,9 @@
 <canvas id=c width=1920 height=1080></canvas>
 <div id=hud></div>
 <script src="data.js"></script>
+<!-- Written by assemble.py from Alex's recorded read; absent until he has recorded, and the
+     404 is expected then — the opening falls back to pitch/script.md's nominal marks. -->
+<script src="pitch_times.js" onerror="void 0"></script>
 <script>
 const W = 1920, H = 1080, FPS = 30;
 const C = { ground:'#0d1117', raised:'#151b23', line:'#2a323c', ink:'#ecebe6', soft:'#a9b1ba',
@@ -540,9 +543,12 @@ function flower(cx, cy, r, { grow = 1, labels = 1 } = {}) {
     const rr = r * (1 - i * .22);
     ctx.save(); ctx.globalAlpha = u * .9; ctx.strokeStyle = i ? C.line : C.soft; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 7); ctx.stroke(); ctx.restore();
-    if (labels) {                                    // one label per ring, fanned out to the left
-      const a = (184 + i * 13) * Math.PI / 180;
-      const lx = cx + Math.cos(a) * rr, ly = cy + Math.sin(a) * rr;
+    if (labels) {
+      // An evenly spaced ladder to the left, with each leader starting where that height
+      // crosses its own ring. Equal angles put whorls 2, 3 and 4 within 12px of each other.
+      const ly = cy - 72 + i * 48;
+      const a = Math.asin(Math.max(-1, Math.min(1, (ly - cy) / rr)));
+      const lx = cx - Math.cos(a) * rr;
       line(lx, ly, cx - r - 30, ly, { stroke: C.dark, alpha: u * labels });
       txt(`${rings[i][0]} · ${rings[i][1]}`, cx - r - 40, ly + 5,
         { font: `400 14px ${MONO}`, fill: C.dim, align: 'right', alpha: u * labels });
@@ -588,6 +594,65 @@ function scene1(t, s) {
     : t >= 10.4 ? 'This is how we caught that, proved it, and planned the next experiment.' : '',
     { alpha: 1 });
 }
+
+/* The pitch's opening, 0:00 to 0:26 (?pitch=1). Scene 1's beats re-timed to pitch/script.md,
+   which gives the voice 26 seconds where the film gives it 13. Stretching the film's scene
+   would mean holding two stills; re-timing keeps it moving for the whole half-minute.
+   No captions here: the pitch's captions are burned in at assemble time from Alex's measured
+   read, so they cannot drift from what he actually says. */
+/* The seven spoken lines of the opening, by the second each one starts. The script's nominal
+   marks are only the fallback: once Alex has recorded, assemble.py writes pitch_times.json
+   from where his lines actually fall and every beat below moves with them. */
+const OPEN_NOMINAL = [0, 4, 8, 12, 17, 20, 24], OPEN_END_NOMINAL = 26;
+// keyed by script line, not by position: a line missing from the take would otherwise
+// silently shift every beat after it onto the wrong line's time
+const PT = window.PITCH_TIMES
+  ? Object.fromEntries(window.PITCH_TIMES.lines.map(l => [l.i, l])) : null;
+const L = i => (PT && PT[i]) ? PT[i].t : OPEN_NOMINAL[i];
+const OPEN_END = (PT && PT[6]) ? PT[6].t + PT[6].d + .6 : OPEN_END_NOMINAL;
+const SP = { t0: 0, t1: OPEN_END };
+function pitchOpen(t) {
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  const fl = seg(t, L(0) + .5, L(0) + 3.6);                 // the flower, four rings
+  ctx.save(); ctx.globalAlpha = 1 - seg(t, L(3) - 1.5, L(3) + .5) * .55;
+  flower(560, 470, 230, { grow: fl, labels: seg(t, L(0) + 2.4, L(0) + 4.6) });
+  ctx.restore();
+  const rain = clamp((t - (L(1) - .6)) / 1.2);              // titles start falling
+  if (rain > 0) {
+    // They keep falling past 0:12, but drop back to texture as the count takes the column.
+    // The fade multiplies into each title's own alpha: txt() assigns globalAlpha rather than
+    // multiplying it, so wrapping the loop in ctx.globalAlpha would do nothing.
+    const dim = rain * (1 - seg(t, L(3) - .8, L(3) + 1) * .86) * (1 - seg(t, L(4) - 1.6, L(4) + .4));
+    for (let i = 0; i < 34; i++) {
+      const r = rng(i * 7919 + 3), p = F.papers[(i * 97) % F.papers.length];
+      const x0 = 1030 + Math.floor(r() * 5) * 24, speed = .55 + r() * .5, start = r() * .8;
+      const d = ((t - L(1)) * speed * .105 + start) % 1.12;
+      if (d > 1) continue;
+      txt(`${p.year}  ${p.title.slice(0, 42)}`, x0, 120 + d * 700,
+        { font: `400 14px ${MONO}`, fill: C.dim,
+          alpha: dim * clamp(d * 5) * (1 - clamp((d - .72) / .28)) * .8 });
+    }
+  }
+  const counted = seg(t, L(3) - 4.5, L(3) - .5);            // "we read 300 abstracts"
+  if (counted > 0) txt(`${Math.round(lerp(0, 300, counted))} abstracts`, 1030, 880,
+    { font: `600 32px ${MONO}`, fill: C.soft, alpha: counted * (1 - seg(t, L(4) + .5, L(4) + 1.5)) });
+  const appear = seg(t, L(3) - .4, L(3) + .8);              // the count of possible networks
+  if (appear > 0) {
+    const run = seg(t, L(4) - .2, L(6) - .2, x => x);       // it runs down, in red, hitting 0 on "zero"
+    const e = Math.pow(run, .42);
+    const v = Math.max(0, Math.round(lerp(524288, 0, e)));
+    spaced('possible gene networks', 1030, 300,
+      { fill: C.dim, alpha: appear * (1 - seg(t, L(4) - .6, L(4) + .4)) });
+    spaced('of those, the number that fits every claim', 1030, 300,
+      { fill: C.dim, alpha: seg(t, L(4), L(4) + 1) });
+    // capped at 214px, not the film's 230: a six-digit value at full size came within 42px
+    // of the right edge, and the frame's margin everywhere else is 60
+    txt(fmt(v), 1030, lerp(420, 560, e),
+      { font: `600 ${Math.round(lerp(96, 214, e))}px ${MONO}`,
+        fill: mix(C.soft, C.red, clamp(e * 1.6)), alpha: appear });
+  }
+}
+const PITCH_SCENES = [{ n: '1', title: 'the zero', t0: SP.t0, t1: SP.t1, draw: pitchOpen }];
 
 const S2 = { t0: 13, t1: 26 };
 function scene2(t, s) {
@@ -948,7 +1013,8 @@ function captions(t) {
 }
 
 /* ------------------------------------------------------------------- the scenes */
-const SCENES = [
+const q = new URLSearchParams(location.search);
+const FILM_SCENES = [
   { n: '1', title: 'the zero',           t0: 0,   t1: 13,  draw: scene1 },
   { n: '2', title: 'the loop',           t0: 13,  t1: 26,  draw: scene2 },
   { n: '3', title: 'read',               t0: 26,  t1: 41,  draw: scene3 },
@@ -958,6 +1024,8 @@ const SCENES = [
   { n: '7', title: 'same loop, other question', t0: 118, t1: 140, draw: scene7 },
   { n: '8', title: 'the receipts',       t0: 140, t1: 154, draw: scene8 },
 ];
+// ?pitch=1 draws only the pitch's 26-second opening; without it the film is unchanged.
+const SCENES = q.has('pitch') ? PITCH_SCENES : FILM_SCENES;
 const T0 = SCENES[0].t0, T1 = SCENES[SCENES.length - 1].t1;
 
 /** what sits in each tray slot, by the time it was dropped there */
@@ -975,7 +1043,6 @@ function draw(t) {
 }
 
 /* ------------------------------------------------------------------- the player */
-const q = new URLSearchParams(location.search);
 const hud = document.getElementById('hud');
 async function ready() { try { await document.fonts.ready; } catch (e) {} }
 

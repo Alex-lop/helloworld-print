@@ -33,3 +33,10 @@ video/.chrome/
 PITCH.md
 pitch/
 JUDGING.md
+
+# Pitch build outputs, rebuilt by video/cards.py and video/assemble.py
+video/cards/
+video/pitch_open.mp4
+video/pitch_voice.wav
+video/pitch_times.js
+video/pitch.ass
