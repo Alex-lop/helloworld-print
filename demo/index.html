@@ -1230,7 +1230,11 @@ if (at >= 0) {
   let end = 0;
   for (const [what, hold] of PLAY) { frameState(what); if (at < (end += hold)) break; }
   render();
-  scrollTo(0, scrollAt(at));
+  // A seeked frame moves the layer, never the scroll: window scroll is not honoured in a headless
+  // capture, which left every landing frame blank. This renders the same pixels in any browser.
+  document.body.style.overflow = 'hidden';
+  $('site').style.transform = `translateY(${-scrollAt(at)}px)`;
+  scrollTo(0, 0);
   for (const a of document.getAnimations()) { a.pause(); try { a.currentTime = at * 1000; } catch {} }
   for (const v of document.querySelectorAll('video')) { v.pause(); try { v.currentTime = at % (v.duration || 1e9); } catch {} }
 } else if (asked) {
