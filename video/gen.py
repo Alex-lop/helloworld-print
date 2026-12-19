@@ -141,16 +141,35 @@ plate = ([{"well": lap["well"], "role": "sample", "perturbation": "LFY knockout"
             for c in lap["controls"]])
 want([r["role"] for r in plate] == ["sample", "neg", "pos"], "the plate no longer has one sample and two controls")
 
-# ------------------------------------------------------------------------ LabLoop's own numbers
+# ------------------------------------------------------- LabLoop's own numbers and own curves
+# Scene 7 is the teammate's work: his exported runs, not recomputed here.
 LLREAD = text(LL / "README.md")
 for s in ("3,955 conditions", "| **labloop** | **99.1 +/- 1.6** | **19/20** | **48** |", "| 2 | 100.2 | 98.0 | 2.2 | **14/20** |"):
     want(s in LLREAD, f"LabLoop's README no longer says: {s}")
-labloop = {"conditions": 3955, "median": 48, "hit": "19/20", "best": "99.1", "random_hit": "9/20",
-           "noise": [{"sd": 0, "reported": 99.1, "actual": 99.1, "over": "0/20"},
-                     {"sd": 2, "reported": 100.2, "actual": 98.0, "over": "14/20"},
-                     {"sd": 5, "reported": 104.0, "actual": 96.6, "over": "16/20"},
-                     {"sd": 10, "reported": 109.5, "actual": 93.6, "over": "19/20"},
-                     {"sd": 20, "reported": 125.8, "actual": 85.3, "over": "19/20"}]}
+UI = LL / "frontend" / "public" / "data"
+bench, camp, noise = (load(UI / f) for f in ("benchmark.json", "campaign.json", "noise.json"))
+series = {s["policy"]: s for s in bench["series"]}
+want(bench["poolSize"] == 3955, "LabLoop's pool is no longer 3,955 conditions")
+want(series["labloop"]["medianToTarget"] == 48 and series["labloop"]["reached"] == 19,
+     "LabLoop's headline run no longer reaches the target in a median of 48 over 19 of 20 seeds")
+want(series["random"]["reached"] == 9, "the random baseline changed")
+sd2 = next(l for l in noise["levels"] if l["noiseSd"] == 2.0)
+want(sd2["policies"]["labloop"]["impossible"] == 14, "the noise study's sd-2 row changed")
+labloop = {
+    "conditions": bench["poolSize"], "median": series["labloop"]["medianToTarget"],
+    "hit": f'{series["labloop"]["reached"]}/{bench["seeds"]}',
+    "random_hit": f'{series["random"]["reached"]}/{bench["seeds"]}',
+    "best": series["labloop"]["final"], "target": bench["target"], "n": bench["nExperiments"],
+    "batch": bench["batchSize"],
+    "curves": {k: {"mean": v["mean"], "sd": v["sd"]} for k, v in series.items() if k != "greedy"},
+    "slice": camp["slice"], "rounds": [{"n": r["number"], "used": r["experimentsUsed"],
+                                        "best": r["bestSoFar"],
+                                        "wells": [p["well"] for p in r["picks"]],
+                                        "idx": [p["index"] for p in r["picks"]]} for r in camp["rounds"]],
+    "noise": {"sd": 2, "reported": sd2["policies"]["labloop"]["reported"],
+              "actual": sd2["policies"]["labloop"]["actual"],
+              "impossible": sd2["policies"]["labloop"]["impossible"], "seeds": noise["seeds"]},
+}
 
 # ------------------------------------------------------------------ scene 3: one real abstract
 by_pmid = abstracts  # abstracts.json is keyed by PMID
@@ -178,6 +197,8 @@ FILM = {
     "lap": {**lap, "gained": gained, "cert": lap["new_proved"][gained]["files"][1]},
     "labloop": labloop,
     "score": {"proved_in": 6, "proved_of": 7, "wrong": 0},
+    "end": {"proved": len(lap["proved_after"]), "open": len(edges) - len(lap["proved_after"]),
+            "repo": "github.com/Alex-lop/helloworld-print"},
     "papers": [{"year": p["year"], "title": p["title"]} for p in D["papers"]],
     "cert": {"ok": "cert/LUG_AG.cnf cert/LUG_AG.lrat", "bad": "cert/LUG_AG.cnf cert/AP2_AG.lrat"},
 }

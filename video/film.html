@@ -152,7 +152,9 @@ function drawRing(t, { marker = null, build = 1, lap = '' } = {}) {
   if (lap) spaced(lap, RING.x, RING.y + 6, { font: `600 17px ${MONO}`, fill: C.soft, align: 'center' });
 }
 let TRAYSLOTS = [];
-function drawTray(t, n) {
+function drawTray(t, n, alpha = 1) {
+  if (alpha <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = alpha;
   const slots = [
     ['receipt 1 · read',  'quoted', C.red],
     ['receipt 2 · prove', 'lean-checked', C.red],
@@ -173,9 +175,10 @@ function drawTray(t, n) {
     body.forEach((ln, j) => txt(ln, x + 16, y + 84 + j * 20, { font: `400 14px ${MONO}`, fill: C.soft }));
     ctx.restore();
   }
+  ctx.restore();
 }
 const RECEIPTS = [[], [], [], []];
-function chrome(t, s, { marker = null, build = 1, receipts = 0, lap = '' } = {}) {
+function chrome(t, s, { marker = null, build = 1, receipts = 0, lap = '', tray = 1 } = {}) {
   ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
   ctx.font = `600 22px ${MONO}`;
   const bw = ctx.measureText('HelloWorld("print")').width;
@@ -185,7 +188,7 @@ function chrome(t, s, { marker = null, build = 1, receipts = 0, lap = '' } = {})
   line(60, 76, 1860, 76, { stroke: C.dark });
   if (s) spaced(`${s.n} · ${s.title}`, 1860, 56, { align: 'right', fill: C.dim });
   drawRing(t, { marker, build, lap });
-  drawTray(t, receipts);
+  drawTray(t, receipts, tray);
 }
 function caption(s, { alpha = 1, hi = [] } = {}) {
   if (!s) return;
@@ -374,7 +377,7 @@ function scene5(t, s) {
   // marker crosses PROVE (1) → PLAN (2) as the card crosses the frame
   const cross = seg(t, S5.t0 + 9, S5.t0 + 12.5);
   const marker = lerp(1, 2, cross);
-  chrome(t, s, { marker, receipts: 2 + seg(t, S5.t0 + 21, S5.t0 + 23) });
+  chrome(t, s, { marker, receipts: 2 + seg(t, S5.t0 + 21, S5.t0 + 23), lap: 'lap 1' });
   seam(cross > 0 && cross < 1 ? cross : 0);
 
   // red side, first beat: the network, with the claimed-but-unproved arrow called out
@@ -440,7 +443,7 @@ const S6 = { t0: 102, t1: 118 };
 function scene6(t, s) {
   // RUN (3) → LEARN (4) → READ (5 = 0): the lap closes
   const marker = lerp(2, 5, seg(t, S6.t0, S6.t0 + 11, x => x));
-  chrome(t, s, { marker: marker % 5, receipts: 3 + seg(t, S6.t0 + 11.5, S6.t0 + 13) });
+  chrome(t, s, { marker: marker % 5, receipts: 3 + seg(t, S6.t0 + 11.5, S6.t0 + 13), lap: 'lap 1' });
 
   const bench = 1 - seg(t, S6.t0 + 8.6, S6.t0 + 10.4);   // the bench half clears for the field
   if (bench > .01) {
@@ -509,13 +512,410 @@ function scene6(t, s) {
       ctx.save(); ctx.fillStyle = mix(C.soft, C.red, gain); ctx.beginPath();
       ctx.moveTo(ax + 64, y + 2); ctx.lineTo(ax + 52, y - 4); ctx.lineTo(ax + 52, y + 8); ctx.fill(); ctx.restore();
       txt('LFY → AP1', ax + 82, y + 9, { font: `600 24px ${MONO}`, fill: mix(C.soft, C.red, gain) });
-      const w = tag('lean-checked', ax + 250, y + 1, { fill: C.red, alpha: gain });
-      txt(`loop/cert/${F.lap.cert}`, ax + 262 + w, y + 8, { font: `400 16px ${MONO}`, fill: C.dim });
-      txt(`proved  ${F.lap.proved_before.length} → ${F.lap.proved_after.length}`, fx + 1180, y + 8,
-        { font: `600 20px ${MONO}`, fill: C.ink, align: 'right' });
+      tag('new · lean-checked · result simulated', ax + 250, y + 1, { fill: C.red, alpha: gain });
+      txt(`loop/cert/${F.lap.cert}`, ax + 82, y + 36, { font: `400 15px ${MONO}`, fill: C.dim });
+      txt(`${F.lap.proved_before.length} + 1 proved`, fx + 1180, y + 6,
+        { font: `600 24px ${MONO}`, fill: C.ink, align: 'right' });
+      txt(`${F.lap.proved_before.length} from the papers, 1 from this lap`, fx + 1180, y + 34,
+        { font: `400 15px ${MONO}`, fill: C.dim, align: 'right' });
       ctx.restore();
     }
   }
+}
+
+/* ===================================================== SCENES 1-4, 7, 8 ========== */
+
+/** the flower as four whorls, the thing all eleven genes are about */
+function flower(cx, cy, r, { grow = 1, labels = 1 } = {}) {
+  const rings = [['sepals', 'whorl 1'], ['petals', 'whorl 2'], ['stamens', 'whorl 3'], ['carpels', 'whorl 4']];
+  for (let i = 0; i < 4; i++) {
+    const u = clamp(grow * 4 - i);
+    if (u <= 0) continue;
+    const rr = r * (1 - i * .22);
+    ctx.save(); ctx.globalAlpha = u * .9; ctx.strokeStyle = i ? C.line : C.soft; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 7); ctx.stroke(); ctx.restore();
+    if (labels) {                                    // one label per ring, fanned out to the left
+      const a = (184 + i * 13) * Math.PI / 180;
+      const lx = cx + Math.cos(a) * rr, ly = cy + Math.sin(a) * rr;
+      line(lx, ly, cx - r - 30, ly, { stroke: C.dark, alpha: u * labels });
+      txt(`${rings[i][0]} · ${rings[i][1]}`, cx - r - 40, ly + 5,
+        { font: `400 14px ${MONO}`, fill: C.dim, align: 'right', alpha: u * labels });
+    }
+  }
+}
+const S1 = { t0: 0, t1: 13 };
+function scene1(t, s) {
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  const fl = seg(t, .6, 3.4);
+  const fade = 1 - seg(t, 7.2, 9) * .55;
+  ctx.save(); ctx.globalAlpha = fade;
+  flower(560, 470, 230, { grow: fl, labels: seg(t, 2.2, 4) });
+  ctx.restore();
+  // paper titles rain down into the flower
+  const rain = clamp((t - 1.8) / 5.6);
+  if (rain > 0) {
+    ctx.save(); ctx.globalAlpha = 1 - seg(t, 6.4, 7.6);
+    for (let i = 0; i < 34; i++) {
+      const r = rng(i * 7919 + 3), p = F.papers[(i * 97) % F.papers.length];
+      const x0 = 1030 + Math.floor(r() * 5) * 24, speed = .55 + r() * .5, start = r() * .8;
+      const d = ((t - 1.8) * speed * .17 + start) % 1.12;
+      if (d > 1) continue;
+      txt(`${p.year}  ${p.title.slice(0, 42)}`, x0, 120 + d * 700,
+        { font: `400 14px ${MONO}`, fill: C.dim, alpha: clamp(d * 5) * (1 - clamp((d - .72) / .28)) * .8 });
+    }
+    ctx.restore();
+  }
+  const counted = seg(t, 3.4, 6.2);
+  if (counted > 0) txt(`${Math.round(lerp(0, 300, counted))} abstracts`, 1030, 880,
+    { font: `600 32px ${MONO}`, fill: C.soft, alpha: counted * (1 - seg(t, 9.6, 10.6)) });
+  // the count of networks that fit runs 524,288 -> 0, in red, full height
+  const run = seg(t, 6.6, 10.2, x => x);
+  if (run > 0) {
+    const e = Math.pow(run, .42);
+    const v = Math.max(0, Math.round(lerp(524288, 0, e)));
+    spaced('gene networks that fit every claim', 1030, 300, { fill: C.dim, alpha: clamp(run * 6) });
+    txt(fmt(v), 1030, lerp(420, 560, e),
+      { font: `600 ${Math.round(lerp(96, 230, e))}px ${MONO}`, fill: mix(C.soft, C.red, clamp(e * 1.6)) });
+  }
+  caption(t > 1 && t < 6.6 ? 'Three hundred papers on how a flower is built.'
+    : t >= 6.6 && t < 10.4 ? 'Put their claims together and they fit zero possible gene networks.'
+    : t >= 10.4 ? 'This is how we caught that, proved it, and planned the next experiment.' : '',
+    { alpha: 1 });
+}
+
+const S2 = { t0: 13, t1: 26 };
+function scene2(t, s) {
+  const u = t - S2.t0;
+  const shrink = seg(t, S2.t0, S2.t0 + 2.2);
+  const build = seg(t, S2.t0 + 2, S2.t0 + 8);
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  // the zero travels from centre stage into the middle of the ring
+  const zx = lerp(1050, RING.x, shrink), zy = lerp(820, RING.y + 16, shrink);
+  txt('0', zx, zy, { font: `600 ${lerp(190, 44, shrink)}px ${MONO}`, fill: C.red,
+    alpha: 1 - seg(t, S2.t0 + 5, S2.t0 + 7) });
+  if (build > 0) drawRing(t, { marker: null, build });
+  if (build >= 1) {
+    txt('HelloWorld("print")', 980, 300, { font: `600 46px ${DISP}`, fill: C.red, align: 'center',
+      alpha: seg(t, S2.t0 + 7, S2.t0 + 8.6) });
+    txt('×', 980, 364, { font: `400 34px ${MONO}`, fill: C.dim, align: 'center', alpha: seg(t, S2.t0 + 8, S2.t0 + 9.4) });
+    txt('LabLoop', 980, 432, { font: `600 46px ${DISP}`, fill: C.blue, align: 'center',
+      alpha: seg(t, S2.t0 + 8.4, S2.t0 + 10) });
+    const a = seg(t, S2.t0 + 9.6, S2.t0 + 11);
+    txt('reads the papers, proves what they settle', 980, 500,
+      { font: `400 20px ${MONO}`, fill: C.soft, align: 'center', alpha: a });
+    txt('plans the next experiment, keeps the record', 980, 532,
+      { font: `400 20px ${MONO}`, fill: C.soft, align: 'center', alpha: a });
+  }
+  drawTray(t, 0);
+  caption(u < 5.5 ? 'Two tools, one loop.'
+    : u < 10 ? 'HelloWorld print reads the papers and proves what they already settle. LabLoop plans the next experiment and keeps the record.'
+    : 'Every step leaves something you can check.', { alpha: 1 });
+}
+
+const S3 = { t0: 26, t1: 41 };
+function scene3(t, s) {
+  const u = t - S3.t0;
+  chrome(t, s, { marker: 0, receipts: seg(t, S3.t0 + 12, S3.t0 + 13.6) });
+  const ab = F.read.abstract, q = F.read.quote, drop = F.read.drop;
+  // the abstract, with the one sentence that counts lit
+  const show = seg(t, S3.t0, S3.t0 + 1.4);
+  spaced(`pmid ${ab.pmid} · ${ab.year} · ${ab.journal}`, COL.a - 30, STAGE.y + 26, { fill: C.dim, alpha: show });
+  wrap(ab.title, COL.a - 30, STAGE.y + 58, 1340, 30, { font: `600 22px ${DISP}`, fill: C.ink, alpha: show });
+  const lit = seg(t, S3.t0 + 2, S3.t0 + 3.6);
+  const parts = ab.abstract.split(q.sentence);
+  ctx.save(); ctx.font = `400 17px ${MONO}`;
+  let x = COL.a - 30, y = STAGE.y + 134, n = 0;
+  const put = (words, col, al) => {
+    for (const word of words) {
+      const w = ctx.measureText(word + ' ').width;
+      if (x + w > COL.a + 1250) { x = COL.a - 30; y += 26; n++; }
+      if (n < 9) txt(word, x, y, { font: `400 17px ${MONO}`, fill: col, alpha: al });
+      x += w;
+    }
+  };
+  put(parts[0].split(' '), C.dim, show * .8);
+  put(q.sentence.split(' '), mix(C.dim, C.ink, lit), show);
+  put((parts[1] || '').split(' '), C.dim, show * .8);
+  ctx.restore();
+
+  // the sentence becomes a fact card
+  const card = seg(t, S3.t0 + 4, S3.t0 + 5.6);
+  if (card > 0) {
+    const cx = COL.a - 30, cy = STAGE.y + 400;
+    box(cx, cy, 660, 128, { stroke: C.red, fill: C.raised, alpha: card });
+    spaced('fact kept', cx + 18, cy + 30, { fill: C.red, font: `600 15px ${MONO}` , alpha: card});
+    txt('lug mutant · whorl 2 · AG on', cx + 18, cy + 66, { font: `600 22px ${MONO}`, fill: C.ink, alpha: card });
+    txt(`sentence found word for word · PMID ${q.pmid}`, cx + 18, cy + 98,
+      { font: `400 15px ${MONO}`, fill: C.soft, alpha: card });
+    tag('quoted', cx + 520, cy + 26, { fill: C.red, alpha: card });
+  }
+  // and one that is thrown out, with its reason
+  const no = seg(t, S3.t0 + 6.4, S3.t0 + 8);
+  if (no > 0) {
+    const cx = COL.a + 700, cy = STAGE.y + 400;
+    box(cx, cy, 660, 128, { stroke: C.line, fill: C.ground, alpha: no, dash: [5, 4] });
+    spaced('thrown out', cx + 18, cy + 30, { fill: C.dim, font: `600 15px ${MONO}`, alpha: no });
+    ctx.save(); ctx.globalAlpha = no;
+    txt(drop.sentence.slice(0, 44) + '…', cx + 18, cy + 66, { font: `400 17px ${MONO}`, fill: C.dim });
+    ctx.font = `400 17px ${MONO}`;
+    line(cx + 18, cy + 60, cx + 18 + ctx.measureText(drop.sentence.slice(0, 44) + '…').width, cy + 60,
+      { stroke: C.dim, lw: 1.4 });
+    ctx.restore();
+    txt(drop.why, cx + 18, cy + 98, { font: `400 15px ${MONO}`, fill: C.soft, alpha: no });
+  }
+  // the counter
+  const c1 = seg(t, S3.t0 + 7.4, S3.t0 + 9), c2 = seg(t, S3.t0 + 9.4, S3.t0 + 11.2);
+  const v = c2 > 0 ? lerp(165, 128, c2) : lerp(300, 165, c1);
+  if (c1 > 0) {
+    const cx = COL.a + 650;
+    txt(fmt(v), cx, STAGE.y + 600, { font: `600 76px ${MONO}`, fill: C.ink, align: 'center' });
+    spaced(c2 >= 1 ? 'facts kept' : c2 > 0 ? 'findings read' : 'abstracts read', cx, STAGE.y + 636,
+      { fill: C.dim, align: 'center' });
+    if (c2 >= 1) txt(`${F.reader.rejected} thrown out, each with its reason`, cx, STAGE.y + 672,
+      { font: `400 17px ${MONO}`, fill: C.soft, align: 'center' });
+  }
+  caption(u < 6.5 ? 'An agent reads each abstract and keeps a fact only if its sentence is there word for word, and a second model agrees.'
+    : u < 9.4 ? 'Three hundred abstracts.'
+    : 'One hundred twenty-eight facts kept, thirty-seven thrown out, each with its reason.', { alpha: 1 });
+}
+
+const S4 = { t0: 41, t1: 77 };
+function scene4(t, s) {
+  const u = t - S4.t0;
+  chrome(t, s, { marker: 1, receipts: 1 + seg(t, S4.t0 + 32, S4.t0 + 33.6), lap: 'lap 0' });
+  const fx = COL.a - 30, fy = STAGE.y + 150;
+
+  if (u < 12.5) {                                   // the claimed arrows alone: nothing fits
+    const die = seg(t, S4.t0 + 1.5, S4.t0 + 5.5);
+    const cells = 1456;
+    field(fx, fy, 1340, 380, { count: 524288, cells, lit: Math.round(cells * (1 - die)), scale: 360, seed: 3,
+      title: fmt(lerp(524288, 0, die)), sub: `networks that fit the ${F.hole.arrows} claimed arrows` });
+    const cl = seg(t, S4.t0 + 5.8, S4.t0 + 7.4);
+    if (cl > 0) {
+      spaced('four results clash', fx, fy + 450, { fill: C.red, font: `600 15px ${MONO}`, alpha: cl });
+      F.hole.clash.forEach((name, i) => {
+        const bx = fx + i * 250;
+        box(bx, fy + 470, 230, 54, { stroke: C.red, alpha: clamp(cl * 4 - i) });
+        txt(name, bx + 16, fy + 503, { font: `600 19px ${MONO}`, fill: C.ink, alpha: clamp(cl * 4 - i) });
+      });
+      tag('lean-checked: no network fits', fx + 1030, fy + 497, { fill: C.red, alpha: seg(t, S4.t0 + 9, S4.t0 + 10.5) });
+    }
+  } else if (u < 21) {                              // the six repairs
+    const show = seg(t, S4.t0 + 13, S4.t0 + 15);
+    network(COL.a + 330, STAGE.y + 300, {
+      scale: .86,
+      show: e => e.repair
+        ? { color: C.ink, alpha: show, lw: 2, dash: [6, 5] }
+        : { color: C.red, alpha: .5, lw: 1.4 },
+    });
+    const x = COL.b - 40, y = STAGE.y + 70;
+    spaced('single arrows nobody claimed that would repair it', x, y, { fill: C.dim, alpha: show });
+    F.edges.filter(e => e.repair).forEach((e, i) => {
+      const a = clamp(seg(t, S4.t0 + 14, S4.t0 + 18) * 6 - i);
+      txt(e.name, x, y + 44 + i * 44, { font: `600 24px ${MONO}`, fill: C.ink, alpha: a });
+      if (e.name === 'AG → AP3') {
+        const hit = seg(t, S4.t0 + 18, S4.t0 + 19.6);
+        box(x - 14, y + 20 + i * 44, 420, 40, { stroke: C.red, alpha: hit });
+        txt('in the published 2004 model — no abstract we read says so', x + 10, y + 92 + i * 44,
+          { font: `400 16px ${MONO}`, fill: C.soft, alpha: hit });
+      }
+    });
+  } else if (u < 30) {                              // the field refills and drains
+    const fillU = seg(t, S4.t0 + 21, S4.t0 + 23.5);
+    const drain = seg(t, S4.t0 + 24, S4.t0 + 28);
+    const cells = 5243, lit = Math.round(cells * fillU * lerp(1, 88404 / 18874368, drain));
+    field(fx, fy, 1340, 380, { count: 18874368, cells, lit, scale: 3600, seed: 5,
+      title: fmt(lerp(18874368 * fillU, 88404, drain)),
+      sub: drain > .5 ? 'networks that fit every result' : 'possible networks, with the six repairs allowed' });
+    const pv = seg(t, S4.t0 + 28.2, S4.t0 + 29.8);
+    if (pv > 0) {
+      spaced(`${F.fixed.proved.length} arrows are in every one of them`, fx, fy + 404, { fill: C.red, alpha: pv });
+      F.fixed.proved.forEach((n, i) => txt(n, fx + (i % 4) * 330, fy + 442 + Math.floor(i / 4) * 34,
+        { font: `600 20px ${MONO}`, fill: C.red, alpha: clamp(pv * 7 - i) }));
+    }
+  } else {                                          // the checker, told the truth and told a lie
+    const term = seg(t, S4.t0 + 30, S4.t0 + 31);
+    const x = COL.a + 60, y = STAGE.y + 120;
+    box(x - 24, y - 50, 1180, 320, { stroke: C.line, fill: '#0a0e13', alpha: term });
+    spaced('lean · verified lrat checker', x, y - 18, { fill: C.dim, alpha: term });
+    const l1 = seg(t, S4.t0 + 31, S4.t0 + 31.6), l2 = seg(t, S4.t0 + 33.4, S4.t0 + 34);
+    txt(`$ ./leancheck ${F.cert.ok}`, x, y + 32, { font: `400 22px ${MONO}`, fill: C.soft, alpha: l1 });
+    txt('check = true', x, y + 70, { font: `600 26px ${MONO}`, fill: C.red, alpha: seg(t, S4.t0 + 31.8, S4.t0 + 32.4) });
+    txt(`$ ./leancheck ${F.cert.bad}`, x, y + 134, { font: `400 22px ${MONO}`, fill: C.soft, alpha: l2 });
+    txt('check = false', x, y + 172, { font: `600 26px ${MONO}`, fill: C.dim, alpha: seg(t, S4.t0 + 34.2, S4.t0 + 34.8) });
+    txt('hand it the wrong proof and it says so', x, y + 216,
+      { font: `400 18px ${MONO}`, fill: C.dim, alpha: seg(t, S4.t0 + 34.8, S4.t0 + 35.4) });
+  }
+  caption(u < 6 ? 'Every dot is one possible wiring of eleven genes. Keep only the arrows the papers claim, and nothing fits: four results clash.'
+    : u < 12.5 ? 'A certificate for that, and Lean replays it.'
+    : u < 18 ? 'The solver finds the six single arrows that would each repair it.'
+    : u < 21 ? 'One of them, AG switching on AP3, is in the published 2004 model, though no abstract we read says so.'
+    : u < 28 ? 'Allow the six, and eighty-eight thousand four hundred and four networks are left out of nineteen million.'
+    : u < 30 ? 'Seven arrows are in every one of them.'
+    : u < 33.5 ? 'Each comes with a proof that Lean\u2019s checker replays.'
+    : 'Hand it the wrong proof and it says false.', { alpha: 1 });
+}
+
+/** a line chart of LabLoop's own benchmark curves */
+function curve(x, y, w, h, { show = 1, lo = 30, hi = 100 } = {}) {
+  const cur = F.labloop.curves, n = cur.labloop.mean.length;
+  box(x, y, w, h, { stroke: C.dark });
+  for (let g = 0; g <= 4; g++) {
+    const gy = y + h * g / 4;
+    line(x, gy, x + w, gy, { stroke: C.dark, alpha: .7 });
+    txt(String(Math.round(hi - (hi - lo) * g / 4)), x - 12, gy + 5,
+      { font: `400 13px ${MONO}`, fill: C.dim, align: 'right' });
+  }
+  for (const [k, col, dash] of [['random', C.dim, [5, 5]], ['labloop', C.blue, null]]) {
+    const m = cur[k].mean, upto = Math.max(2, Math.round(show * n));
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = k === 'labloop' ? 2.6 : 1.6;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    for (let i = 0; i < upto; i++) {
+      const px = x + w * i / (n - 1), py = y + h * (1 - (clamp(m[i], lo, hi) - lo) / (hi - lo));
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.stroke(); ctx.restore();
+    const i = upto - 1, px = x + w * i / (n - 1), py = y + h * (1 - (clamp(m[i], lo, hi) - lo) / (hi - lo));
+    txt(k, px + 12, py + 5, { font: `600 16px ${MONO}`, fill: col, alpha: show });
+  }
+  spaced('experiments run', x + w / 2, y + h + 30, { fill: C.dim, align: 'center' });
+  spaced('best yield so far', x - 44, y - 20, { fill: C.dim });
+}
+/** the response-surface slice LabLoop exported: ligand x additive */
+function heatmap(x, y, w, h, { lit = 0 } = {}) {
+  const sl = F.labloop.slice, rows = sl.truth.length, cols = sl.truth[0].length;
+  const cw = w / cols, ch = h / rows;
+  let max = 0;
+  for (const r of sl.truth) for (const v of r) max = Math.max(max, v);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const v = sl.truth[r][c] / (max || 1);
+    const on = (r * cols + c) / (rows * cols) < lit;
+    ctx.save(); ctx.globalAlpha = on ? .25 + .75 * v : .1;
+    ctx.fillStyle = on ? mix('#16324f', C.blue, v) : C.raised;
+    ctx.fillRect(x + c * cw + 1, y + r * ch + 1, cw - 2, ch - 2); ctx.restore();
+  }
+  spaced(`${sl.rowVar} × ${sl.colVar}`, x, y - 14, { fill: C.dim });
+}
+
+const S7 = { t0: 118, t1: 140 };
+function scene7(t, s) {
+  const u = t - S7.t0;
+  chrome(t, s, { marker: (2 + u * .34) % 5, receipts: 4 });
+  seam(0);
+  // the objective switch flips
+  const flip = seg(t, S7.t0 + .6, S7.t0 + 2.4);
+  const sx = COL.a - 30, sy = STAGE.y + 20;
+  spaced('objective', sx, sy, { fill: C.dim });
+  txt('which explanation is true', sx, sy + 34, { font: `600 20px ${MONO}`, fill: mix(C.red, C.dim, flip) });
+  box(sx + 326, sy + 18, 34, 22, { stroke: C.line });
+  dot(lerp(sx + 335, sx + 351, flip), sy + 29, 7, mix(C.red, C.blue, flip));
+  txt('which conditions are best', sx + 378, sy + 34, { font: `600 20px ${MONO}`, fill: mix(C.dim, C.blue, flip) });
+
+  const pool = seg(t, S7.t0 + 2.4, S7.t0 + 4.4);
+  if (pool > 0) {
+    txt(fmt(F.labloop.conditions), sx, sy + 118, { font: `600 54px ${MONO}`, fill: C.ink, alpha: pool });
+    spaced('possible reactions', sx, sy + 150, { fill: C.dim, alpha: pool });
+    ctx.save(); ctx.globalAlpha = pool;
+    heatmap(sx, sy + 200, 594, 108, { lit: seg(t, S7.t0 + 4, S7.t0 + 9) });
+    ctx.restore();
+    // eight wells light per lap, as LabLoop's own rounds ran
+    const prog = seg(t, S7.t0 + 4, S7.t0 + 11.5, x => x) * F.labloop.rounds.length;
+    const r = F.labloop.rounds[Math.min(F.labloop.rounds.length - 1, Math.floor(prog))];
+    spaced(`round ${r.n} · ${r.used} experiments used · best so far ${r.best.toFixed(1)}`,
+      sx, sy + 376, { fill: C.blue, alpha: pool });
+    for (let i = 0; i < 8; i++)
+      dot(sx + 12 + i * 34, sy + 410, 9, C.blue, .12 + .88 * clamp((prog % 1) * 9 - i));
+  }
+  const cv = seg(t, S7.t0 + 5, S7.t0 + 12, x => x);
+  if (cv > 0) {
+    ctx.save(); ctx.globalAlpha = seg(t, S7.t0 + 5, S7.t0 + 6);
+    curve(COL.b + 10, STAGE.y + 130, 520, 260, { show: cv });
+    ctx.restore();
+    const r = seg(t, S7.t0 + 12.4, S7.t0 + 13.8);
+    if (r > 0) {
+      txt(`${F.labloop.median} experiments`, COL.b - 30, STAGE.y + 460,
+        { font: `600 34px ${MONO}`, fill: C.ink, alpha: r });
+      txt(`median, to within 5% of the best — in ${F.labloop.hit} runs`, COL.b - 30, STAGE.y + 492,
+        { font: `400 17px ${MONO}`, fill: C.soft, alpha: r });
+      txt(`picking at random: ${F.labloop.random_hit}`, COL.b - 30, STAGE.y + 520,
+        { font: `400 17px ${MONO}`, fill: C.dim, alpha: r });
+    }
+  }
+  // the failure it shows about itself
+  const nz = seg(t, S7.t0 + 15.5, S7.t0 + 17);
+  if (nz > 0) {
+    const n = F.labloop.noise, x = COL.a - 30, y = STAGE.y + 560;
+    box(x, y, 1390, 118, { stroke: C.line, fill: C.raised, alpha: nz });
+    spaced('and where it fails', x + 20, y + 30, { fill: C.soft, alpha: nz });
+    txt(`with noisy plates (sd ${n.sd}), the best measured well reports ${n.reported.toFixed(1)} when the truth is ${n.actual.toFixed(1)}`,
+      x + 20, y + 68, { font: `400 20px ${MONO}`, fill: C.ink, alpha: nz });
+    txt(`${n.impossible} of ${n.seeds} runs claim a yield over 100%`, x + 20, y + 98,
+      { font: `400 17px ${MONO}`, fill: C.red, alpha: nz });
+  }
+  caption(u < 5 ? 'Change the question from which explanation is true to which conditions are best, and the same loop runs LabLoop’s other mode.'
+    : u < 10 ? 'Three thousand nine hundred fifty-five possible reactions.'
+    : u < 15.5 ? 'A median of forty-eight experiments to get within five percent of the best, in nineteen of twenty runs.'
+    : 'It also shows where it fails: with noisy plates, the best measured well overstates.', { alpha: 1 });
+}
+
+const S8 = { t0: 140, t1: 154 };
+function scene8(t, s) {
+  const u = t - S8.t0;
+  chrome(t, s, { marker: null, receipts: 4, tray: 1 - seg(t, S8.t0 + 5.2, S8.t0 + 6.8) });
+  // the two numbers the two tools move, one falling, one rising
+  const sh = seg(t, S8.t0, S8.t0 + 2.5);
+  if (sh > 0 && u < 6.5) {
+    const a = 1 - seg(t, S8.t0 + 5, S8.t0 + 6.2);
+    txt(fmt(lerp(88404, 44202, sh)), COL.a + 180, STAGE.y + 240,
+      { font: `600 70px ${MONO}`, fill: C.red, align: 'center', alpha: a });
+    spaced('networks left', COL.a + 180, STAGE.y + 282, { fill: C.dim, align: 'center', alpha: a });
+    spaced('falls with every experiment', COL.a + 180, STAGE.y + 312, { fill: C.red, align: 'center', alpha: a * .8 });
+    txt(`${lerp(36.1, F.labloop.best, sh).toFixed(1)}`, COL.b + 300, STAGE.y + 240,
+      { font: `600 70px ${MONO}`, fill: C.blue, align: 'center', alpha: a });
+    spaced('best yield', COL.b + 300, STAGE.y + 282, { fill: C.dim, align: 'center', alpha: a });
+    spaced('rises with every experiment', COL.b + 300, STAGE.y + 312, { fill: C.blue, align: 'center', alpha: a * .8 });
+  }
+  // the tray becomes one page
+  const page = seg(t, S8.t0 + 5.5, S8.t0 + 7.5);
+  if (page > 0) {
+    const x = COL.a - 30, y = lerp(TRAY.y, STAGE.y + 40, page);
+    const rows = [
+      ['proved', `${F.lap.proved_before.length} from the papers + 1 from this lap, every one Lean-checked`, C.red, 'lean-checked'],
+      ['open', `${F.end.open} interactions the evidence does not settle`, C.soft, 'open'],
+      ['next', F.next.label, C.blue, 'bench plan'],
+      ['record', `AP1 off · plate 1, well A1 · ${F.lap.oracle_calls} oracle call`, C.blue, 'simulated'],
+    ];
+    ctx.save(); ctx.globalAlpha = page;
+    box(x, y, 1390, 300, { stroke: C.line, fill: C.raised });
+    rows.forEach(([k, v, col, tg], i) => {
+      const ry = y + 56 + i * 64;
+      spaced(k, x + 28, ry, { font: `600 17px ${MONO}`, fill: col });
+      txt(v, x + 200, ry + 2, { font: `400 20px ${MONO}`, fill: C.ink });
+      tag(tg, x + 1360, ry - 4, { fill: col, align: 'right' });
+      if (i < 3) line(x + 28, ry + 26, x + 1362, ry + 26, { stroke: C.dark });
+    });
+    ctx.restore();
+  }
+  const end = seg(t, S8.t0 + 9.5, S8.t0 + 11);
+  if (end > 0) {
+    ctx.save(); ctx.globalAlpha = end;
+    const bx = COL.a - 30;
+    ctx.font = `600 38px ${MONO}`;
+    const bw = ctx.measureText('HelloWorld("print")').width;
+    txt('HelloWorld("print")', bx, STAGE.y + 440, { font: `600 38px ${MONO}`, fill: C.red });
+    txt('×', bx + bw + 26, STAGE.y + 440, { font: `400 30px ${MONO}`, fill: C.dim });
+    txt('LabLoop', bx + bw + 70, STAGE.y + 440, { font: `600 38px ${MONO}`, fill: C.blue });
+    txt(F.end.repo, bx, STAGE.y + 492, { font: `400 22px ${MONO}`, fill: C.soft });
+    txt('read → prove → plan → run → learn', COL.a + 1360, STAGE.y + 440,
+      { font: `400 24px ${MONO}`, fill: C.soft, align: 'right' });
+    txt('a receipt at every step', COL.a + 1360, STAGE.y + 474,
+      { font: `400 18px ${MONO}`, fill: C.dim, align: 'right' });
+    ctx.restore();
+  }
+  caption(u < 5.5 ? 'Nothing here has been run in a wet lab yet, and the proved interactions are textbook.'
+    : u < 9.5 ? 'What is new is the loop: read, prove, plan, run, learn —'
+    : 'with a receipt at every step.', { alpha: 1 });
 }
 
 /* ------------------------------------------------------------------ the captions */
@@ -540,8 +940,14 @@ function captions(t) {
 
 /* ------------------------------------------------------------------- the scenes */
 const SCENES = [
+  { n: '1', title: 'the zero',           t0: 0,   t1: 13,  draw: scene1 },
+  { n: '2', title: 'the loop',           t0: 13,  t1: 26,  draw: scene2 },
+  { n: '3', title: 'read',               t0: 26,  t1: 41,  draw: scene3 },
+  { n: '4', title: 'prove',              t0: 41,  t1: 77,  draw: scene4 },
   { n: '5', title: 'plan · the handoff', t0: 77,  t1: 102, draw: scene5 },
-  { n: '6', title: 'run and learn',     t0: 102, t1: 118, draw: scene6 },
+  { n: '6', title: 'run and learn',      t0: 102, t1: 118, draw: scene6 },
+  { n: '7', title: 'same loop, other question', t0: 118, t1: 140, draw: scene7 },
+  { n: '8', title: 'the receipts',       t0: 140, t1: 154, draw: scene8 },
 ];
 const T0 = SCENES[0].t0, T1 = SCENES[SCENES.length - 1].t1;
 
