@@ -93,7 +93,7 @@ What the two halves share is that each step leaves something a person can check:
 
 ## See it
 
-- **Demo:** open `demo/index.html` in a browser. Five steps, no server, works offline.
+- **Demo:** [alex-lop.github.io/helloworld-print/demo](https://alex-lop.github.io/helloworld-print/demo/), or open `demo/index.html` in a browser. Five steps, no server, works offline.
 - **Slides:** source in `deck/project/`. [`deck/sheet.png`](deck/sheet.png) shows every slide on one page.
 - **Video:** the shot list is [`VIDEO.md`](VIDEO.md). The film goes in `video/` once it is cut.
 
