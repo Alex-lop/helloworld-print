@@ -1,6 +1,7 @@
 # Site brief, round 2: one loop with LabLoop (written 2:05 PM, 19 Dec, by the second-opinion session)
 
-For the demo agent. The demo page becomes the site for the combined project. Keep everything
+For the session that owns `demo/` (the website, not the film). The demo page becomes the site
+for the combined project. Keep everything
 it does now and put the loop around it. Live at https://alex-lop.github.io/helloworld-print/demo/.
 
 ## What changes
