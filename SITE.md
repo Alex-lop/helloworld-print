@@ -46,3 +46,41 @@ it does now and put the loop around it. Live at https://alex-lop.github.io/hello
 
 Steps 1 to 7 play from a cold open, the strip follows them, the mode switch works, `gen.py`
 passes, and the live page shows it.
+
+## Round 2 (3:50 PM, from the coordinator session)
+
+Alex wants the site to carry more of his teammate's work. Part A can start now. Part B waits
+for a file another session is writing.
+
+**A. LabLoop, now (independent of anything else)**
+
+1. **His numbers moved at 1:41 PM and ours are stale.** Now: 3,955 conditions, a median of
+   **28** experiments, **20 of 20** seeds within 5% of the best (greedy 16 of 20, random 9 of
+   20); at noise sd 2, **9 of 20** campaigns report a yield over 100%. We show 48, 19 of 20
+   and 14 of 20. The local `../LabLoop` checkout is behind and must not be pulled (the replay
+   run imports from it). Read his README on GitHub at commit `52f3f78`, keep a dated copy of
+   the results section in `demo/` as the source, and point `gen.py`'s assert at that copy.
+2. **Show his product, not only his numbers.** His interface is live at
+   https://victornguyen7.github.io/LabLoop/ (pages: Overview, New run, Bench, History,
+   Benchmark at `/compare/`; the model runs in the browser, light theme). In Optimization mode,
+   put his Benchmark page on screen in a labelled frame ("LABLOOP · LIVE") with an "Open
+   LabLoop" link, and keep the sourced numbers beside it as the offline fallback. If a frame
+   looks wrong or loads too slowly, a captured still that links to the live page is fine. Do
+   not restyle or copy his interface.
+3. **His three-way result is the same test as ours.** LabLoop against greedy and random on a
+   sealed published screen is how he shows his picker works; say so in one line, because part
+   B is the mirror of it.
+4. **Reword the panel's last line.** "That is the whole argument for discovery mode" reads as
+   a dig at his half. The noise failure is his own finding, which his README leads with: credit
+   it to him and say the two modes cover each other.
+
+**B. The replay, when `loop/replay.json` exists (expected by 5:30 PM; you will get a message)**
+
+The 20 published results sealed and replayed one per lap: in the kernel's order all 7
+interactions are proved after 12 laps, in a random order 19 (median). Final numbers and the
+caveats come in that file; do not type today's figures in by hand. Show it in Discovery mode
+as a curve of "proved" against laps, kernel against random, placed so it mirrors his curve in
+Optimization mode. Tag REPLAYED. The LFY lap stays as it is, SIMULATED.
+
+**Wording, both parts:** every result *sharpens* the next choice. Never "recursive
+improvement" or "self-improving". Round 1's rules still hold.
