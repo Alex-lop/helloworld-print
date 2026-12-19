@@ -31,6 +31,9 @@ possible early. Then stop and wait; Alex or the coordinator will say "final" ton
    baseline). **Copy it from the working folder, not from the clone,** and add it in the clone:
    the final video may not be committed, and should not have to be. Same for the slides.
    Assert it is an MP4 of 3:00 or less and print its length.
+   **Print in capitals which file was used.** If it was the `film.mp4` fallback, the last
+   line of the run and of your report must say so: the fallback is a silent animation, it
+   passes the format check, and it would score badly, so nothing else would catch it.
 4. `docs/slides.pptx`: `deck/slides.pptx` if it exists. Otherwise the baseline: one slide per
    page of the current deck (`deck/project/slides/*.html`, rendered to an image with headless
    Chrome), each with its title as real text. Baseline numbers for LabLoop are stale; say so
