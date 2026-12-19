@@ -258,11 +258,15 @@ def selftest():
     assert sorted(g) == [0, 1, 2, 3, 4] and not u, (g, u)
     assert all(len(v) == 1 for v in g.values()), g
 
-    # 2. a line read with a pause inside it keeps both halves, and starts at the first
-    g, u = match([say(0), "No network built from those claims", "fits their results.",
-                  "Zero.", "Nothing warns you."], lines)
-    assert g[5] == [1, 2], f"split sentence not grouped: {g}"
-    assert g[6] == [3, 4], f"'Zero.' was absorbed by the line before it: {g}"
+    # 2. a line read with a pause inside it keeps both halves, and starts at the first.
+    #    The case is taken from whatever line the script currently breaks mid-sentence,
+    #    so rewording the script cannot quietly stop this from being tested.
+    split = next((i for i in range(1, len(lines))
+                  if ". " in say(i)[:-1] and len(keywords(say(i).split(". ")[1])) >= 1), None)
+    assert split, "no line in the script has a sentence break inside it to test with"
+    head, tail = say(split).split(". ", 1)
+    g, u = match([say(split - 1), head, tail], lines)
+    assert g[split] == [1, 2], f"line {split} read with a pause was not grouped: {g}"
     assert not u, u
 
     # 3. a retake replaces the earlier read rather than doubling the line

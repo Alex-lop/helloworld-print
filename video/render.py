@@ -11,6 +11,7 @@ import argparse
 import http.server
 import pathlib
 import shutil
+import tempfile
 import socket
 import subprocess
 import threading
@@ -64,6 +65,42 @@ def chrome(url, extra=(), capture=False):
         stdout=subprocess.PIPE if capture else subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def checkloops():
+    """A hero loop is seamless when the wrap looks like any other frame step.
+
+    Not "first frame equals last": an identical pair would show the same picture twice and
+    stutter. What matters is that the step from the last frame back to the first is no
+    bigger than a step in the middle of the loop.
+    """
+    from PIL import Image, ImageChops
+
+    def grab(mp4, t, out):
+        subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", str(t),
+                        "-i", str(mp4), "-frames:v", "1", str(out)], check=True)
+
+    def diff(a, b):
+        A, B = Image.open(a).convert("L"), Image.open(b).convert("L")
+        h = ImageChops.difference(A, B).histogram()
+        return sum(i * c for i, c in enumerate(h)) / (A.size[0] * A.size[1])
+
+    bad = 0
+    for mp4 in sorted((HERE / "loops").glob("*.mp4")):
+        dur = float(subprocess.run(["/opt/homebrew/bin/ffprobe", "-v", "error", "-show_entries",
+                                    "format=duration", "-of", "csv=p=0", str(mp4)],
+                                   capture_output=True, text=True).stdout)
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            for name, t in (("a", 0), ("z", dur - 1 / FPS), ("m", dur / 2), ("n", dur / 2 + 1 / FPS)):
+                grab(mp4, t, td / f"{name}.png")
+            wrap, step = diff(td / "z.png", td / "a.png"), diff(td / "m.png", td / "n.png")
+        ok = wrap <= max(step * 2.5, 0.6)
+        bad += not ok
+        print(f"{mp4.name:14s} {dur:5.2f}s  wrap {wrap:6.3f}  mid-step {step:6.3f}  "
+              f"{'seamless' if ok else 'VISIBLE JUMP AT THE WRAP'}")
+    if bad:
+        raise SystemExit(f"{bad} loop(s) do not wrap cleanly")
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--from", dest="a", type=float, default=None)
@@ -72,10 +109,15 @@ def main():
     p.add_argument("--name", default=None)
     p.add_argument("--out", default="film.mp4")
     p.add_argument("--pitch", action="store_true",
-                   help="draw the pitch's 26-second opening instead of the film")
+                   help="draw the pitch's opening instead of the film")
+    p.add_argument("--loop", default=None,
+                   help="render one hero loop (papers, field, arrows, receipt)")
+    p.add_argument("--checkloops", action="store_true", help="check every loop wraps cleanly")
     args = p.parse_args()
+    if args.checkloops:
+        return checkloops()
     srv, port = serve()
-    mode = "&pitch=1" if args.pitch else ""
+    mode = f"&loop={args.loop}" if args.loop else "&pitch=1" if args.pitch else ""
 
     if args.still is not None:
         stills = HERE / "stills"
@@ -105,12 +147,21 @@ def main():
     n = len(list(FRAMES.glob("*.png")))
     print(f"{n} frames ({count[0]} reported)")
     assert n == count[0], "frames went missing"
-    out = HERE / args.out
+    out = HERE / (f"loops/{args.loop}.mp4" if args.loop else args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    # crf 20 for the hero loops: they sit under a dark overlay behind type, and the budget
+    # is 4 MB each. faststart so the site can start playing before the file has arrived.
     subprocess.run([FFMPEG, "-y", "-framerate", str(FPS), "-pattern_type", "glob",
                     "-i", str(FRAMES / "*.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p",
-                    "-crf", "17", "-preset", "slow", str(out)], check=True,
+                    "-crf", "20" if args.loop else "17", "-preset", "slow",
+                    "-movflags", "+faststart", "-an", str(out)], check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print(f"{out}  ({out.stat().st_size / 1e6:.1f} MB, {n / FPS:.1f}s)")
+    if args.loop:                       # a poster for the <video> tag, from the first frame
+        poster = out.with_suffix(".jpg")
+        subprocess.run([FFMPEG, "-y", "-i", str(out), "-frames:v", "1", "-q:v", "4", str(poster)],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        print(f"{poster}  ({poster.stat().st_size / 1e3:.0f} kB)")
 
 
 if __name__ == "__main__":
