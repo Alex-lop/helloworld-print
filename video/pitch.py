@@ -36,7 +36,14 @@ GAP = 0.28                      # silence between lines, as a real reader would 
 HOLD = {5: 1.0}                 # "No network fits … Zero."  Hold.
 PUSH = 0.045                    # how far a still pushes in over its own line
 XFADE = 0.42
-XF = 0.5                        # the dissolve into and out of the voice-over                    # seconds each picture takes to dissolve in from the last
+XF = 0.5                        # the dissolve into and out of the voice-over
+CEILING = 180.0                 # the judges stop at three minutes
+TRIGGER = 175.0                 # start trimming here, so a long read never reaches it
+TIGHT = 0.25                    # the voice-over gap to fall back to
+# Dropped only if tightening the gaps is not enough, in this order. Line 12 is
+# jargon-heavy and the one the coordinator picked; the limits line stays whatever
+# happens, because Execution is scored on real limits being handled.
+DROPPABLE = [12]                    # seconds each picture takes to dissolve in from the last
 
 # Which lines they film and which we draw. Rows 0-3 and 26-31 are on camera.
 PART1, PART2, PART3 = range(0, 4), range(4, 26), range(26, 32)
@@ -211,8 +218,55 @@ def dur(path):
                                 capture_output=True, text=True).stdout)
 
 
+GAP_NOW = [GAP]                 # lowered by the trim chain when a read runs long
+
+
+def mmss(t):
+    """m:ss.s. Not f"{t/60:.0f}", which rounds: that printed 176 seconds as 3:56.0,
+    overstating by a minute the one number that decides whether we are disqualified."""
+    return f"{int(t // 60)}:{t % 60:04.1f}"
+
+
 def gap_after(i):
-    return GAP + HOLD.get(i, 0.0)
+    return GAP_NOW[0] + HOLD.get(i, 0.0)
+
+
+def plan_length(durs, spans, dropped=()):
+    """How long the finished cut would be, before building any of it.
+
+    Parts 1 and 3 are continuous camera and cannot be tightened, so the only lever is
+    the voice-over: its gaps, and in the last resort a line.
+    """
+    cam1 = (spans[3][1] + .4) - (spans[0][0] - .4)
+    cam3 = (spans[31][1] + .8) - (spans[26][0] - .4)
+    body = sum(durs[i] + gap_after(i) for i in PART2 if i not in dropped)
+    return cam1 + body + cam3 - 2 * XF, cam1, body, cam3
+
+
+def fit(durs, spans):
+    """Bring a long read under the ceiling, by the agreed order of sacrifices."""
+    dropped = []
+    total = plan_length(durs, spans, dropped)[0]
+    if total <= TRIGGER:
+        return dropped, total
+    print(f"the read comes to {mmss(total)} — trimming")
+    GAP_NOW[0] = TIGHT
+    total = plan_length(durs, spans, dropped)[0]
+    print(f"  voice-over gaps to {TIGHT}s: {mmss(total)}")
+    for i in DROPPABLE:
+        if total <= TRIGGER:
+            break
+        dropped.append(i)
+        total = plan_length(durs, spans, dropped)[0]
+        print(f"  dropped line {i} ({LINES_CACHE[i][1][:44]}…): "
+              f"{mmss(total)}")
+    if total > CEILING:
+        print(f"  STILL {total - CEILING:.0f}s OVER THREE MINUTES after every trim — "
+              f"the read itself is too long; Alex needs to re-record shorter or cut a line")
+    return dropped, total
+
+
+LINES_CACHE = []
 
 
 def times(lines, durs):
@@ -345,6 +399,8 @@ def main():
         take = newest_take(args.takes_dir)
         spans = take_spans(lines, take)
         durs = [spans[i][1] - spans[i][0] for i in range(len(lines))]
+        LINES_CACHE[:] = lines
+        dropped, planned = fit(durs, spans)
         for i in range(len(lines)):              # each line's own audio, from his read
             a, b = spans[i]
             subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
@@ -353,11 +409,12 @@ def main():
                             "-ar", "48000", "-ac", "1", str(OUT / f"v{i:02d}.wav")],
                            check=True)
     else:
+        dropped = []
         durs = [say(s, OUT / f"v{i:02d}.wav") for i, (_, s) in enumerate(lines)]
     starts, total = times(lines, durs)
     write_times(lines, starts, durs)
     print(f"{'read' if args.takes else 'scratch voice'}: "
-          f"{total / 60:.0f}:{total % 60:04.1f}")
+          f"{mmss(total)}")
 
     srv, port = render.serve()
     root = pinned_root(args.site)
@@ -381,6 +438,8 @@ def main():
             continue                                  # covered by the opening clip
         if args.takes and i not in PART2:
             continue                                  # Alex's own footage covers these
+        if i in dropped:
+            continue                                  # trimmed to fit three minutes
         png, mp4 = OUT / f"p{i:02d}.png", OUT / f"c{i:02d}.mp4"
         if i in SITE and use_rec:
             rec_clip(at[i], durs[i] + gap_after(i), mp4)
@@ -410,7 +469,8 @@ def main():
 
     # the voice: every line in order, each followed by its own gap of silence.
     # With --takes only Part 2 is voice over pictures; Parts 1 and 3 carry their own.
-    want = [i for i in range(len(lines)) if not args.takes or i in PART2]
+    want = [i for i in range(len(lines))
+            if (not args.takes or i in PART2) and i not in dropped]
     voice = OUT / "voice.wav"
     for g in sorted({gap_after(i) for i in want}):
         subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi",
@@ -465,7 +525,7 @@ def main():
         print(f"camera {one:.1f}s + voice-over {mid:.1f}s + camera {three:.1f}s")
 
     d = dur(out)
-    print(f"{out}  {int(d // 60)}:{d % 60:04.1f}  ({out.stat().st_size / 1e6:.1f} MB)")
+    print(f"{out}  {mmss(d)}  ({out.stat().st_size / 1e6:.1f} MB)")
     if d > 180:
         print(f"OVER THREE MINUTES by {d - 180:.1f}s — the judges stop watching at 3:00")
     elif args.takes:
@@ -490,8 +550,31 @@ def selftest(lines):
     # nominal timing should land near three minutes, so a bad script is caught before a render
     starts, total = times(lines, [max(1.2, len(s.split()) / 2.6) for _, s in lines])
     assert 120 < total < 210, f"nominal read is {total:.0f}s, nowhere near 2:45"
+    # the trim chain, which only ever runs against a long read and so would otherwise
+    # first be exercised on the night, with the real take and no time to check it
+    LINES_CACHE[:] = lines
+    spans = {0: (0, 6), 3: (19, 25), 26: (45, 50), 31: (85, 90)}
+    GAP_NOW[0] = GAP
+    # derive a per-line length that lands just over the trigger, rather than hardcoding
+    # one that stops testing anything the first time a constant moves
+    fixed = plan_length([0.0] * len(lines), spans)[0]
+    d = (TRIGGER + 1.0 - fixed) / len(PART2)
+    long = [d] * len(lines)
+    before = plan_length(long, spans)[0]
+    assert TRIGGER < before < CEILING, f"the long-read case is not long enough: {before}"
+    dropped, after = fit(long, spans)
+    assert GAP_NOW[0] == TIGHT, "the gaps were not tightened first"
+    assert dropped == [12], f"wrong line dropped: {dropped}"
+    assert after <= TRIGGER, f"still {after:.1f}s after trimming"
+    # and Parts 1 and 3 are never touched, being continuous on camera
+    assert plan_length(long, spans, dropped)[1] == plan_length(long, spans)[1], \
+        "the camera parts were trimmed"
+    GAP_NOW[0] = GAP
+    print(f"trim chain: {before:.1f}s -> {after:.1f}s by tightening gaps and dropping "
+          f"line {dropped[0]}")
+
     print(f"selftest ok — 32 lines, {len(SITE)} site frames, {len(SLATE)} slates, "
-          f"nominal {int(total // 60)}:{total % 60:04.1f}")
+          f"nominal {mmss(total)}")
 
 
 if __name__ == "__main__":
