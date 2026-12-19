@@ -81,10 +81,10 @@ main.one #lean .two .btn b { font-size: 2.8rem; margin-top: .3rem; }
 main.one .sec > p { font-size: 1.05rem; }
 /* the plan step: LabLoop's plate and sheet are the point of it, not the network */
 #bench.big { font-size: 1.1rem; }
-#bench.big .plate { font: .95rem/1.5 var(--mono); gap: 7px .8rem; }
-#bench.big .sheet { font-size: .7rem; }
+#bench.big .plate { font: 1.15rem/1.55 var(--mono); gap: 10px 1rem; }
+#bench.big .sheet { font-size: .78rem; }
 main.one.mid .col { justify-content: center; }
-#bench.big .well { width: .85rem; height: .85rem; }
+#bench.big .well { width: 1.05rem; height: 1.05rem; }
 main.anim .col { animation: rise .4s var(--ease) both; }
 main.anim .edge.proved .ln { animation: draw 1s var(--ease) both; }
 @keyframes draw { from { stroke-dashoffset: 1; } }
@@ -920,8 +920,8 @@ function drawSite() {
       <span class="to">→</span>
       <div><b class="fig" style="color:var(--flag)">${D.hole.fit}</b><span class="lab">wirings fit all ${X.length} results</span></div>
     </div>
-    <p>Every one of the ${fmt(D.hole.possible)} possible wirings fails on something published. A summary will not tell you where,
-      and the experiment that would settle it takes weeks of growing plants.</p>
+    <p>All ${fmt(D.hole.possible)} of them fail on something published. No summary tells you where, and the experiment
+      that would settle it takes weeks of growing plants.</p>
   </section>
 
   <section id="s-how">
