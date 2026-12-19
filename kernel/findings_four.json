@@ -1,0 +1,536 @@
+[
+ {
+  "pmid": "9521909",
+  "sentence": "APETALA3 transcripts are first detected in a meristematic region that will give rise to the petal and stamen primordia, and expression is maintained in this region during subsequent development of these organs.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   2,
+   3
+  ],
+  "stage": "early",
+  "gene": "AP3",
+  "value": 1
+ },
+ {
+  "pmid": "9521909",
+  "sentence": "APETALA3 transcripts are first detected in a meristematic region that will give rise to the petal and stamen primordia, and expression is maintained in this region during subsequent development of these organs.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   2,
+   3
+  ],
+  "stage": "late",
+  "gene": "AP3",
+  "value": 1
+ },
+ {
+  "pmid": "9161038",
+  "sentence": "In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   3,
+   4
+  ],
+  "stage": "unspecified",
+  "gene": "AG",
+  "value": 1
+ },
+ {
+  "pmid": "9161038",
+  "sentence": "In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   2,
+   3
+  ],
+  "stage": "unspecified",
+  "gene": "AP3",
+  "value": 1
+ },
+ {
+  "pmid": "9161038",
+  "sentence": "Under the control of the APETALA3 promotor, AGAMOUS is misexpressed in the second whorl of the flower.",
+  "ko": [],
+  "oe": [
+   "AG"
+  ],
+  "whorls": [
+   2
+  ],
+  "stage": "unspecified",
+  "gene": "AG",
+  "value": 1
+ },
+ {
+  "pmid": "11283333",
+  "sentence": "Proper development of petals and stamens in Arabidopsis flowers requires the activities of APETALA3 (AP3) and PISTILLATA (PI), whose transcripts can be detected in the petal and stamen primordia.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   2,
+   3
+  ],
+  "stage": "early",
+  "gene": "AP3",
+  "value": 1
+ },
+ {
+  "pmid": "11283333",
+  "sentence": "Proper development of petals and stamens in Arabidopsis flowers requires the activities of APETALA3 (AP3) and PISTILLATA (PI), whose transcripts can be detected in the petal and stamen primordia.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   2,
+   3
+  ],
+  "stage": "early",
+  "gene": "PI",
+  "value": 1
+ },
+ {
+  "pmid": "1352237",
+  "sentence": "In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   2,
+   3
+  ],
+  "stage": "unspecified",
+  "gene": "AP3",
+  "value": 1
+ },
+ {
+  "pmid": "1352237",
+  "sentence": "In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   1,
+   4
+  ],
+  "stage": "unspecified",
+  "gene": "AP3",
+  "value": 0
+ },
+ {
+  "pmid": "1685111",
+  "sentence": "The AGAMOUS mutations, ag-2 and ag-3, affect the third and fourth whorls and cause petals to develop instead of stamens and another flower to arise in place of the gynoecium.",
+  "ko": [
+   "AG"
+  ],
+  "oe": [],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "petal"
+ },
+ {
+  "pmid": "8565821",
+  "sentence": "Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens.",
+  "ko": [],
+  "oe": [
+   "AP3",
+   "PI"
+  ],
+  "whorls": [
+   1,
+   2
+  ],
+  "stage": "unspecified",
+  "organ": "petal"
+ },
+ {
+  "pmid": "8565821",
+  "sentence": "Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens.",
+  "ko": [],
+  "oe": [
+   "AP3",
+   "PI"
+  ],
+  "whorls": [
+   3,
+   4
+  ],
+  "stage": "unspecified",
+  "organ": "stamen"
+ },
+ {
+  "pmid": "7907276",
+  "sentence": "Although AP3 RNA is detected at high levels throughout the flower and stem in 35S-AP3, AP3 protein is detected at high levels only in the second, third, and fourth floral whorls, demonstrating that AP3 is posttranscriptionally regulated.",
+  "ko": [],
+  "oe": [
+   "AP3"
+  ],
+  "whorls": [
+   2,
+   3,
+   4
+  ],
+  "stage": "unspecified",
+  "gene": "AP3",
+  "value": 1
+ },
+ {
+  "pmid": "7907276",
+  "sentence": "Although AP3 RNA is detected at high levels throughout the flower and stem in 35S-AP3, AP3 protein is detected at high levels only in the second, third, and fourth floral whorls, demonstrating that AP3 is posttranscriptionally regulated.",
+  "ko": [],
+  "oe": [
+   "AP3"
+  ],
+  "whorls": [
+   1
+  ],
+  "stage": "unspecified",
+  "gene": "AP3",
+  "value": 0
+ },
+ {
+  "pmid": "7907276",
+  "sentence": "Ectopic expression of AP3 causes a second floral homeotic gene, PISTILLATA (PI), to function in the fourth whorl of 35S-AP3 flowers.",
+  "ko": [],
+  "oe": [
+   "AP3"
+  ],
+  "whorls": [
+   4
+  ],
+  "stage": "unspecified",
+  "gene": "PI",
+  "value": 1
+ },
+ {
+  "pmid": "7907276",
+  "sentence": "The resulting flowers exhibit a replacement of carpels by stamens and resemble flowers homozygous for the previously described Arabidopsis mutation superman.",
+  "ko": [],
+  "oe": [
+   "AP3"
+  ],
+  "whorls": [
+   4
+  ],
+  "stage": "unspecified",
+  "organ": "stamen"
+ },
+ {
+  "pmid": "7506995",
+  "sentence": "RNA tissue in situ hybridization studies show that AP1 RNA accumulates uniformly throughout young floral primordia, but is absent from the inflorescence meristem.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "stage": "early",
+  "gene": "AP1",
+  "value": 1
+ },
+ {
+  "pmid": "7506995",
+  "sentence": "Later in development, AP1 RNA is excluded from cells that will give rise to the two inner whorls of organs.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   3,
+   4
+  ],
+  "stage": "late",
+  "gene": "AP1",
+  "value": 0
+ },
+ {
+  "pmid": "7948893",
+  "sentence": "Among the homeotic mutants with altered floral organs, two mutants of Arabidopsis thaliana, apetala3 and pistillata, and two mutants of Antirrhinum majus, deficiens and globosa, have a homeotic conversion of the floral organs in whorl 2 and 3, namely petals to sepals and stamens to carpels.",
+  "ko": [
+   "AP3",
+   "PI"
+  ],
+  "oe": [],
+  "whorls": [
+   2
+  ],
+  "stage": "unspecified",
+  "organ": "sepal"
+ },
+ {
+  "pmid": "7948893",
+  "sentence": "Among the homeotic mutants with altered floral organs, two mutants of Arabidopsis thaliana, apetala3 and pistillata, and two mutants of Antirrhinum majus, deficiens and globosa, have a homeotic conversion of the floral organs in whorl 2 and 3, namely petals to sepals and stamens to carpels.",
+  "ko": [
+   "AP3",
+   "PI"
+  ],
+  "oe": [],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "carpel"
+ },
+ {
+  "pmid": "10074717",
+  "sentence": "The floral homeotic gene AGAMOUS (AG) imparts carpel identity on the fourth whorl of floral organs in wild-type Arabidopsis flowers.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   4
+  ],
+  "stage": "unspecified",
+  "organ": "carpel"
+ },
+ {
+  "pmid": "1359429",
+  "sentence": "APETALA1 RNA is uniformly expressed in young flower primordia, and later becomes localized to sepals and petals.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "stage": "early",
+  "gene": "AP1",
+  "value": 1
+ },
+ {
+  "pmid": "1359429",
+  "sentence": "APETALA1 RNA is uniformly expressed in young flower primordia, and later becomes localized to sepals and petals.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   1,
+   2
+  ],
+  "stage": "late",
+  "gene": "AP1",
+  "value": 1
+ },
+ {
+  "pmid": "1346756",
+  "sentence": "The homeotic gene APETALA3 of Arabidopsis thaliana encodes a MADS box and is expressed in petals and stamens.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   2,
+   3
+  ],
+  "stage": "unspecified",
+  "gene": "AP3",
+  "value": 1
+ },
+ {
+  "pmid": "1346756",
+  "sentence": "Mutations in the APETALA3 (AP3) gene of A. thaliana result in homeotic transformations of petals to sepals and stamens to carpels.",
+  "ko": [
+   "AP3"
+  ],
+  "oe": [],
+  "whorls": [
+   2
+  ],
+  "stage": "unspecified",
+  "organ": "sepal"
+ },
+ {
+  "pmid": "1346756",
+  "sentence": "Mutations in the APETALA3 (AP3) gene of A. thaliana result in homeotic transformations of petals to sepals and stamens to carpels.",
+  "ko": [
+   "AP3"
+  ],
+  "oe": [],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "carpel"
+ },
+ {
+  "pmid": "9016705",
+  "sentence": "Development of petals and stamens in Arabidopsis flowers requires the function of the organ-identity gene APETALA3 (AP3), whose RNA is expressed specifically in petal and stamen primordia.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   2,
+   3
+  ],
+  "stage": "early",
+  "gene": "AP3",
+  "value": 1
+ },
+ {
+  "pmid": "9016705",
+  "sentence": "Development of petals and stamens in Arabidopsis flowers requires the function of the organ-identity gene APETALA3 (AP3), whose RNA is expressed specifically in petal and stamen primordia.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   1,
+   4
+  ],
+  "stage": "early",
+  "gene": "AP3",
+  "value": 0
+ },
+ {
+  "pmid": "1675158",
+  "sentence": "We found that AG RNA is present in the stamen and carpel primordia but is undetectable in sepal and petal primordia throughout early wild-type flower development, consistent with the mutant phenotype.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   3,
+   4
+  ],
+  "stage": "early",
+  "gene": "AG",
+  "value": 1
+ },
+ {
+  "pmid": "1675158",
+  "sentence": "We found that AG RNA is present in the stamen and carpel primordia but is undetectable in sepal and petal primordia throughout early wild-type flower development, consistent with the mutant phenotype.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   1,
+   2
+  ],
+  "stage": "early",
+  "gene": "AG",
+  "value": 0
+ },
+ {
+  "pmid": "1675158",
+  "sentence": "Mutations in this homeotic gene cause the transformation of stamens to petals in floral whorl 3 and of carpels to another ag flower in floral whorl 4.",
+  "ko": [
+   "AG"
+  ],
+  "oe": [],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "petal"
+ },
+ {
+  "pmid": "1726485",
+  "sentence": "Early in flower development, AG RNA is evenly distributed throughout third and fourth whorl organ primordia but is not present in the organ primordia of whorls one and two.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   3,
+   4
+  ],
+  "stage": "early",
+  "gene": "AG",
+  "value": 1
+ },
+ {
+  "pmid": "1726485",
+  "sentence": "Early in flower development, AG RNA is evenly distributed throughout third and fourth whorl organ primordia but is not present in the organ primordia of whorls one and two.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   1,
+   2
+  ],
+  "stage": "early",
+  "gene": "AG",
+  "value": 0
+ },
+ {
+  "pmid": "1726485",
+  "sentence": "In contrast to the early expression pattern, later in flower development, AG RNA is restricted to specific cell types within the stamens and carpels as cellular differentiation occurs in those organs.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   3,
+   4
+  ],
+  "stage": "late",
+  "gene": "AG",
+  "value": 1
+ },
+ {
+  "pmid": "1726485",
+  "sentence": "Petals develop in the third floral whorl rather than the normal stamens, and the cells that would normally develop into the fourth whorl gynoecium behave as if they constituted an ag flower primordium.",
+  "ko": [
+   "AG"
+  ],
+  "oe": [],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "petal"
+ },
+ {
+  "pmid": "7549481",
+  "sentence": "In previously described ag mutants, the third whorl stamens are replaced by petals, and the fourth whorl is replaced by another (mutant) flower.",
+  "ko": [
+   "AG"
+  ],
+  "oe": [],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "petal"
+ },
+ {
+  "pmid": "11158635",
+  "sentence": "Flower phenotypes of these apple mutants are strikingly similar to those of the Arabidopsis mutant pistillata (pi), which produces flowers where petals are transformed to sepals and stamens to carpels.",
+  "ko": [
+   "PI"
+  ],
+  "oe": [],
+  "whorls": [
+   2
+  ],
+  "stage": "unspecified",
+  "organ": "sepal"
+ },
+ {
+  "pmid": "11158635",
+  "sentence": "Flower phenotypes of these apple mutants are strikingly similar to those of the Arabidopsis mutant pistillata (pi), which produces flowers where petals are transformed to sepals and stamens to carpels.",
+  "ko": [
+   "PI"
+  ],
+  "oe": [],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "carpel"
+ },
+ {
+  "pmid": "10588876",
+  "sentence": "Transcription of AGAMOUS RNA is restricted to the center of developing flowers by several, partially redundant negative regulators, one of which is the homeotic gene APETALA2.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   3,
+   4
+  ],
+  "stage": "unspecified",
+  "gene": "AG",
+  "value": 1
+ },
+ {
+  "pmid": "10588876",
+  "sentence": "Transcription of AGAMOUS RNA is restricted to the center of developing flowers by several, partially redundant negative regulators, one of which is the homeotic gene APETALA2.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   1,
+   2
+  ],
+  "stage": "unspecified",
+  "gene": "AG",
+  "value": 0
+ }
+]

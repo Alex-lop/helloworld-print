@@ -1,0 +1,402 @@
+[
+ {
+  "model": "haiku",
+  "part": "A",
+  "answer": "## Q1: Does a network fit all 20 results?\n\nNo. The core contradiction involves R3, R4, R18 and R20.\n\n**Forced facts from the base candidate list:**\n- **AG and AP1.** AP1 has only two candidate regulators, AG (repressor) and LFY (activator). R1/R2 need AP1 on and R3/R4 need it off, so AG must repress AP1. LFY is on in every whorl, so AP1 = \u00acAG. Requiring AG off in whorls 1\u20132 and on in whorls 3\u20134 forces AG = (LFY\u2227\u00acLUG) \u2228 WUS \u2228 (LFY\u2227\u00acAP2), with WUS off in whorls 1\u20132 and on in whorls 3\u20134.\n- **UFO.** Whorls 3 and 4 differ only in UFO. Both AP3 and PI are monotone (activators and repressors respect signs), so a steady-state argument forces UFO on in whorl 3 and off in whorl 4. Whorl 1 UFO must be off, because R18 and R19 would otherwise have identical inputs but require different outcomes.\n\n**The clash:**\n- R3/R4 give UFO = 0 in whorl 4. R20 then says that with AP1 = 0, SUP = 0, UFO = 0, the only steady state is AP3 = PI = 1.\n- In R18 (whorl 1, SUP knocked out), AP1 = 1, SUP = 0, UFO = 0. AP1 can only activate AP3 and PI, so raising AP1 cannot remove a steady state. The (1,1) state is therefore still steady, but R18 requires AP3 and PI not both on.\n\nThe set {R3, R4, R18, R20} is unsatisfiable. I checked that the three-result subsets I tried are satisfiable.\n\n## Q2: Smallest clash\n\n{R3, R4, R18, R20}\n\n## Q3: Single added interaction that would allow a fit\n\nThe R18 and R20 inputs differ only in AP1 (1 vs 0), WUS (0 vs 1) and AG (0 vs 1). A repair must therefore either add a positive input from WUS or AG to AP3 or PI, or add a negative input from AP1 to AP3 or PI. Negative WUS or AG inputs cannot help, because they make R18 higher, not lower.\n\nEach of these six additions gives a network that fits all 20 results. I checked each one by hand against every result:\n- **WUS \u2192 AP3:** AP3 = (WUS\u2227\u00acSUP) \u2228 (UFO\u2227PI), PI = AP3 \u2228 UFO\n- **WUS \u2192 PI:** PI = (WUS\u2227\u00acSUP) \u2228 (WUS\u2227AP3) \u2228 UFO, AP3 = (PI\u2227\u00acSUP) \u2228 (UFO\u2227PI)\n- **AG \u2192 AP3:** the same as the WUS \u2192 AP3 network with AG in place of WUS\n- **AG \u2192 PI:** the same as the WUS \u2192 PI network with AG in place of WUS\n- **AP1 \u22a3 AP3:** AP3 = (PI\u2227\u00acSUP\u2227\u00acAP1) \u2228 (UFO\u2227PI), PI = AP3 \u2228 UFO \u2228 \u00acSUP\n- **AP1 \u22a3 PI:** PI = (AP3\u2227\u00acAP1) \u2228 (\u00acAP1\u2227\u00acSUP) \u2228 UFO, AP3 = (PI\u2227\u00acSUP) \u2228 (UFO\u2227PI)\n\nThe exhaustiveness of this list rests on the monotonicity argument above, not on a machine search. Some other single additions that touch AP1 or AG were ruled out by the same reasoning, but I did not check every such case exhaustively.\n\nFIT=NO\nCLASH=R3,R4,R18,R20\nREPAIRS=WUS -> AP3, WUS -> PI, AG -> AP3, AG -> PI, AP1 -| AP3, AP1 -| PI\n",
+  "got": {
+   "FIT": "NO",
+   "CLASH": [
+    "R18",
+    "R20",
+    "R3",
+    "R4"
+   ],
+   "REPAIRS": [
+    "AG -> AP3",
+    "AG -> PI",
+    "AP1 -| AP3",
+    "AP1 -| PI",
+    "WUS -> AP3",
+    "WUS -> PI"
+   ]
+  }
+ },
+ {
+  "model": "haiku",
+  "part": "B",
+  "answer": "## Reasoning\n\nI worked this out by hand, so treat the details as checked reasoning rather than a machine-verified search.\n\n**Input values forced by the results.** The AG and AP1 results pin down several chosen input values: WUS is off in whorls 1 and 2 and on in whorls 3 and 4. UFO is off in whorl 1 (from R18 versus R2), on in whorl 3, and off in whorl 4. Monotonicity of the AP3/PI rules in UFO (UFO only activates) rules out the reverse pattern.\n\n**AG and AP1.**\n- AG is on in whorl 4 (R4) only through a group of activators with WUS on, so WUS -> AG is forced. LFY alone cannot be an AG activator, because R12 would then turn AG on.\n- R11 (AP2 knocked out) forces LFY -> AG, since AP1 is off whenever AG is on.\n- R14 and R15 (LUG knocked out) and R11 versus R12 (AP2 knocked out) force LUG -| AG and AP2 -| AG.\n- AP1 must be on when AG is off and off when AG is on (R1, R3). Without AG -| AP1, AP1 would have to be on in R3, so AG -| AP1 is forced. AP1 = f(LFY, AG) with f(1,0)=1 and f(1,1)=0. LFY -> AP1 is not forced, since AP1 = NOT AG also fits.\n\n**AP3 and PI.**\n- R5 vs R4 forces PI to depend positively on AP3, so AP3 -> PI is forced.\n- R4 vs R20 (AP3 and PI both on with SUP knocked out) forces SUP to act on AP3 itself, so SUP -| AP3 is forced.\n- R3 vs R4 differ only in UFO, so UFO -> AP3 is forced.\n\n**Other genes and sign checks.** The following hold for every fitting network, and the forced set above is consistent with them:\n- AP1 = NOT AG (or LFY AND NOT AG).\n- AG = WUS OR (LFY AND NOT AP2) OR (LFY AND NOT LUG).\n\n**Predictions.**\n- P4 (AG knocked out, whorl 4): AP1 = f(LFY on, AG off) = 1 in every network, so ON.\n- P5 (AG overexpressed, whorl 2): f(1,1)=0, so OFF.\n- P6 (AP3 overexpressed, whorl 1): AG does not depend on AP3 or PI, and R6 gives AG off, so OFF.\n- P1 (LFY knocked out, whorl 1): Network A (AP1 = NOT AG, no LFY -> AP1) gives AP1 on. Network B (AP1 = LFY AND NOT AG) gives AP1 off. Both fit, so OPEN.\n- P2 (AP3 overexpressed, whorl 1): Network Y (PI = AP3) gives PI on. Network X (PI = AP3 AND (AG OR UFO)) gives PI off. Both fit, so OPEN.\n- P3 (SUP knocked out, whorl 1): Network Z (AP3 = UFO OR NOT SUP) gives AP3 on. Network Y (AP3 = UFO OR (NOT SUP AND AG)) gives AP3 off. Both fit, so OPEN.\n\nI could not exhaustively enumerate every network, so the Q1 set is the intersection of the networks I checked, which is the set of interactions shown above to be forced.\n\nPROVED=AG -| AP1, LFY -> AG, WUS -> AG, LUG -| AG, AP2 -| AG, UFO -> AP3, SUP -| AP3, AP3 -> PI\nPREDICT=P1=OPEN, P2=OPEN, P3=OPEN, P4=ON, P5=OFF, P6=OFF\n",
+  "got": {
+   "PROVED": [
+    "AG -| AP1",
+    "AP2 -| AG",
+    "AP3 -> PI",
+    "LFY -> AG",
+    "LUG -| AG",
+    "SUP -| AP3",
+    "UFO -> AP3",
+    "WUS -> AG"
+   ],
+   "P1": "OPEN",
+   "P2": "OPEN",
+   "P3": "OPEN",
+   "P4": "ON",
+   "P5": "OFF",
+   "P6": "OFF"
+  }
+ },
+ {
+  "model": "haiku",
+  "part": "A",
+  "answer": "**Q1: No.** The 20 results cannot all be fitted by one network.\n\n**Key deductions (from the rules and results):**\n- **AG and AP1:** AP2 and LUG are on in every whorl except where knocked out. AG is on in whorls 3 and 4 with AP1 off (R3, R4), so AG needs a WUS-dependent activator group. Since AG is off in whorl 1 (R18), WUS must be off there. The forced rules are AP1 = LFY \u2227 \u00acAG and AG = LFY \u2227 (WUS \u2228 \u00acLUG \u2228 \u00acAP2).\n- **R18 vs R19:** These are identical except UFO (given on in whorl 2, chosen in whorl 1). R19 forces AP3 and PI both on, so R18 would also have both on unless UFO in whorl 1 is off.\n- **R3 vs R4:** These differ only in UFO. Monotonicity forces UFO on in whorl 3 and off in whorl 4.\n- **R18 vs R20:** Both have SUP knocked out, and UFO is off in both. The only inputs that differ are AP1 (on in R18, off in R20) and AG and WUS (on in R20, off in R18). In the base candidate set, AP1 only activates AP3 and PI, so the R18 dynamics dominate R20's. R20 forces AP3 and PI both on as its only steady state, so R18 would also reach both on, which violates R18.\n\n**Q2:** The contradiction survives with only R3, R4, R18 and R20. Each 3-subset I tested (e.g., {R3, R4, R20}, {R3, R18, R20}, {R4, R18, R20}) is satisfiable, so {R3, R4, R18, R20} is the smallest clash I could verify by hand.\n\n**Q3:** The clash is broken only if AP3 or PI gets a dependence that separates R18 from R20. I checked the single additions that can do this, and the following six each yield a network fitting all 20 results:\n- **AP1 -| AP3:** AP3 = UFO \u2228 (\u00acSUP \u2227 \u00acAP1), PI = AP3.\n- **AP1 -| PI:** AP3 = UFO \u2228 (LFY \u2227 \u00acSUP), PI = AP3 \u2227 (\u00acAP1 \u2228 UFO).\n- **AG -> AP3:** AP3 = UFO \u2228 (AG \u2227 \u00acSUP), PI = AP3.\n- **AG -> PI:** AP3 = UFO \u2228 (LFY \u2227 \u00acSUP), PI = AP3 \u2227 (UFO \u2228 AG).\n- **WUS -> AP3:** AP3 = UFO \u2228 (WUS \u2227 \u00acSUP), PI = AP3.\n- **WUS -> PI:** AP3 = UFO \u2228 (LFY \u2227 \u00acSUP), PI = AP3 \u2227 (UFO \u2228 WUS).\n\nThe negative-sign additions AG -| AP3, AG -| PI, WUS -| AP3 and WUS -| PI fail, because they make R18 dominate R20 in the same way. The AP1 -> AP3 and AP1 -> PI edges are already listed, and additions into AP1 or AG cannot separate the two results. These checks were done by hand, so treat the completeness of the list with some caution.\n\nFIT=NO\nCLASH=R3,R4,R18,R20\nREPAIRS=AP1 -| AP3, AP1 -| PI, AG -> AP3, AG -> PI, WUS -> AP3, WUS -> PI\n",
+  "got": {
+   "FIT": "NO",
+   "CLASH": [
+    "R18",
+    "R20",
+    "R3",
+    "R4"
+   ],
+   "REPAIRS": [
+    "AG -> AP3",
+    "AG -> PI",
+    "AP1 -| AP3",
+    "AP1 -| PI",
+    "WUS -> AP3",
+    "WUS -> PI"
+   ]
+  }
+ },
+ {
+  "model": "haiku",
+  "part": "B",
+  "answer": "## Approach\n\nI worked by hand, without code, so the derivations below are the checkable part.\n\n**Key facts from the results**\n- LFY is on in every result, so LFY-dependent terms behave as constants except in predictions.\n- WUS is off in whorls 1\u20132 and on in whorls 3\u20134. UFO is off in whorl 1 and on in whorl 2. A WUS-only or LFY-only activation term would force AG on in R6, which is why WUS must be an activator of AG.\n- AP1 must be on when AG is off and off when AG is on. Since LFY is always on, AG must repress AP1.\n\n**Forced interactions (Q1)**\n- **WUS -| AG \u2192 WUS -> AG:** AG is on in R4 but off in R6, and the only difference is AP1 (and WUS). Without WUS in AG's rule, the monotone behaviour of AP1 gives a contradiction.\n- **LUG -| AG:** R14 (LUG off, whorl 1) turns AG on, while R6 keeps it off. Monotonicity rules out any other explanation.\n- **AP2 -| AG:** R11 (AP2 off) turns AG on, while R7 keeps it off, by the same argument.\n- **AG -| AP1:** AP1 is off in whorls 3\u20134 with LFY on, so AP1 needs AG as a repressor.\n- **AP3 -> PI:** R4 and R5 differ only in AP3, and PI switches from off to on.\n- **SUP -| AP3:** In whorl 4, the state AP3=PI=1 must be unstable with SUP on (R4) and stable with SUP off (R20). Only SUP can make that difference.\n- **UFO -> AP3:** Whorls 3 and 4 differ only in UFO. Whorl 3 needs AP3 on, whorl 4 needs it off, and PI is forced on in both, so UFO must activate AP3.\n\n**Witness network (fits all 20)**\n- AG = WUS \u2228 \u00acLUG \u2228 \u00acAP2\n- AP1 = \u00acAG\n- AP3 = UFO \u2228 (\u00acSUP \u2227 WUS)\n- PI = AP3\n- Inputs: whorl 1 UFO off, SUP on, WUS off; whorl 2 UFO on, SUP on, WUS off; whorl 3 UFO on, SUP on, WUS on; whorl 4 UFO off, SUP on, WUS on.\n\nOther fitting networks exist that drop WUS -> AP3 (e.g., AP3 = UFO \u2228 (\u00acSUP \u2227 AG)), so WUS -> AP3 is not in every fitting network. The seven forced interactions above are in every fitting network.\n\n**Predictions (Q2)**\n- **P1 (LFY KO, whorl 1, AP1):** OPEN. With AP1 = \u00acAG, AP1 stays on. With AP1 = LFY \u2227 \u00acAG, which also fits all results because LFY is always on there, AP1 turns off.\n- **P2 (AP3 on, whorl 1, PI):** OPEN. With PI = AP3, PI turns on. With PI = AP3 \u2227 (UFO \u2228 WUS), which also fits, PI stays off.\n- **P3 (SUP KO, whorl 1, AP3):** OPEN. With AP3 = UFO \u2228 (\u00acSUP \u2227 WUS), AP3 stays off. With AP3 = UFO \u2228 (\u00acSUP \u2227 LFY) and PI = AP3 \u2227 (UFO \u2228 WUS), AP3 turns on and PI stays off, satisfying R18.\n- **P4 (AG KO, whorl 4, AP1):** ON. AP1 is a function of LFY and AG, and R1 shows it is on with LFY on and AG off.\n- **P5 (AG on, whorl 2, AP1):** OFF. R3 shows AP1 is off with LFY on and AG on.\n- **P6 (AP3 on, whorl 1, AG):** OFF. AG cannot be turned on by any term that R6 would already satisfy, and AP3 is not a regulator of AG.\n\nPROVED=WUS -> AG, LUG -| AG, AP2 -| AG, AG -| AP1, UFO -> AP3, SUP -| AP3, AP3 -> PI\nPREDICT=P1=OPEN, P2=OPEN, P3=OPEN, P4=ON, P5=OFF, P6=OFF\n",
+  "got": {
+   "PROVED": [
+    "AG -| AP1",
+    "AP2 -| AG",
+    "AP3 -> PI",
+    "LUG -| AG",
+    "SUP -| AP3",
+    "UFO -> AP3",
+    "WUS -> AG"
+   ],
+   "P1": "OPEN",
+   "P2": "OPEN",
+   "P3": "OPEN",
+   "P4": "ON",
+   "P5": "OFF",
+   "P6": "OFF"
+  }
+ },
+ {
+  "model": "haiku",
+  "part": "A",
+  "answer": "## Q1: No network fits all 20 results\n\n**Setup.** The AP3/PI subsystem can only be regulated by SUP, UFO, AP1, LFY, AP3 and PI. None of AG, WUS, AP2, LUG or SEP is a candidate regulator of AP3 or PI. Every regulator is an activator or a repressor, so each rule is monotone: raising an activator or lowering a repressor never switches the gene off. Results R3, R4, R18 and R20 all involve the AP3/PI subsystem:\n\n- **R3 vs R4 (whorls 3 and 4, SUP on, AP1 off, LFY on).** The only input that can differ between these whorls is UFO, which the network chooses. Call the whorl 3 and whorl 4 values u3 and u4.\n  - If u3 = u4, the two whorls have identical steady-state sets, but R3 needs AP3 on and R4 needs AP3 off. Contradiction.\n  - If u3 off and u4 on, R3 forces (AP3, PI) = (1,1) to be steady. By monotonicity in UFO, (1,1) is then also steady in whorl 4, which contradicts R4.\n  - So u3 = on and u4 = off.\n- **R20 (whorl 4, SUP off, AP1 off, UFO off, LFY on).** R20 forces (1,1) to be a steady state.\n- **R18 (whorl 1, SUP off, UFO off, AP1 on, LFY on).** Compared with R20, the only change is AP1, which can only activate AP3 and PI. So (1,1) remains a steady state. This violates \"AP3 and PI not both on.\"\n\nSo R3, R4, R18 and R20 cannot all hold. I checked each 3-subset of {R3, R4, R18, R20} and found a network for each, so this 4-set is a minimal clash.\n\nFIT=NO\n\n## Q2: Smallest clashing set\n\n**R3, R4, R18, R20.** The 3-subsets {R3,R4,R18}, {R3,R4,R20}, {R3,R18,R20} and {R4,R18,R20} each have a fitting network. I did not search every possible 3-result combination across all 20 results, so I can't rule out a smaller clash elsewhere.\n\n## Q3: Single repairs\n\nI found the following single additions that let a network fit all 20 results, each checked with an explicit rule set:\n\n- **AP1 -| AP3**: AP3 = UFO OR (LFY AND NOT SUP AND NOT AP1); PI = AP3 OR (LFY AND NOT SUP)\n- **AP1 -| PI**: AP3 = UFO OR (LFY AND NOT SUP); PI = (AP3 AND NOT AP1) OR UFO\n- **AG -> AP3**: AP3 = (AG AND NOT SUP) OR UFO; PI = AP3 OR (LFY AND NOT SUP)\n- **AG -> PI**: AP3 = UFO OR (LFY AND NOT SUP); PI = (AP3 AND AG) OR (AP3 AND UFO)\n- **WUS -> AP3**: AP3 = (WUS AND NOT SUP) OR UFO; PI = AP3 OR (LFY AND NOT SUP)\n- **WUS -> PI**: AP3 = UFO OR (LFY AND NOT SUP); PI = AP3 AND (WUS OR UFO)\n\nThe shared mechanism is that each repair gives whorl 1 (R18) a difference from whorl 4 (R20) that the monotone argument can't erase, or breaks the identical-inputs step in the R3/R4 argument. I did not exhaustively check all 11 \u00d7 4 \u00d7 2 possible additions, so this list may be incomplete.\n\nFIT=NO\nCLASH=R3,R4,R18,R20\nREPAIRS=AP1 -| AP3, AP1 -| PI, AG -> AP3, AG -> PI, WUS -> AP3, WUS -> PI\n",
+  "got": {
+   "FIT": "NO",
+   "CLASH": [
+    "R18",
+    "R20",
+    "R3",
+    "R4"
+   ],
+   "REPAIRS": [
+    "AG -> AP3",
+    "AG -> PI",
+    "AP1 -| AP3",
+    "AP1 -| PI",
+    "WUS -> AP3",
+    "WUS -> PI"
+   ]
+  }
+ },
+ {
+  "model": "haiku",
+  "part": "B",
+  "answer": "I worked through this by hand, since I have no tools to run a search over all networks. The forced interactions below follow from short arguments on the results, and I checked the fitting networks I constructed against all 20 results.\n\n**Forced interactions (Q1)**\n\n- **AG -| AP1:** AP1 depends only on AG and LFY, and LFY is on in every WT whorl. AP1 is on in whorl 1 and off in whorl 3, so AG must repress AP1.\n- **WUS -> AG:** AG is off in whorl 2 and on in whorl 3. Whorls 2 and 3 differ in AP1, UFO, SUP, and WUS. AP1 can only activate AG, and it is on in whorl 2, so WUS must be the activator that switches AG on.\n- **AP2 -| AG and LUG -| AG:** Knocking out AP2 (R11) or LUG (R15) in whorl 2 turns AG on, and nothing else changes. If the repressor were absent, AP1 would have to be on and off at once, so both must be repressors of AG.\n- **UFO -> AP3:** Whorls 3 and 4 differ only in UFO. Without a UFO link to AP3, the self-sustaining (AP3 on, PI on) state from R3 would also be steady in R4, which is forbidden.\n- **SUP -| AP3:** The (AP3 on, PI on) state is steady under SUP knockout (R20). Without a SUP link to AP3, the same state would also be steady under SUP present (R4), which is forbidden.\n- **AP3 -> PI:** Overexpressing AP3 in whorl 4 (R5) turns PI on, while R4 keeps PI off. PI must depend on AP3.\n\n**Predictions (Q2)**\n\n- **P1 (LFY KO, whorl 1, AP1):** OPEN. AP1 = \u00acAG fits all results and keeps AP1 on. AP1 = LFY\u2227\u00acAG also fits and gives off.\n- **P2 (AP3 overexpressed, whorl 1, PI):** OPEN. PI = AP3 gives on. PI = UFO \u2228 (AP3\u2227AG) also fits all results and gives off, because AG is off in whorl 1.\n- **P3 (SUP KO, whorl 1, AP3):** OPEN. AP3 = UFO \u2228 (\u00acSUP\u2227AG) gives off. AP3 = UFO \u2228 (\u00acSUP\u2227LFY) fits all results (it sets SUP on in the WT whorl-1 plant) and gives on.\n- **P4 (AG KO, whorl 4, AP1):** ON. AP1 depends only on AG and LFY, and R10 already forces AP1 on with AG held off.\n- **P5 (AG overexpressed, whorl 2, AP1):** OFF. AP1 is repressed by AG, so AP1 is off whenever AG is on.\n- **P6 (AP3 overexpressed, whorl 1, AG):** OFF. AG has no AP3 input, and its whorl-1 behaviour is the same as WT, where it is off.\n\nPROVED=AG -| AP1, WUS -> AG, AP2 -| AG, LUG -| AG, UFO -> AP3, SUP -| AP3, AP3 -> PI\nPREDICT=P1=OPEN, P2=OPEN, P3=OPEN, P4=ON, P5=OFF, P6=OFF\n",
+  "got": {
+   "PROVED": [
+    "AG -| AP1",
+    "AP2 -| AG",
+    "AP3 -> PI",
+    "LUG -| AG",
+    "SUP -| AP3",
+    "UFO -> AP3",
+    "WUS -> AG"
+   ],
+   "P1": "OPEN",
+   "P2": "OPEN",
+   "P3": "OPEN",
+   "P4": "ON",
+   "P5": "OFF",
+   "P6": "OFF"
+  }
+ },
+ {
+  "model": "sonnet",
+  "part": "A",
+  "answer": "The 20 results cannot all be fit by one network, and the smallest clash I found is R3, R4, R18 and R20. I did not exhaustively rule out a smaller clash elsewhere.\n\n**Fixed parts of any fitting network**\n- AP1 must be \"LFY and not AG\". R3 needs AP1 off while AG is on, which requires AG -| AP1.\n- AG must be on in whorls 3 and 4 but off in whorls 1 and 2, where AP2, LFY and LUG are all on. Only WUS can make that difference, so WUS is on in whorls 3 and 4 and off in whorls 1 and 2.\n- A rule such as AG = WUS or (LFY and not AP2) or (LFY and not LUG) satisfies R6\u2013R9 and R11\u2013R15.\n\n**Why the clash occurs**\n- Whorls 3 and 4 give the same values for AP1, AG, WUS and SUP. R3 and R4 therefore force UFO on in whorl 3 and off in whorl 4.\n- R18 and R19 have identical inputs apart from UFO. R19 needs AP3 and PI on, while R18 needs them not both on, so UFO is off in whorl 1.\n- In R20 (whorl 4, SUP knocked out), UFO is off, SUP is off and AP1 is not forced on. In R18 (whorl 1, SUP knocked out), UFO is off, SUP is off and AP1 is on.\n- With the listed interactions, AP3 and PI can only be raised by AP1 and UFO, and AP1 is never a repressor of them. A steady state with AP3 and PI both on in R20 therefore stays a steady state in R18.\n- That contradicts R18, which requires AP3 and PI not both on.\n- Dropping any one of R3, R4, R18 or R20 leaves a satisfiable set, so these four are a minimal clash.\n\n**Repairs**\nAny added interaction must break this monotone argument between the R18 and R20 conditions. That needs a regulator that is higher in whorl 4 acting as an activator (AG or WUS), or a repressor that is higher in whorl 1 (AP1). Inputs such as AP2, LUG, SEP, LFY and SUP are equal in both conditions, so they cannot help. UFO as a repressor, self or cross-regulation among AP3 and PI, and additions targeting AP1 or AG also fail.\n\nSix additions work. In each, AP1 = LFY and not AG, AG is as above, and AP3 and PI are as follows:\n- **AG -> AP3:** AP3 = UFO or (AG and not SUP), and PI = AP3.\n- **WUS -> AP3:** AP3 = UFO or (WUS and not SUP), and PI = AP3.\n- **AP1 -| AP3:** AP3 = UFO or (LFY and not SUP and not AP1), and PI = AP3.\n- **AG -> PI:** AP3 = UFO or (LFY and not SUP), and PI = AP3 and (AG or UFO).\n- **WUS -> PI:** AP3 = UFO or (LFY and not SUP), and PI = AP3 and (WUS or UFO).\n- **AP1 -| PI:** AP3 = UFO or (LFY and not SUP), and PI = AP3 and (UFO or not AP1).\n\nI checked each of these against all 20 results, with UFO on in whorls 2 and 3 only and WUS on in whorls 3 and 4 only.\n\nFIT=NO\nCLASH=R3,R4,R18,R20\nREPAIRS=AG -> AP3, AG -> PI, WUS -> AP3, WUS -> PI, AP1 -| AP3, AP1 -| PI\n",
+  "got": {
+   "FIT": "NO",
+   "CLASH": [
+    "R18",
+    "R20",
+    "R3",
+    "R4"
+   ],
+   "REPAIRS": [
+    "AG -> AP3",
+    "AG -> PI",
+    "AP1 -| AP3",
+    "AP1 -| PI",
+    "WUS -> AP3",
+    "WUS -> PI"
+   ]
+  }
+ },
+ {
+  "model": "sonnet",
+  "part": "B",
+  "answer": "**Gene AG.** It must depend on LUG, AP2, LFY and WUS.\n- R14 and R15: AG switches on when LUG is knocked out, so LUG -| AG.\n- R11: AG switches on when AP2 is knocked out in whorl 2, so AP2 -| AG.\n- Whorls 3 and 4 have AG on even though AP2 and LUG are on. The activator that does this must be WUS, because LFY alone would also turn AG on in whorl 1. So WUS -> AG, with WUS off in whorls 1 and 2 and on in whorls 3 and 4.\n- LUG knockout in whorl 1 gives AG on with AP1 off. Only LFY can supply the activation, so LFY -> AG.\n- A possible AP1 -> AG term cannot be forced, because AG must be on while AP1 is off in those cases.\n\n**Gene AP1.** AG knockout in whorl 3 (R10) turns AP1 on, so AG -| AP1 is used. LFY -> AP1 is optional, since LFY is on in every given result.\n\n**Genes AP3 and PI.**\n- Whorls 3 and 4 have the same fixed inputs, and WUS is on in both. Since UFO only activates, UFO must be on in whorl 3 and off in whorl 4.\n- In whorl 4, AP3 overexpression turns PI on while wild type has PI off, so AP3 -> PI.\n- In whorl 4, f_AP3 must be 0 for every state. Otherwise (1,1) would be a second steady state next to (0,0).\n- In whorl 3, (1,1) is a steady state, and the only input that differs from whorl 4 is UFO. So UFO -> AP3.\n- SUP knockout in whorl 4 forces AP3 and PI on, while wild type has both off. That requires a term in f_AP3 that is active only when SUP is off, so SUP -| AP3.\n- Whorls 1 and 2 give UFO off in whorl 1. If UFO were on, the whorl 1 SUP knockout would be identical to the whorl 2 SUP knockout, which gives contradictory results.\n\n**Alternatives that show nothing else is forced.** Each of these fits all 20 results.\n- AP3 = UFO | (AG & !SUP) with PI = AP3 (or WUS in place of AG).\n- AP3 = UFO | (LFY & !SUP) with PI = UFO | (AP3 & AG), and SUP on in whorl 1.\n- AP3 = UFO | (AG & !SUP) with PI = UFO | (AP3 & AG).\n\nThe AG rule is WUS | (LFY & !LUG) | (LFY & !AP2), and AP1 = !AG.\n\n**Predictions.**\n- P1: OPEN. With LFY -> AP1, AP1 is off. Without it, AP1 = !AG is on, because AG is 0.\n- P2: OPEN. PI = AP3 gives on, and PI = UFO | (AP3 & AG) gives off.\n- P3: OPEN. AP3 can be off or on, depending on whether a term like LFY & !SUP is present.\n- P4: ON. AG is held off, so AP1 is on.\n- P5: OFF. AG is held on, so AP1 is off.\n- P6: OFF. AG does not depend on AP3 or PI, and AG is off in whorl 1.\n\nPROVED=LUG -| AG, AP2 -| AG, LFY -> AG, WUS -> AG, AG -| AP1, SUP -| AP3, UFO -> AP3, AP3 -> PI\nPREDICT=P1=OPEN, P2=OPEN, P3=OPEN, P4=ON, P5=OFF, P6=OFF\n",
+  "got": {
+   "PROVED": [
+    "AG -| AP1",
+    "AP2 -| AG",
+    "AP3 -> PI",
+    "LFY -> AG",
+    "LUG -| AG",
+    "SUP -| AP3",
+    "UFO -> AP3",
+    "WUS -> AG"
+   ],
+   "P1": "OPEN",
+   "P2": "OPEN",
+   "P3": "OPEN",
+   "P4": "ON",
+   "P5": "OFF",
+   "P6": "OFF"
+  }
+ },
+ {
+  "model": "sonnet",
+  "part": "A",
+  "answer": "**Q1.** No single network fits all 20 results.\n\n**Q2.** The smallest clashing set is R3, R4, R18, R20. I checked that dropping any one of these four lets the rest be satisfied.\n\n**Setup:**\n- AG must be on in whorls 3 and 4, where AP2 and LUG are on. Its only available activators there are WUS (on in whorls 3 and 4) and AP1 (off there), so WUS must be on in whorls 3 and 4 and off in whorls 1 and 2.\n- AP1 needs LFY and AG -| AP1, so AG on switches AP1 off.\n\n**Why the four results clash:**\n1. R3 and R4: whorls 3 and 4 have the same inputs except UFO, since WUS only affects AG, which is on in both. All rules are sign-consistent, so for R3 (AP3 and PI on) and R4 (both off) UFO must be on in whorl 3 and off in whorl 4.\n2. R20 (SUP knocked out, whorl 4): with UFO off, AP1 off and AG on, AP3 and PI can only be switched on through LFY.\n3. R18 (SUP knocked out, whorl 1): LFY is on, UFO is off, SUP is gone, and AP1 is on instead of off. This is at least as favourable to AP3 and PI as the R20 situation.\n4. Because the rules are monotone, the state with AP3 and PI both on is also steady in R18. R18 forbids that.\n\n**Q3.** Whorl 1 with SUP knocked out differs from whorl 4 with SUP knocked out only in having AP1 higher, AG lower and WUS lower. A repair therefore needs a new regulator of AP3 or PI that breaks the monotonicity along one of these three:\n- AG as an activator.\n- WUS as an activator.\n- AP1 as a repressor.\n\nI built a network satisfying all 20 results for each of the six interactions below. A new regulator whose value is the same in both situations (AP2, LUG, SEP, LFY), or one acting only through UFO or SUP, cannot separate the two cases. The same holds for new edges into AP1 or AG, because R18, R20 and R6 fix the AP1 and AG values in those situations.\n\nFIT=NO\nCLASH=R3,R4,R18,R20\nREPAIRS=WUS -> AP3, WUS -> PI, AG -> AP3, AG -> PI, AP1 -| AP3, AP1 -| PI\n",
+  "got": {
+   "FIT": "NO",
+   "CLASH": [
+    "R18",
+    "R20",
+    "R3",
+    "R4"
+   ],
+   "REPAIRS": [
+    "AG -> AP3",
+    "AG -> PI",
+    "AP1 -| AP3",
+    "AP1 -| PI",
+    "WUS -> AP3",
+    "WUS -> PI"
+   ]
+  }
+ },
+ {
+  "model": "sonnet",
+  "part": "B",
+  "answer": "The eight interactions below are forced by the results; the six predictions follow from them and from alternative networks that also fit.\n\n**Fixed input values (Q1).** The AG-related results force these input values:\n- AG must be on in whorls 3 and 4 even though AP2 and LUG are on there. Only a group containing WUS can do that, so WUS is on in whorls 3 and 4 and off in whorls 1 and 2.\n- Whorls 3 and 4 then differ only in UFO. Whorl 3 has AP3 and PI on, and whorl 4 has them off. So UFO is on in whorl 3 and off in whorl 4.\n- UFO is also off in whorl 1 and on in whorl 2.\n\n**Interactions every fitting network uses (Q1):**\n- LUG -| AG: R14, LUG knocked out in whorl 1, turns AG on, and nothing else changes in the AG\u2013AP1 subsystem.\n- AP2 -| AG: R11, AP2 knocked out in whorl 2, turns AG on.\n- LFY -> AG: R11 needs an activator of AG that survives the AP2 knockout in whorl 2. WUS is off there. AP1 alone gives no steady state, because AG represses AP1.\n- WUS -> AG: AG is on in whorl 3 despite AP2 and LUG being on.\n- AG -| AP1: AP1 is off in whorls 3 and 4, where AG is on.\n- UFO -> AP3: whorls 3 and 4 differ only in UFO. If AP3's rule ignored UFO, whorl 4 would not have AP3 off as its only steady state.\n- SUP -| AP3: R20 (SUP knocked out in whorl 4) turns AP3 on, and no SUP effect through PI can do this.\n- AP3 -> PI: R5 (AP3 held on in whorl 4) turns PI on while wild-type whorl 4 has it off.\n\nNone of the other candidates is forced. Two fitting networks show this:\n- **N1:** AG = (LFY\u2227\u00acAP2) \u2228 (LFY\u2227\u00acLUG) \u2228 WUS, AP1 = \u00acAG, PI = AP3, AP3 = UFO \u2228 (AG\u2227\u00acSUP).\n- **N1\u2032:** the same, but AP3 = UFO \u2228 (WUS\u2227\u00acSUP), and AP1 = LFY\u2227\u00acAG.\n\nTogether they drop AG -> AP3, WUS -> AP3 and LFY -> AP1 from the shared set.\n\n**Predictions (Q2):**\n- **P1 (LFY knocked out, whorl 1, AP1): OPEN.** AG is off, so with AP1 = \u00acAG, AP1 is on. With AP1 = LFY\u2227\u00acAG, AP1 is off. Both rules fit the 20 results.\n- **P2 (AP3 overexpressed, whorl 1, PI): OPEN.** With PI = AP3, PI is on. With PI = AP3\u2227(UFO\u2228AG), PI is off, since UFO and AG are off in whorl 1. Both fit.\n- **P3 (SUP knocked out, whorl 1, AP3): OPEN.** In N1 AP3 is off. With AP3 = UFO \u2228 (LFY\u2227\u00acSUP) and PI = AP3\u2227(UFO\u2228AG), AP3 is on and PI is off, which still satisfies R18. SUP must be on in whorl 1 for the wild type in that network, and the network may choose that.\n- **P4 (AG knocked out, whorl 4, AP1): ON.** AP1 depends only on AG and LFY. With AG off and LFY on, AP1 is on.\n- **P5 (AG overexpressed, whorl 2, AP1): OFF.** AG on with LFY on gives the same AP1 value as in whorl 3, which is off.\n- **P6 (AP3 overexpressed, whorl 1, AG): OFF.** AG does not depend on AP3 or PI, so it stays off as in R6.\n\nPROVED=LUG -| AG, AP2 -| AG, LFY -> AG, WUS -> AG, AG -| AP1, UFO -> AP3, SUP -| AP3, AP3 -> PI\nPREDICT=P1=OPEN, P2=OPEN, P3=OPEN, P4=ON, P5=OFF, P6=OFF\n",
+  "got": {
+   "PROVED": [
+    "AG -| AP1",
+    "AP2 -| AG",
+    "AP3 -> PI",
+    "LFY -> AG",
+    "LUG -| AG",
+    "SUP -| AP3",
+    "UFO -> AP3",
+    "WUS -> AG"
+   ],
+   "P1": "OPEN",
+   "P2": "OPEN",
+   "P3": "OPEN",
+   "P4": "ON",
+   "P5": "OFF",
+   "P6": "OFF"
+  }
+ },
+ {
+  "model": "sonnet",
+  "part": "A",
+  "answer": "**Q1.** No single network fits all 20 results.\n\n**Q2.** The smallest clashing set I found is R3, R4, R18 and R20. I did not exhaustively rule out a smaller clashing set. The argument below shows these four clash, and dropping any one of them removes the conflict.\n\n1. Inputs. LFY, AP2, LUG and SEP are on in every whorl, and WUS must be on in whorls 3 and 4. AG needs WUS to be on in the whorl 3 and 4 plants. In whorls 1 and 2 AG must stay off, so WUS is off there.\n2. UFO in whorls 3 and 4 (R3, R4). Whorls 3 and 4 give the same inputs to the AP3 and PI rules (SUP on, AP1 off, AG on). They differ only in UFO. R3 needs AP3 and PI on and R4 needs both off. UFO can only activate AP3 and PI, so UFO is on in whorl 3 and off in whorl 4.\n3. Whorl 4 with SUP knocked out (R20). Here UFO is off, SUP is off and AP1 is off, yet AP3 and PI are both on. So a steady state (AP3 = 1, PI = 1) exists with these inputs.\n4. Whorl 1 with SUP knocked out (R18). Compared with R20, AP1 is on or equal, UFO is on or equal, SUP is equal, and AG and WUS do not regulate AP3 or PI. Every regulator of AP3 and PI that differs between the two plants is an activator, and each is at least as high in R18. So the state with AP3 and PI both on is also a steady state in R18. AG stays off and AP1 on, exactly as in R18's own steady state. That breaks \"AP3 and PI not both on\" in R18.\n\n**Q3.** The clash comes from monotonicity. Between whorl 4 with SUP knocked out and whorl 1 with SUP knocked out, only AP1, AG, WUS and UFO differ among the possible regulators of AP3 and PI. A repair must therefore be a repressor from something higher in whorl 1, or an activator from something higher in whorl 4. UFO as a repressor of AP3 or PI fails, because it contradicts R1, R4 or R5 (or R18 and R19) whichever way UFO is set. Edges into AG or AP1 cannot break the argument. Six additions work, and for each I built a full network and checked all 20 results:\n\n- AP1 -| PI: PI = UFO | (AP3 & !AP1).\n- AP1 -| AP3: AP3 = (LFY & !SUP & !AP1) | UFO.\n- AG -> AP3: AP3 = UFO | (AG & !SUP).\n- AG -> PI: PI = UFO | (AG & !SUP) | (AP3 & AG), with AP3 = UFO | (PI & !SUP).\n- WUS -> AP3: AP3 = UFO | (WUS & !SUP).\n- WUS -> PI: PI = UFO | (AP3 & WUS), with AP3 = (LFY & !SUP) | UFO.\n\nIn these networks AG = WUS | (LFY & !LUG) | (LFY & !AP2) and AP1 = LFY & !AG. UFO is off in whorls 1 and 4 and on in whorls 2 and 3, SUP is on in whorl 1, and WUS is on only in whorls 3 and 4.\n\nFIT=NO\nCLASH=R3,R4,R18,R20\nREPAIRS=AP1 -| AP3, AP1 -| PI, AG -> AP3, AG -> PI, WUS -> AP3, WUS -> PI\n",
+  "got": {
+   "FIT": "NO",
+   "CLASH": [
+    "R18",
+    "R20",
+    "R3",
+    "R4"
+   ],
+   "REPAIRS": [
+    "AG -> AP3",
+    "AG -> PI",
+    "AP1 -| AP3",
+    "AP1 -| PI",
+    "WUS -> AP3",
+    "WUS -> PI"
+   ]
+  }
+ },
+ {
+  "model": "sonnet",
+  "part": "B",
+  "answer": "All six predictions and the PROVED list follow from the reasoning below.\n\n**Fixed values.** AP1 can only be regulated by LFY and AG.\n- Whorl 4 has LFY on but AP1 off, so AG -| AP1 is used.\n- AP1 is on in whorls 1 and 2, so AG is off there in the wild type.\n- AG is on in whorls 3 and 4, with AP2 and LUG on.\n\n**AG rule.**\n- AG is on in whorls 3 and 4 and off in whorls 1 and 2, with AP2, LUG and LFY the same. The difference must be WUS, which is on in whorls 3 and 4 and off in whorls 1 and 2. So WUS -> AG is used.\n- AG is on when AP2 is knocked out (R11) and when LUG is knocked out (R14, R15). So AP2 -| AG and LUG -| AG are used.\n- In those knockouts WUS is off and AP1 is off, because AG is on and represses AP1. So LFY -> AG is the only remaining activator and must be used.\n\n**AP3 and PI.**\n- R5 holds AP3 on in whorl 4 and PI turns on, so AP3 -> PI is used.\n- In wild-type whorl 4, the state with AP3 and PI both on must not be steady. In R20 (SUP knocked out) it must be steady. The only difference is SUP, so SUP -| AP3 is used.\n- Whorls 3 and 4 differ only in UFO, and whorl 3 needs the on state to be steady while whorl 4 must not have it. So UFO -> AP3 is used.\n- The remaining AP3 and PI regulators are not forced. For example, N1 below uses WUS, while the alternative network in P3 uses LFY.\n\n**Predictions.**\n- **P1:** Without LFY, AG stays off in whorl 1. Under AP1 = !AG, AP1 is on. Under AP1 = LFY & !AG, AP1 is off. Both rules fit all 20 results, so this is OPEN.\n- **P4:** With AG held off, AP1 is on whether or not LFY -> AP1 is used (LFY is on). This is ON.\n- **P5:** With AG held on, AP1 is off. This is OFF.\n- **P6:** AG does not depend on AP3 or PI, and in whorl 1 it is off. This is OFF.\n- **P2:** Take N1 = AP3 = UFO | (WUS & !SUP) with PI = AP3. It fits all 20 results, and PI is on in P2. Take N2 = same AP3 rule with PI = UFO | (AP3 & WUS). It also fits all 20 results, and PI is off in P2. So this is OPEN.\n- **P3:** N1 has AP3 off with SUP knocked out in whorl 1. N3 = AP3 = UFO | (LFY & !SUP), PI = UFO | (AP3 & WUS), with SUP on in whorl 1, fits all 20 results and has AP3 on (PI off). So this is OPEN.\n\nPROVED=LUG -| AG, AP2 -| AG, LFY -> AG, WUS -> AG, AG -| AP1, SUP -| AP3, UFO -> AP3, AP3 -> PI\nPREDICT=P1=OPEN, P2=OPEN, P3=OPEN, P4=ON, P5=OFF, P6=OFF\n",
+  "got": {
+   "PROVED": [
+    "AG -| AP1",
+    "AP2 -| AG",
+    "AP3 -> PI",
+    "LFY -> AG",
+    "LUG -| AG",
+    "SUP -| AP3",
+    "UFO -> AP3",
+    "WUS -> AG"
+   ],
+   "P1": "OPEN",
+   "P2": "OPEN",
+   "P3": "OPEN",
+   "P4": "ON",
+   "P5": "OFF",
+   "P6": "OFF"
+  }
+ },
+ {
+  "model": "opus",
+  "part": "A",
+  "answer": "**Answers:** no network fits all 20 results; R3, R4, R18 and R20 clash; six single added interactions would remove the clash.\n\n**AP1 and AG**\n\n1. LFY is on in every whorl and every plant, so it cannot tell whorls apart.\n2. AP1 is on in whorl 1 (R1) and off in whorl 3 (R3). Its only other candidate regulator is AG, so AP1 = NOT AG.\n3. AG is therefore off in whorls 1 and 2 and on in whorls 3 and 4. Among AG's regulators, only WUS can produce this difference. So WUS is on in whorls 3 and 4 and off in whorls 1 and 2.\n4. R14/R15 need AG on when LUG is knocked out, so LUG must repress AG. R11 needs AG on when AP2 is knocked out, so AP2 must repress AG. AG = WUS OR NOT LUG OR NOT AP2 satisfies every AG and AP1 requirement.\n\n**Why R3, R4, R18 and R20 clash**\n\n1. Whorls 3 and 4 have the same given inputs, so they can differ only in UFO and WUS.\n   - WUS cannot cause the difference, because neither AP3 nor PI depends on it.\n   - So UFO must be on in whorl 3 and off in whorl 4. UFO only activates, so the reverse choice would make the whorl 3 state also steady in whorl 4.\n2. R20 (SUP knocked out, whorl 4): AG is on, so AP1 is off. AP3 and PI are on with SUP off, UFO off and AP1 off.\n3. R18 (SUP knocked out, whorl 1): the result says AP1 is on and AG is off. Take R18's own steady state and switch AP3 and PI both on.\n   - Every input to AP3 and PI is now at least as high as in R20. SUP is off in both, UFO is the same or higher, AP1 is higher, and AP3 and PI are both on. So AP3 and PI stay on.\n   - AG does not depend on AP3 or PI, so it stays off. AP1 depends only on AG, so it stays on.\n   - This is a steady state with AP3 and PI both on, which R18 forbids.\n4. The set is minimal: dropping any one of the four results leaves a set that some network fits.\n   - Without R3: AP3 = PI = UFO AND NOT SUP, AG = WUS, AP1 = NOT AG, with UFO on in whorl 4 and off in whorl 1.\n   - Without R4: AP3 = PI = UFO, with UFO on in whorls 3 and 4 and off in whorl 1.\n   - Without R18 or without R20, the network in the AG -> AP3 check below fits the rest.\n\nI found no clashing set of three or fewer results, but I did not check every one.\n\n**Repairs**\n\nR18 and R19 differ only in UFO, so UFO must be off in whorl 1. A repair therefore needs a regulator of AP3 or PI whose value separates R18 from R20:\n- WUS is off in R18 and on in R20, so it can be an activator.\n- AG is off in R18 and on in R20, so it can be an activator.\n- AP1 is on in R18 and off in R20, so it can be a repressor.\n\nAdding a regulator to AP1 or AG instead does not help; the same switch-on argument still produces a forbidden steady state. A UFO repressor also fails, because it would need UFO on in whorl 1.\n\nI checked each of the six additions with a network that fits all 20 results:\n- **AG -> AP3:** AP3 = UFO OR (AG AND NOT SUP), PI = AP3.\n- **WUS -> AP3:** the same, with WUS in place of AG.\n- **AP1 -| AP3:** AP3 = UFO OR (NOT AP1 AND NOT SUP), PI = AP3.\n- **AG -> PI:** PI = UFO OR (AG AND AP3) OR (AG AND NOT SUP), AP3 = UFO OR (PI AND NOT SUP).\n- **WUS -> PI:** the same, with WUS in place of AG.\n- **AP1 -| PI:** PI = UFO OR (AP3 AND NOT AP1) OR (NOT AP1 AND NOT SUP), AP3 = UFO OR (PI AND NOT SUP).\n\nFIT=NO\nCLASH=R3,R4,R18,R20\nREPAIRS=AG -> AP3, AG -> PI, WUS -> AP3, WUS -> PI, AP1 -| AP3, AP1 -| PI\n",
+  "got": {
+   "FIT": "NO",
+   "CLASH": [
+    "R18",
+    "R20",
+    "R3",
+    "R4"
+   ],
+   "REPAIRS": [
+    "AG -> AP3",
+    "AG -> PI",
+    "AP1 -| AP3",
+    "AP1 -| PI",
+    "WUS -> AP3",
+    "WUS -> PI"
+   ]
+  }
+ },
+ {
+  "model": "opus",
+  "part": "B",
+  "answer": "PROVED: AG -| AP1, LUG -| AG, AP2 -| AG, WUS -> AG, UFO -> AP3, SUP -| AP3, AP3 -> PI. PREDICT: P4 is ON, P5 and P6 are OFF, P1\u2013P3 are OPEN.\n\n**Q1: AP1 and AG**\n\n- **AG -| AP1.** AP1 is on in whorls 1\u20132 and off in whorls 3\u20134. LFY is on in every whorl, and AG (on only in whorls 3\u20134) is AP1's only other candidate regulator. So AG -| AP1 is required. AP1 is either \u00acAG or LFY\u2227\u00acAG, so LFY -> AP1 is optional.\n- **WUS -> AG.** AG is on in whorls 3\u20134 while LUG and AP2 are on and AP1 is off. So some AND-group for AG uses only LFY and/or WUS. AG must be off in whorls 1\u20132 (R12, R18). LFY alone would turn AG on there, so the group must contain WUS. It follows that WUS is on in whorls 3\u20134 and off in whorls 1\u20132.\n- **LUG -| AG.** R14 (LUG knocked out, whorl 1, AG on) needs a group that turns on when LUG is off, since WUS is off there.\n- **AP2 -| AG.** R11 (AP2 knocked out, whorl 2, AG on) works the same way. A group using only LFY or AP1 would wrongly turn AG on in R12.\n- **AP1 -> AG is not required.** A group of AP1 with LFY makes AP1 and AG oscillate in wild-type whorl 1, so AP1 -> AG could only appear alongside WUS. LFY -> AG is likewise optional.\n- **Consequence.** Unless AG, AP1, LUG, AP2, WUS or LFY is perturbed, AG is off in whorls 1\u20132 and on in whorls 3\u20134, and AP1 = \u00acAG. Neither depends on AP3 or PI.\n\n**Q1: AP3 and PI**\n\n- **AP3 -> PI.** In wild-type whorl 4, PI is off. With AP3 overexpressed in whorl 4 (R5), PI must be on. If PI did not depend on AP3, the off state would still be steady in R5.\n- **UFO -> AP3.** In R5, PI's rule gives on when AP3 is on. So in whorl 4, AP3's rule must give off even when PI and AP3 are on, or (on, on) would be a steady state in R4. Whorls 3 and 4 differ only in UFO, which must therefore be on in whorl 3 and off in whorl 4. AP3 must be on in whorl 3, so AP3 depends on UFO.\n- **SUP -| AP3.** AP3's rule gives off in whorl 4 for every value of PI and AP3. R20 (SUP knocked out, whorl 4) needs AP3 on, so SUP must repress AP3.\n- **UFO is off in whorl 1.** Otherwise R18 and R19 would have identical inputs but different required results.\n\n**A fitting network:** AP1 = \u00acAG; AG = WUS \u2228 \u00acLUG \u2228 \u00acAP2; AP3 = UFO \u2228 (AG\u2227\u00acSUP); PI = AP3. The input choices are WUS off/off/on/on and UFO off/on/on/off across whorls 1\u20134, with SUP on in whorls 1 and 2.\n\nSwapping AG for WUS, or for \u00acAP1, in the AP3 rule also fits all 20 results. So AG -> AP3, WUS -> AP3 and AP1 -| AP3 are each optional.\n\n**Predictions**\n\n- **P1 (LFY knocked out, whorl 1): OPEN.** If AP1 = \u00acAG, AP1 is on, because AG stays off. If AP1 = LFY\u2227\u00acAG, AP1 is off.\n- **P2 (AP3 overexpressed, whorl 1): OPEN.** With PI = AP3, PI is on. PI = AP3\u2227(AG\u2228UFO) also fits all results and gives PI off.\n- **P3 (SUP knocked out, whorl 1): OPEN.** The base network gives AP3 off. AP3 = UFO\u2228\u00acSUP with PI = AP3\u2227(AG\u2228UFO\u2228WUS) also fits and gives AP3 on.\n- **P4 (AG knocked out, whorl 4): ON.** AP1 is \u00acAG or LFY\u2227\u00acAG, so it is on.\n- **P5 (AG overexpressed, whorl 2): OFF.** AP1 = \u00acAG, so it is off.\n- **P6 (AP3 overexpressed, whorl 1): OFF.** AG does not depend on AP3, and in whorl 1 AG must be off (R18).\n\nPROVED=AG -| AP1, LUG -| AG, AP2 -| AG, WUS -> AG, UFO -> AP3, SUP -| AP3, AP3 -> PI\nPREDICT=P1=OPEN, P2=OPEN, P3=OPEN, P4=ON, P5=OFF, P6=OFF\n",
+  "got": {
+   "PROVED": [
+    "AG -| AP1",
+    "AP2 -| AG",
+    "AP3 -> PI",
+    "LUG -| AG",
+    "SUP -| AP3",
+    "UFO -> AP3",
+    "WUS -> AG"
+   ],
+   "P1": "OPEN",
+   "P2": "OPEN",
+   "P3": "OPEN",
+   "P4": "ON",
+   "P5": "OFF",
+   "P6": "OFF"
+  }
+ },
+ {
+  "model": "opus",
+  "part": "A",
+  "answer": "**Answer:** No network fits all 20 results. A smallest clashing set is R3, R4, R18, R20. Six single added interactions repair it. The minimality check is partial: I confirmed that each 3-result subset of this clash can be fitted. I did not systematically rule out a 3-result clash made from other results. I found none.\n\n**Q1: no network fits all 20.**\n\n1. **Only AP1, UFO and SUP can tell whorls apart for AP3 and PI.** AP3 and PI can only be regulated by SUP, UFO, AP1, LFY, AP3 and PI. LFY is on everywhere.\n2. **UFO must be on in whorl 3 and off in whorl 4.** In wild-type whorls 3 and 4, SUP is on and AP1 is off in both (R3, R4). AP3 and PI must be on in every steady state of whorl 3 and off in every steady state of whorl 4. If UFO were not a regulator, or had the same value in both whorls, the two whorls would give identical systems, which is impossible. Since UFO can only activate, UFO must be on in whorl 3 and off in whorl 4.\n3. **The whorl 4 state carries over to whorl 1.** In the SUP knockout in whorl 4 (R20), (AP3 on, PI on) is a steady state. Its external inputs are SUP off, UFO off, and AP1 at most on. In the SUP knockout in whorl 1 (R18), SUP is off, UFO is at least off, and AP1 is on (R18 requires it). Every external input is the same or pushes AP3 and PI at least as hard toward on. So with both genes on, each rule still gives on, whatever the internal loops are.\n4. **That contradicts R18.** (AP3 on, PI on) is therefore a steady state in R18, which forbids AP3 and PI both being on.\n\nSo no network fits R3, R4, R18 and R20 together.\n\n**Q2: each of the four results is needed.** Dropping any one of them leaves a fit:\n- Without R3: UFO can be on in whorl 4 and off in whorl 1, with AP3 = PI = UFO AND NOT SUP.\n- Without R4: UFO on in whorls 3 and 4, off in whorl 1, with AP3 = PI = UFO.\n- Without R18: nothing constrains the SUP knockout in whorl 1.\n- Without R20: AP3 = PI = UFO, with UFO off in whorls 1 and 4.\n\n**Q3: which single additions repair it.** A repair needs a regulator whose value in R18 versus R20 pushes AP3 or PI down in whorl 1.\n- **AG:** it is off in R18 and on in R20, so AG -> AP3 and AG -> PI qualify.\n- **AP1:** it is on in R18 and off in R20, so AP1 -| AP3 and AP1 -| PI qualify.\n- **WUS:** it must be off in whorl 1 and on in whorl 4, because AG must differ between those whorls. So WUS -> AP3 and WUS -> PI qualify.\n- **No other addition can help.** AP2, LUG, SEP and LFY are constant across these plants, and SUP is knocked out in both. Adding UFO as a repressor fails by the same domination argument, compared against whorl 3 or whorl 4. Loops among AP3 and PI fail by step 3. New regulators of AP1 or AG fail because the AP1 values are fixed by the results.\n\n**A network that fits everything with each repair.** These parts are shared:\n- AP1 = NOT AG.\n- AG = WUS OR NOT LUG OR NOT AP2, with WUS off in whorls 1 and 2 and on in whorls 3 and 4.\n- UFO is off in whorl 1 and on in whorls 2 and 3 (off in whorl 4 as forced). SUP is on in whorl 1 and off in whorl 2.\n\nThe AP3 and PI rules for each repair:\n- **AG -> AP3:** AP3 = UFO OR (AG AND NOT SUP), PI = AP3.\n- **WUS -> AP3:** AP3 = UFO OR (WUS AND NOT SUP), PI = AP3.\n- **AP1 -| AP3:** AP3 = UFO OR (NOT AP1 AND NOT SUP), PI = AP3.\n- **AG -> PI:** AP3 = UFO OR (LFY AND NOT SUP), PI = UFO OR (AP3 AND AG).\n- **WUS -> PI:** AP3 = UFO OR (LFY AND NOT SUP), PI = UFO OR (AP3 AND WUS).\n- **AP1 -| PI:** AP3 = UFO OR (LFY AND NOT SUP), PI = UFO OR (AP3 AND NOT AP1).\n\nI checked each of these against R1 to R20.\n\nFIT=NO\nCLASH=R3,R4,R18,R20\nREPAIRS=AG -> AP3, AG -> PI, AP1 -| AP3, AP1 -| PI, WUS -> AP3, WUS -> PI\n",
+  "got": {
+   "FIT": "NO",
+   "CLASH": [
+    "R18",
+    "R20",
+    "R3",
+    "R4"
+   ],
+   "REPAIRS": [
+    "AG -> AP3",
+    "AG -> PI",
+    "AP1 -| AP3",
+    "AP1 -| PI",
+    "WUS -> AP3",
+    "WUS -> PI"
+   ]
+  }
+ },
+ {
+  "model": "opus",
+  "part": "B",
+  "answer": "P1, P2 and P3 are OPEN; P4 is ON; P5 and P6 are OFF. Seven interactions are in every fitting network. I worked this through by hand rather than by enumerating every network, so the predictions rest on the specific example networks shown below.\n\n**Fixing the input values each network must choose**\n\nAG's possible regulators are LUG (repressor), AP2 (repressor), LFY, WUS and AP1 (activators).\n- AG is off in whorls 1 and 2 (R6, R7) and on in whorls 3 and 4.\n- LUG, AP2 and LFY are on in all four whorls.\n- AP1 is on in whorls 1 and 2 and off in 3 and 4. Since AP1 can only activate AG, it cannot explain this pattern.\n- So **WUS -> AG** is needed, with WUS off in whorls 1 and 2 and on in whorls 3 and 4.\n\nThe AP3/PI inputs in whorls 3 and 4 are identical (SUP and WUS on, AG on, AP1 off) except for UFO. The results differ (on in whorl 3, off in whorl 4), so UFO must be on in whorl 3 and off in whorl 4.\n\nWhorls 1 and 2 must differ in UFO or SUP. If SUP were the only difference, the SUP knockout in whorl 1 would look like wild-type whorl 2, which contradicts R18. So UFO is off in whorl 1 and on in whorl 2.\n\n**Q1: interactions every fitting network uses**\n\n- **LUG -| AG**: in R14 and R15 AG is on in whorls 1 and 2 while WUS is off.\n- **AP2 -| AG**: in R11 AG is on in whorl 2 with LUG on and WUS off.\n- **AG -| AP1**: AP1 is off in wild-type whorl 3, but on when AG is knocked out (R10).\n- **AP3 -> PI**: in R5, forcing AP3 on in whorl 4 turns PI on, and nothing else PI depends on has changed.\n- **UFO -> AP3**: by R5, the state with AP3 and PI both on must not be steady in wild-type whorl 4, so AP3's rule gives off there. In whorl 3 it gives on. The only difference between those two conditions is UFO.\n- **SUP -| AP3**: the same argument, comparing R20 with wild-type whorl 4, where the only difference is SUP.\n\nEverything else is optional. One network that fits all 20 results:\n- AG = WUS \u2228 \u00acLUG \u2228 \u00acAP2\n- AP1 = \u00acAG\n- AP3 = UFO \u2228 (\u00acSUP \u2227 WUS)\n- PI = AP3\n\nThe extra input that separates R18 from R20 can come from WUS, AG or AP1, acting on either AP3 or PI, so none of those choices is forced.\n\n**Q2: predictions**\n\n- **P1 (LFY knocked out, whorl 1, AP1): OPEN.** AG stays off, because its inputs are no higher than in wild-type whorl 1. If AP1 = \u00acAG, AP1 is on. If the network adds LFY -> AP1 (AP1 = LFY \u2227 \u00acAG), AP1 is off. LFY is on in all 20 results, so both versions fit them.\n- **P2 (AP3 overexpressed, whorl 1, PI): OPEN.** With PI = AP3, PI is on. With PI = AP3 \u2227 (UFO \u2228 WUS), PI is off, and this version still fits all 20 results.\n- **P3 (SUP knocked out, whorl 1, AP3): OPEN.** With AP3 = UFO \u2228 (\u00acSUP \u2227 WUS), AP3 is off. With AP3 = UFO \u2228 \u00acSUP and PI = AP3 \u2227 (UFO \u2228 WUS), and SUP on in whorl 1, AP3 is on and PI is off. That satisfies R18 and every other result.\n- **P4 (AG knocked out, whorl 4, AP1): ON.** AP1 is either \u00acAG or LFY \u2227 \u00acAG, and LFY is on.\n- **P5 (AG overexpressed, whorl 2, AP1): OFF.** AG represses AP1 in every fitting network.\n- **P6 (AP3 overexpressed, whorl 1, AG): OFF.** Neither AG nor AP1 depends on AP3 or PI, so this is the same situation as R6, where AG is off.\n\nPROVED=LUG -| AG, AP2 -| AG, WUS -> AG, AG -| AP1, UFO -> AP3, SUP -| AP3, AP3 -> PI\nPREDICT=P1=OPEN, P2=OPEN, P3=OPEN, P4=ON, P5=OFF, P6=OFF\n",
+  "got": {
+   "PROVED": [
+    "AG -| AP1",
+    "AP2 -| AG",
+    "AP3 -> PI",
+    "LUG -| AG",
+    "SUP -| AP3",
+    "UFO -> AP3",
+    "WUS -> AG"
+   ],
+   "P1": "OPEN",
+   "P2": "OPEN",
+   "P3": "OPEN",
+   "P4": "ON",
+   "P5": "OFF",
+   "P6": "OFF"
+  }
+ },
+ {
+  "model": "opus",
+  "part": "A",
+  "answer": "**Q1: No network fits all 20 results.** The clash comes from the AP3/PI rules. The smallest clashing set is {R3, R4, R18, R20}, and six added interactions would each remove it.\n\n**Step 1: AG and AP1 are fixed by the data.**\n- AP2, LFY and LUG are on in every whorl, so AG must tell the whorls apart through AP1 or WUS.\n- AP1 cannot do it. AP1 is on where AG is off (whorls 1\u20132) and off where AG is on (whorls 3\u20134), which is the wrong direction for AP1 -> AG.\n- So WUS must be off in whorls 1\u20132 and on in whorls 3\u20134.\n- AG = WUS \u2228 \u00acLUG \u2228 \u00acAP2 satisfies every AG result.\n- AP1 must be \u00acAG, since LFY is always on.\n\n**Step 2: UFO is forced in whorls 3 and 4.**\n- The AP3/PI inputs are SUP, UFO, AP1 and LFY. Whorls 3 and 4 match on all of them except UFO.\n- R3 needs AP3 and PI on in every steady state of whorl 3. R4 needs them off in whorl 4.\n- Raising an input to (on, on) can never switch either gene off, because inputs only act through their fixed signs. So if (on, on) is a steady state at lower inputs, it stays one at higher inputs.\n- Therefore UFO must be on in whorl 3 and off in whorl 4.\n\n**Step 3: R18 and R20 then contradict each other.**\n- R20 (SUP knocked out, whorl 4) has SUP off, UFO off, AP1 off, and needs AP3 and PI both on in every steady state. So (on, on) is a steady state there.\n- R18 (SUP knocked out, whorl 1) has SUP off and AP1 on. UFO is either value, which is at least \"off\".\n- Every AP3/PI input in R18 is at least as high as in R20, so (on, on) is also a steady state in R18. R18 forbids that.\n\n**Why all four results are needed:**\n- Without R3, the rules AP3 = UFO\u2227(\u00acSUP\u2228AP1) and PI = UFO\u2227(\u00acSUP\u2228AP1\u2228AP3) fit, with UFO on in whorls 2\u20134 and off in whorl 1, and SUP off in whorl 2.\n- Without R4, AP3 = UFO and PI = AP3 fit.\n- Without R18, AP3 = UFO\u2228\u00acSUP and PI = AP3 fit.\n- Without R20, AP3 = UFO and PI = AP3 fit.\n\n**Q3: repairs.** A useful new regulator must be lower in R18 than in R20 (if it activates) or higher (if it represses).\n- WUS is off in R18 and on in R20, so it can activate.\n- AG is off in R18 and on in R20, so it can activate.\n- AP1 is on in R18 and off in R20, so it can repress.\n- UFO as a repressor fails, because R18 versus R19, or versus whorl 3, recreates the clash.\n- AP2, LFY, LUG, SEP and SUP have the same value in R18 and R20, so they cannot help.\n- AP3 and PI act on each other, so they cannot change the R18\u2013R20 comparison.\n\nEach of the six working repairs has a rule set that fits all 20 results:\n- **WUS -> AP3:** AP3 = UFO \u2228 (WUS\u2227\u00acSUP), PI = AP3.\n- **AG -> AP3:** AP3 = UFO \u2228 (AG\u2227\u00acSUP), PI = AP3.\n- **AP1 -| AP3:** AP3 = UFO \u2228 (\u00acAP1\u2227\u00acSUP), PI = AP3.\n- **WUS -> PI:** PI = UFO \u2228 (WUS\u2227(\u00acSUP\u2228AP3)), AP3 = UFO \u2228 (PI\u2227\u00acSUP).\n- **AG -> PI:** PI = UFO \u2228 (AG\u2227(\u00acSUP\u2228AP3)), AP3 = UFO \u2228 (PI\u2227\u00acSUP).\n- **AP1 -| PI:** PI = UFO \u2228 (\u00acAP1\u2227(\u00acSUP\u2228AP3)), AP3 = UFO \u2228 (PI\u2227\u00acSUP).\n\nIn every case UFO is off in whorls 1 and 4 and on in whorl 3.\n\nFIT=NO\nCLASH=R3,R4,R18,R20\nREPAIRS=WUS -> AP3, WUS -> PI, AG -> AP3, AG -> PI, AP1 -| AP3, AP1 -| PI\n",
+  "got": {
+   "FIT": "NO",
+   "CLASH": [
+    "R18",
+    "R20",
+    "R3",
+    "R4"
+   ],
+   "REPAIRS": [
+    "AG -> AP3",
+    "AG -> PI",
+    "AP1 -| AP3",
+    "AP1 -| PI",
+    "WUS -> AP3",
+    "WUS -> PI"
+   ]
+  }
+ },
+ {
+  "model": "opus",
+  "part": "B",
+  "answer": "**Answers:** PROVED has seven interactions; the predictions are P1 OPEN, P2 OPEN, P3 OPEN, P4 ON, P5 OFF, P6 OFF.\n\n**Step 1: Input values that are forced**\n- **WUS:** AG must be off in whorls 1 and 2 and on in whorls 3 and 4. AP2, LFY and LUG are on in all four whorls. AP1 is on in whorls 1\u20132 and off in whorls 3\u20134, so as an activator it cannot cause this switch. The only regulator of AG that can differ is WUS. So WUS must be off in whorls 1\u20132, on in whorls 3\u20134, and WUS -> AG is needed.\n- **UFO in whorls 3 and 4:** these whorls get identical inputs except UFO, and identical AP1/AG values. Yet AP3/PI are on in whorl 3 and off in whorl 4. So UFO must be on in whorl 3 and off in whorl 4.\n- **UFO in whorls 1 and 2:** R18 (SUP knockout, whorl 1) and R19 (SUP knockout, whorl 2) give opposite AP3/PI results. With SUP held off, the two whorls differ only in UFO. So UFO must be off in whorl 1 and on in whorl 2.\n\n**Step 2: Interactions every fitting network must use**\n- **AG -| AP1:** AP1 is off where AG is on. LFY is on in every whorl, so AP1's only other candidate regulator cannot explain this.\n- **LUG -| AG:** R14 changes only LUG, and AG turns on. LUG regulates nothing else.\n- **AP2 -| AG:** R11 changes only AP2, and AG turns on. AP2 regulates nothing else.\n- **WUS -> AG:** shown in step 1.\n- **AP3 -> PI:** R5 holds AP3 on in whorl 4 and PI turns on, while PI is off in wild-type whorl 4. AP1 and AG do not depend on AP3, so AP3 must regulate PI directly.\n- **UFO -> AP3:** suppose AP3 ignored UFO. The whorl 3 state (AP3 on, PI on) would then give AP3 on in whorl 4 too. To keep that state from being steady in whorl 4, PI would have to read off there. But that contradicts R5, which needs PI on in every steady state when AP3 is held on in whorl 4.\n- **SUP -| AP3:** a similar argument using R20 (SUP knockout, whorl 4) together with R5 and wild-type whorl 4.\n\n**Step 3: Interactions that are not needed**\nThis network fits all 20 results:\n- AP1 = \u00acAG\n- AG = WUS \u2228 \u00acLUG \u2228 \u00acAP2\n- AP3 = UFO \u2228 (\u00acSUP \u2227 AG)\n- PI = AP3\n\nIt does not use LFY -> AP1, PI -> AP3, UFO -> PI or SUP -| PI.\n\nA second network also fits all 20 results:\n- AP3 = UFO \u2228 (\u00acSUP \u2227 PI)\n- PI = (\u00acSUP \u2227 AG) \u2228 (AP3 \u2227 UFO) \u2228 (AP3 \u2227 AG)\n\nIt avoids AG -> AP3, WUS -> AP3 and AP1 -| AP3.\n\nAP1 -> AG and LFY -> AG can be added to AG's rule without being required.\n\n**Step 4: Predictions**\n- **P1 (LFY knocked out, whorl 1): OPEN.** With AP1 = \u00acAG, AP1 is on. With AP1 = LFY \u2227 \u00acAG, which also fits all 20 results, AP1 is off.\n- **P2 (AP3 overexpressed, whorl 1, PI): OPEN.** With PI = AP3, PI is on. In the second network, UFO and AG are both off in whorl 1, so PI is off.\n- **P3 (SUP knocked out, whorl 1, AP3): OPEN.** The first network gives AP3 off. Another network gives AP3 on:\n  - AP3 = UFO \u2228 \u00acSUP\n  - PI = AP3 \u2227 (UFO \u2228 AG)\n  - SUP chosen on in whorl 1\n\n  It fits all 20 results, and here AP3 is on while PI stays off.\n- **P4 (AG knocked out, whorl 4, AP1): ON.** AP1's only possible regulators are AG and LFY, and LFY is on.\n- **P5 (AG overexpressed, whorl 2, AP1): OFF.** AG represses AP1 in every fitting network.\n- **P6 (AP3 overexpressed, whorl 1, AG): OFF.** AG is off in wild-type whorl 1 with AP1 on. Turning AP1 off cannot switch AG on, and AG does not depend on AP3 or PI.\n\nPROVED=AG -| AP1, LUG -| AG, AP2 -| AG, WUS -> AG, UFO -> AP3, SUP -| AP3, AP3 -> PI\nPREDICT=P1=OPEN, P2=OPEN, P3=OPEN, P4=ON, P5=OFF, P6=OFF\n",
+  "got": {
+   "PROVED": [
+    "AG -| AP1",
+    "AP2 -| AG",
+    "AP3 -> PI",
+    "LUG -| AG",
+    "SUP -| AP3",
+    "UFO -> AP3",
+    "WUS -> AG"
+   ],
+   "P1": "OPEN",
+   "P2": "OPEN",
+   "P3": "OPEN",
+   "P4": "ON",
+   "P5": "OFF",
+   "P6": "OFF"
+  }
+ }
+]

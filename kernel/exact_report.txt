@@ -1,0 +1,6 @@
+claimed interactions only, any rule: smallest clash = ['WT w3', 'WT w4', 'sup w1', 'sup w4']   [1 s]
+with the six repairs, any rule: required, forbidden = (['LUG -| AG', 'SUP -| AP3', 'UFO -> AP3', 'AP2 -| AG', 'AP3 -> PI', 'WUS -> AG', 'AG -| AP1'], [])   [3 s]
+survivors with rules of at most 4 groups: 88,320   [143 s]
+survivors the cap missed: 84; survivors with any rule: 88,404 of 33,554,432   [185 s]
+knock out LFY, read AP1 in whorl 1, any rule: left if off / if on = [44202, 44202]   [293 s]
+single unclaimed interactions that repair the claimed set, any rule: ['AP1 -| AP3', 'AG -> AP3', 'WUS -> AP3', 'AP1 -| PI', 'AG -> PI', 'WUS -> PI']   [349 s]

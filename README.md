@@ -1,0 +1,92 @@
+# HelloWorld("print")
+
+**Papers say what a gene does. This keeps every gene network those papers allow, names
+what is true in all of them, and hands you a proof a verified checker can replay.**
+
+Christmas Final Hack 2026 · Track T02 AI for Science.
+
+An agent reads PubMed abstracts and keeps the sentence behind every fact it extracts. A
+solver holds the whole space of Boolean gene networks consistent with those facts. A claim
+is "proved" only when no consistent network lacks it, and that claim ships as a CNF file
+plus an LRAT proof that Lean's verified LRAT checker replays. Test case: the Arabidopsis
+flower ABC genes.
+
+```
+PubMed abstracts
+     │  reader.py — a model extracts, a second model verifies,
+     │              a finding is dropped unless its sentence is
+     ▼              in the abstract word for word
+findings.json   128 kept of 165, each with its PMID and sentence
+     │
+     ▼
+kernel.py       every Boolean network that fits all 20 results
+     │          (Z3 over the space, not enumeration)
+     ▼
+certify.py      claim -> CNF -> CaDiCaL -> LRAT proof
+     │
+     ▼
+leancheck       Lean's verified checker replays the proof
+```
+
+## What it found
+
+| | | Source |
+| --- | --- | --- |
+| Read | 300 abstracts, 128 of 165 findings kept, 11 genes, 20 experiments | `kernel/findings.json`, `rejected.json` |
+| **The papers contradict themselves** | the 19 interactions the abstracts claim fit **0** networks; 4 results clash | `kernel/flower_report.txt` |
+| The repair | exactly 6 single added interactions each fix it | `kernel/exact_report.txt` |
+| Left | 88,404 networks of 18,874,368 valid; **7 interactions proved**, all Lean-checked | `kernel/exact_report.txt`, `cert_report.txt` |
+| Best next experiment | knock out LFY, read AP1 in whorl 1 — splits the space exactly in half (44,202 / 44,202) | `kernel/exact_report.txt` |
+| Against the published 2004 model | 6 of the 7 proved are in it, **0 wrong**; it contains one of the six repairs (AG → AP3) and stops fitting without it | `kernel/score_report.txt` |
+
+The headline: **no abstract we read claims AG activates AP3.** The solver proposed it as a
+repair from the *superman* mutant results alone, and the published model has it as a solid
+arrow backed by data. A rediscovery, which is the validation.
+
+## Honest limits
+
+- The 7 proved interactions are textbook. AG → AP3 is a rediscovery, not a discovery.
+- Reader recall is low: 128 findings from 300 abstracts, and 5 of the published model's 22
+  scorable interactions were never candidates. Adding them changes nothing — the same 7 are
+  proved.
+- **Lean certifies one thing only:** that a given CNF file has no solution. The encoding of
+  biology into logic, Z3's conversion to CNF, and the reader are all trusted, not proved.
+- Models given the same problem, already formalised, with no tools, did well: Opus 30/30,
+  Haiku 29/30, Sonnet 27/30 (`kernel/notools_report.txt`). So the claim is **not** "AI can't
+  do this". The claim is that every answer here arrives with a certificate you can check, and
+  the two smaller models called an unproved arrow proved in 4 of 9 answers with nothing in the
+  answer to warn you.
+
+## Run it
+
+Needs Python 3.11+, `z3-solver`, and CaDiCaL for certification (`brew install cadical`, or
+any Lean 4 toolchain ships one). `kernel/leancheck` is a native build of `LeanCheck.lean`
+for macOS arm64; rebuild it from source for other platforms.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install z3-solver
+cd kernel
+
+.venv/bin/python kernel.py                        # self-check: the 2-gene toy, seconds
+.venv/bin/python kernel.py flower_repaired.json    # the 11-gene result
+.venv/bin/python kernel.py flower_read.json        # the contradiction: claims only
+.venv/bin/python kernel.py flower_repaired.json --why --next
+.venv/bin/python certify.py flower_repaired.json --out cert   # ~2 min, writes CNF + LRAT
+./leancheck cert/LUG_AG.cnf cert/LUG_AG.lrat       # check = true
+./leancheck cert/LUG_AG.cnf cert/AP2_AG.lrat       # check = false, wrong proof
+```
+
+`kernel.py` with no arguments runs the two-gene demo: X and Y, three possible wirings, two
+experiments, one wiring left. The flower case is the same thing at 25 candidate arrows.
+
+## Layout
+
+| Folder | What it is | Owner |
+| --- | --- | --- |
+| `kernel/` | The engine, the specs, the reports, the certificates | builder agent |
+| `demo/` | Static five-step walk-through of the pipeline (`gen.py` → `data.js`) | demo agent |
+| `animation/` | The 4-gene warm-up animation for the deck (49,152 → 360) | demo agent |
+| `deck/` | Pitch deck source + `preview.py` layout check | deck agent |
+| `BUILD.md`, `DEMO.md` | The briefs these were built from | — |
+
+One writer per folder. See `AGENTS.md` before pointing an agent at this.

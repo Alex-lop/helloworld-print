@@ -1,0 +1,43 @@
+published network: 15 genes, 43 interactions; shared genes: 10; published interactions the kernel could have found: 22
+
+proved (in every surviving network): 7  {'in published': 6, 'cannot score': 1}
+  LUG -| AG    in published
+  SUP -| AP3   cannot score (SUP is not in the published network)
+  UFO -> AP3   in published
+  AP2 -| AG    in published
+  AP3 -> PI    in published
+  WUS -> AG    in published
+  AG -| AP1    in published
+
+repairs proposed by the kernel: 6  {'opposite sign in published': 2, 'in published': 2, 'not in published': 2}
+  AP1 -| AP3   opposite sign in published
+  AG -> AP3    in published
+  WUS -> AP3   not in published
+  AP1 -| PI    opposite sign in published
+  AG -> PI     in published
+  WUS -> PI    not in published
+
+claimed in abstracts, left open: 12  {'in published': 9, 'not in published': 1, 'cannot score': 1, 'opposite sign in published': 1}
+  AP3 -> AP3   in published
+  PI -> AP3    in published
+  AP1 -> AP3   in published
+  AP1 -> PI    in published
+  LFY -> AP3   in published
+  LFY -> PI    in published
+  UFO -> PI    not in published
+  SUP -| PI    cannot score (SUP is not in the published network)
+  PI -> PI     in published
+  LFY -> AG    in published
+  AP1 -> AG    opposite sign in published
+  LFY -> AP1   in published
+
+published interactions among the kernel's candidates: 17 of 22 (15 read from abstracts, 2 added as repairs)
+published but never a candidate: SEP -> AP3, SEP -> PI, AP1 -| AG, AG -> AG, SEP -> AG
+
+with those 5 added as candidates (30 optional): proved = ['LUG -| AG', 'SUP -| AP3', 'UFO -> AP3', 'AP2 -| AG', 'AP3 -> PI', 'WUS -> AG', 'AG -| AP1']
+no longer proved: none | newly proved: none
+the published wiring (plus SUPERMAN's interactions, which it lacks) fits all 20 experiments: True
+  the same without AG -> AP3: False; clash: ['WT w3', 'WT w4', '35S::AP3 w4', '35S::AP3 35S::PI w1', '35S::AP3 35S::PI w2', '35S::AP3 35S::PI w3', '35S::AP3 35S::PI w4', 'sup w1', 'sup w2', 'sup w4']
+  the same without AG -> PI: True
+  the same without AG -> AP3 and AG -> PI: False; clash: ['WT w3', 'WT w4', '35S::AP3 w4', '35S::AP3 35S::PI w1', '35S::AP3 35S::PI w2', '35S::AP3 35S::PI w3', '35S::AP3 35S::PI w4', 'sup w1', 'sup w2', 'sup w4']
+  the same without SUP -| AP3: False; clash: ['WT w3', 'WT w4', '35S::AP3 w4', '35S::AP3 35S::PI w1', '35S::AP3 35S::PI w2', '35S::AP3 35S::PI w3', '35S::AP3 35S::PI w4', 'sup w2', 'sup w4']

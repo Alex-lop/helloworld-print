@@ -1,0 +1,78 @@
+4 genes, 16 optional interactions (65,536 wirings), 14 experiments
+surviving wirings: 1,600
+required (in every survivor):
+  AG -| AP1
+forbidden (in no survivor):
+open:
+  AP1 -| AG
+  AP3 -> PI
+  PI -> AP3
+  AP3 -> AP3
+  PI -> PI
+  AG -> AG
+  AP1 -> AP3
+  AP1 -> PI
+  AG -> AP3
+  AG -> PI
+  AP1 -> AP1
+  AP3 -| AG
+  PI -| AP1
+  AG -| PI
+  AP3 -| AP1
+AG -| AP1 is required by these 2 alone:
+    WT w4
+        PMID 7506995 (AP1=0): Later in development, AP1 RNA is excluded from cells that will give rise to the two inner whorls of organs.
+        PMID 1352237 (AP3=0): In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.
+        PMID 12096822 (AP3=0): In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.
+        PMID 12096822 (PI=0): In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.
+        PMID 9161038 (AG=1): In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.
+        PMID 1726485 (AG=1): In contrast to the early expression pattern, later in flower development, AG RNA is restricted to specific cell types within the stamens and carpels as cellular differentiation occurs in those organs.
+    35S::AP3 35S::PI w1
+        PMID 8565821 (petal): Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens.
+outcome already proved for 35 unobserved experiments:
+  knock out AP1 in w3, read AP3: always on
+  knock out AP1 in w3, read PI: always on
+  knock out AP1 in w3, read AG: always on
+  knock out AP1 in w4, read AG: always on
+  knock out AP3 in w1, read AP1: always on
+  knock out AP3 in w1, read AG: always off
+  knock out PI in w1, read AP1: always on
+  knock out PI in w1, read AG: always off
+  knock out AG in w1, read AP1: always on
+  knock out AG in w2, read AP1: always on
+  knock out AG in w2, read AP3: always on
+  knock out AG in w2, read PI: always on
+  knock out AG in w4, read AP1: always on
+  overexpress AP1 in w1, read AG: always off
+  overexpress AP1 in w2, read AP3: always on
+  overexpress AP1 in w2, read PI: always on
+  overexpress AP1 in w2, read AG: always off
+  overexpress AP1 in w3, read AP3: always on
+  overexpress AP1 in w3, read PI: always on
+  overexpress AP3 in w1, read AP1: always on
+  overexpress AP3 in w1, read AG: always off
+  overexpress AP3 in w2, read AP1: always on
+  overexpress AP3 in w2, read PI: always on
+  overexpress AP3 in w2, read AG: always off
+  overexpress PI in w1, read AP1: always on
+  overexpress PI in w1, read AG: always off
+  overexpress PI in w2, read AP1: always on
+  overexpress PI in w2, read AP3: always on
+  overexpress PI in w2, read AG: always off
+  overexpress AG in w2, read AP1: always off
+  overexpress AG in w2, read AP3: always on
+  overexpress AG in w2, read PI: always on
+  overexpress AG in w3, read AP1: always off
+  overexpress AG in w3, read AP3: always on
+  overexpress AG in w3, read PI: always on
+next experiment: share of survivors removed in the worse outcome (survivors if off / if on), estimated from 400 of 1,600 survivors:
+   25.0%  knock out AP1 in w1, read AG  (exact)   (1,200 / 1,200)
+   25.0%  knock out AP1 in w2, read AG  (exact)   (1,200 / 1,200)
+   25.0%  overexpress AP1 in w3, read AG  (exact)   (1,200 / 1,200)
+   23.5%  overexpress AP1 in w4, read AG   (1,180 / 1,224)
+   22.8%  knock out PI in w2, read AP3   (1,152 / 1,236)
+   19.0%  knock out AP3 in w2, read PI   (1,296 / 1,264)
+   17.5%  knock out PI in w3, read AP3   (1,296 / 1,320)
+   12.2%  knock out AP3 in w3, read PI   (1,404 / 1,300)
+    0.0%  knock out AP1 in w1, read AP3   (1,600 / 1,600)
+    0.0%  knock out AP1 in w1, read PI   (1,600 / 1,600)

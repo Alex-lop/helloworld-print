@@ -1,0 +1,576 @@
+{
+ "note": "Built by reader.py from PubMed abstracts. Every src sentence is verbatim.",
+ "genes": [
+  "AP1",
+  "AP3",
+  "PI",
+  "AG"
+ ],
+ "contexts": {
+  "w1": {
+   "AP1": 1,
+   "AG": 0
+  },
+  "w2": {
+   "AP1": 1,
+   "AP3": 1,
+   "PI": 1,
+   "AG": 0
+  },
+  "w3": {
+   "AP1": 1,
+   "AP3": 1,
+   "PI": 1,
+   "AG": 1
+  },
+  "w4": {
+   "AP1": 1,
+   "AG": 1
+  }
+ },
+ "interactions": [
+  [
+   "AG",
+   "AP1",
+   "-",
+   "optional",
+   "Gustafson-Brown 1994"
+  ],
+  [
+   "AP1",
+   "AG",
+   "-",
+   "optional",
+   "A/C antagonism, Coen & Meyerowitz 1991"
+  ],
+  [
+   "AP3",
+   "PI",
+   "+",
+   "optional",
+   "Goto & Meyerowitz 1994"
+  ],
+  [
+   "PI",
+   "AP3",
+   "+",
+   "optional",
+   "Jack 1992"
+  ],
+  [
+   "AP3",
+   "AP3",
+   "+",
+   "optional",
+   "Jack 1994"
+  ],
+  [
+   "PI",
+   "PI",
+   "+",
+   "optional",
+   "Honma & Goto 2000"
+  ],
+  [
+   "AG",
+   "AG",
+   "+",
+   "optional",
+   "Gomez-Mena 2005"
+  ],
+  [
+   "AP1",
+   "AP3",
+   "+",
+   "optional",
+   "Ng & Yanofsky 2001"
+  ],
+  [
+   "AP1",
+   "PI",
+   "+",
+   "optional",
+   "Ng & Yanofsky 2001"
+  ],
+  [
+   "AG",
+   "AP3",
+   "+",
+   "optional",
+   "quartet model, Honma & Goto 2001"
+  ],
+  [
+   "AG",
+   "PI",
+   "+",
+   "optional",
+   "quartet model, Honma & Goto 2001"
+  ],
+  [
+   "AP1",
+   "AP1",
+   "+",
+   "optional",
+   "no source (distractor)"
+  ],
+  [
+   "AP3",
+   "AG",
+   "-",
+   "optional",
+   "no source (distractor)"
+  ],
+  [
+   "PI",
+   "AP1",
+   "-",
+   "optional",
+   "no source (distractor)"
+  ],
+  [
+   "AG",
+   "PI",
+   "-",
+   "optional",
+   "no source (distractor)"
+  ],
+  [
+   "AP3",
+   "AP1",
+   "-",
+   "optional",
+   "no source (distractor)"
+  ]
+ ],
+ "experiments": [
+  {
+   "name": "WT w1",
+   "ko": [],
+   "oe": [],
+   "final": {
+    "AP1": 1,
+    "AP3": 0,
+    "PI": 0
+   },
+   "final_not_all": [],
+   "src": [
+    {
+     "pmid": "1359429",
+     "sentence": "APETALA1 RNA is uniformly expressed in young flower primordia, and later becomes localized to sepals and petals.",
+     "says": "AP1=1"
+    },
+    {
+     "pmid": "1352237",
+     "sentence": "In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.",
+     "says": "AP3=0"
+    },
+    {
+     "pmid": "12096822",
+     "sentence": "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.",
+     "says": "AP3=0"
+    },
+    {
+     "pmid": "12096822",
+     "sentence": "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.",
+     "says": "PI=0"
+    }
+   ],
+   "start": "w1"
+  },
+  {
+   "name": "WT w2",
+   "ko": [],
+   "oe": [],
+   "final": {
+    "AP1": 1,
+    "AP3": 1,
+    "PI": 1
+   },
+   "final_not_all": [],
+   "src": [
+    {
+     "pmid": "1359429",
+     "sentence": "APETALA1 RNA is uniformly expressed in young flower primordia, and later becomes localized to sepals and petals.",
+     "says": "AP1=1"
+    },
+    {
+     "pmid": "9161038",
+     "sentence": "In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.",
+     "says": "AP3=1"
+    },
+    {
+     "pmid": "1352237",
+     "sentence": "In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.",
+     "says": "AP3=1"
+    },
+    {
+     "pmid": "1346756",
+     "sentence": "The homeotic gene APETALA3 of Arabidopsis thaliana encodes a MADS box and is expressed in petals and stamens.",
+     "says": "AP3=1"
+    },
+    {
+     "pmid": "12096822",
+     "sentence": "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.",
+     "says": "AP3=1"
+    },
+    {
+     "pmid": "12096822",
+     "sentence": "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.",
+     "says": "PI=1"
+    }
+   ],
+   "start": "w2"
+  },
+  {
+   "name": "WT w3",
+   "ko": [],
+   "oe": [],
+   "final": {
+    "AP1": 0,
+    "AP3": 1,
+    "PI": 1,
+    "AG": 1
+   },
+   "final_not_all": [],
+   "src": [
+    {
+     "pmid": "7506995",
+     "sentence": "Later in development, AP1 RNA is excluded from cells that will give rise to the two inner whorls of organs.",
+     "says": "AP1=0"
+    },
+    {
+     "pmid": "9161038",
+     "sentence": "In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.",
+     "says": "AP3=1"
+    },
+    {
+     "pmid": "1352237",
+     "sentence": "In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.",
+     "says": "AP3=1"
+    },
+    {
+     "pmid": "1346756",
+     "sentence": "The homeotic gene APETALA3 of Arabidopsis thaliana encodes a MADS box and is expressed in petals and stamens.",
+     "says": "AP3=1"
+    },
+    {
+     "pmid": "12096822",
+     "sentence": "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.",
+     "says": "AP3=1"
+    },
+    {
+     "pmid": "12096822",
+     "sentence": "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.",
+     "says": "PI=1"
+    },
+    {
+     "pmid": "9161038",
+     "sentence": "In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.",
+     "says": "AG=1"
+    },
+    {
+     "pmid": "1726485",
+     "sentence": "In contrast to the early expression pattern, later in flower development, AG RNA is restricted to specific cell types within the stamens and carpels as cellular differentiation occurs in those organs.",
+     "says": "AG=1"
+    }
+   ],
+   "start": "w3"
+  },
+  {
+   "name": "WT w4",
+   "ko": [],
+   "oe": [],
+   "final": {
+    "AP1": 0,
+    "AP3": 0,
+    "PI": 0,
+    "AG": 1
+   },
+   "final_not_all": [],
+   "src": [
+    {
+     "pmid": "7506995",
+     "sentence": "Later in development, AP1 RNA is excluded from cells that will give rise to the two inner whorls of organs.",
+     "says": "AP1=0"
+    },
+    {
+     "pmid": "1352237",
+     "sentence": "In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.",
+     "says": "AP3=0"
+    },
+    {
+     "pmid": "12096822",
+     "sentence": "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.",
+     "says": "AP3=0"
+    },
+    {
+     "pmid": "12096822",
+     "sentence": "In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.",
+     "says": "PI=0"
+    },
+    {
+     "pmid": "9161038",
+     "sentence": "In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.",
+     "says": "AG=1"
+    },
+    {
+     "pmid": "1726485",
+     "sentence": "In contrast to the early expression pattern, later in flower development, AG RNA is restricted to specific cell types within the stamens and carpels as cellular differentiation occurs in those organs.",
+     "says": "AG=1"
+    }
+   ],
+   "start": "w4"
+  },
+  {
+   "name": "35S::AP3 w4",
+   "ko": [],
+   "oe": [
+    "AP3"
+   ],
+   "final": {
+    "PI": 1,
+    "AG": 1
+   },
+   "final_not_all": [],
+   "src": [
+    {
+     "pmid": "7907276",
+     "sentence": "The resulting flowers exhibit a replacement of carpels by stamens and resemble flowers homozygous for the previously described Arabidopsis mutation superman.",
+     "says": "stamen"
+    }
+   ],
+   "start": "w4"
+  },
+  {
+   "name": "35S::AP3 35S::PI w1",
+   "ko": [],
+   "oe": [
+    "AP3",
+    "PI"
+   ],
+   "final": {
+    "AP1": 1,
+    "AG": 0
+   },
+   "final_not_all": [],
+   "src": [
+    {
+     "pmid": "8565821",
+     "sentence": "Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens.",
+     "says": "petal"
+    }
+   ],
+   "start": "w1"
+  },
+  {
+   "name": "35S::AP3 35S::PI w2",
+   "ko": [],
+   "oe": [
+    "AP3",
+    "PI"
+   ],
+   "final": {
+    "AP1": 1,
+    "AG": 0
+   },
+   "final_not_all": [],
+   "src": [
+    {
+     "pmid": "8565821",
+     "sentence": "Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens.",
+     "says": "petal"
+    }
+   ],
+   "start": "w2"
+  },
+  {
+   "name": "35S::AP3 35S::PI w3",
+   "ko": [],
+   "oe": [
+    "AP3",
+    "PI"
+   ],
+   "final": {
+    "AG": 1
+   },
+   "final_not_all": [],
+   "src": [
+    {
+     "pmid": "8565821",
+     "sentence": "Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens.",
+     "says": "stamen"
+    }
+   ],
+   "start": "w3"
+  },
+  {
+   "name": "35S::AP3 35S::PI w4",
+   "ko": [],
+   "oe": [
+    "AP3",
+    "PI"
+   ],
+   "final": {
+    "AG": 1
+   },
+   "final_not_all": [],
+   "src": [
+    {
+     "pmid": "8565821",
+     "sentence": "Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens.",
+     "says": "stamen"
+    }
+   ],
+   "start": "w4"
+  },
+  {
+   "name": "ag w3",
+   "ko": [
+    "AG"
+   ],
+   "oe": [],
+   "final": {
+    "AP1": 1,
+    "AP3": 1,
+    "PI": 1
+   },
+   "final_not_all": [],
+   "src": [
+    {
+     "pmid": "1685111",
+     "sentence": "The AGAMOUS mutations, ag-2 and ag-3, affect the third and fourth whorls and cause petals to develop instead of stamens and another flower to arise in place of the gynoecium.",
+     "says": "petal"
+    },
+    {
+     "pmid": "1726485",
+     "sentence": "Petals develop in the third floral whorl rather than the normal stamens, and the cells that would normally develop into the fourth whorl gynoecium behave as if they constituted an ag flower primordium.",
+     "says": "petal"
+    },
+    {
+     "pmid": "7549481",
+     "sentence": "In previously described ag mutants, the third whorl stamens are replaced by petals, and the fourth whorl is replaced by another (mutant) flower.",
+     "says": "petal"
+    }
+   ],
+   "start": "w3"
+  },
+  {
+   "name": "ap3 w2",
+   "ko": [
+    "AP3"
+   ],
+   "oe": [],
+   "final": {
+    "AP1": 1,
+    "AG": 0
+   },
+   "final_not_all": [
+    [
+     "AP3",
+     "PI"
+    ]
+   ],
+   "src": [
+    {
+     "pmid": "7948893",
+     "sentence": "Among the homeotic mutants with altered floral organs, two mutants of Arabidopsis thaliana, apetala3 and pistillata, and two mutants of Antirrhinum majus, deficiens and globosa, have a homeotic conversion of the floral organs in whorl 2 and 3, namely petals to sepals and stamens to carpels.",
+     "says": "sepal"
+    },
+    {
+     "pmid": "1346756",
+     "sentence": "Mutations in the APETALA3 (AP3) gene of A. thaliana result in homeotic transformations of petals to sepals and stamens to carpels.",
+     "says": "sepal"
+    }
+   ],
+   "start": "w2"
+  },
+  {
+   "name": "ap3 w3",
+   "ko": [
+    "AP3"
+   ],
+   "oe": [],
+   "final": {
+    "AG": 1
+   },
+   "final_not_all": [
+    [
+     "AP3",
+     "PI"
+    ]
+   ],
+   "src": [
+    {
+     "pmid": "7948893",
+     "sentence": "Among the homeotic mutants with altered floral organs, two mutants of Arabidopsis thaliana, apetala3 and pistillata, and two mutants of Antirrhinum majus, deficiens and globosa, have a homeotic conversion of the floral organs in whorl 2 and 3, namely petals to sepals and stamens to carpels.",
+     "says": "carpel"
+    },
+    {
+     "pmid": "1346756",
+     "sentence": "Mutations in the APETALA3 (AP3) gene of A. thaliana result in homeotic transformations of petals to sepals and stamens to carpels.",
+     "says": "carpel"
+    }
+   ],
+   "start": "w3"
+  },
+  {
+   "name": "pi w2",
+   "ko": [
+    "PI"
+   ],
+   "oe": [],
+   "final": {
+    "AP1": 1,
+    "AG": 0
+   },
+   "final_not_all": [
+    [
+     "AP3",
+     "PI"
+    ]
+   ],
+   "src": [
+    {
+     "pmid": "7948893",
+     "sentence": "Among the homeotic mutants with altered floral organs, two mutants of Arabidopsis thaliana, apetala3 and pistillata, and two mutants of Antirrhinum majus, deficiens and globosa, have a homeotic conversion of the floral organs in whorl 2 and 3, namely petals to sepals and stamens to carpels.",
+     "says": "sepal"
+    },
+    {
+     "pmid": "11158635",
+     "sentence": "Flower phenotypes of these apple mutants are strikingly similar to those of the Arabidopsis mutant pistillata (pi), which produces flowers where petals are transformed to sepals and stamens to carpels.",
+     "says": "sepal"
+    }
+   ],
+   "start": "w2"
+  },
+  {
+   "name": "pi w3",
+   "ko": [
+    "PI"
+   ],
+   "oe": [],
+   "final": {
+    "AG": 1
+   },
+   "final_not_all": [
+    [
+     "AP3",
+     "PI"
+    ]
+   ],
+   "src": [
+    {
+     "pmid": "7948893",
+     "sentence": "Among the homeotic mutants with altered floral organs, two mutants of Arabidopsis thaliana, apetala3 and pistillata, and two mutants of Antirrhinum majus, deficiens and globosa, have a homeotic conversion of the floral organs in whorl 2 and 3, namely petals to sepals and stamens to carpels.",
+     "says": "carpel"
+    },
+    {
+     "pmid": "11158635",
+     "sentence": "Flower phenotypes of these apple mutants are strikingly similar to those of the Arabidopsis mutant pistillata (pi), which produces flowers where petals are transformed to sepals and stamens to carpels.",
+     "says": "carpel"
+    }
+   ],
+   "start": "w3"
+  }
+ ]
+}

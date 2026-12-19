@@ -1,0 +1,47 @@
+{
+  "note": "SEED. Hand-encoded by Claude from memory of the textbook ABC literature, only to exercise the kernel. Sources are named from memory; no quote was pulled or checked. The paper-reading agent replaces this file.",
+  "genes": ["AP1", "AP3", "PI", "AG"],
+  "contexts_note": "Expression just after initiation (about stage 3), by whorl. AP1 starts on everywhere; PI starts on in whorl 4 as well.",
+  "contexts": {
+    "w1": {"AP1": 1, "AP3": 0, "PI": 0, "AG": 0},
+    "w2": {"AP1": 1, "AP3": 1, "PI": 1, "AG": 0},
+    "w3": {"AP1": 1, "AP3": 1, "PI": 1, "AG": 1},
+    "w4": {"AP1": 1, "AP3": 0, "PI": 1, "AG": 1}
+  },
+  "interactions": [
+    ["AG",  "AP1", "-", "optional", "Gustafson-Brown 1994"],
+    ["AP1", "AG",  "-", "optional", "A/C antagonism, Coen & Meyerowitz 1991"],
+    ["AP3", "PI",  "+", "optional", "Goto & Meyerowitz 1994"],
+    ["PI",  "AP3", "+", "optional", "Jack 1992"],
+    ["AP3", "AP3", "+", "optional", "Jack 1994"],
+    ["PI",  "PI",  "+", "optional", "Honma & Goto 2000"],
+    ["AG",  "AG",  "+", "optional", "Gomez-Mena 2005"],
+    ["AP1", "AP3", "+", "optional", "Ng & Yanofsky 2001"],
+    ["AP1", "PI",  "+", "optional", "Ng & Yanofsky 2001"],
+    ["AG",  "AP3", "+", "optional", "quartet model, Honma & Goto 2001"],
+    ["AG",  "PI",  "+", "optional", "quartet model, Honma & Goto 2001"],
+    ["AP1", "AP1", "+", "optional", "no source (distractor)"],
+    ["AP3", "AG",  "-", "optional", "no source (distractor)"],
+    ["PI",  "AP1", "-", "optional", "no source (distractor)"],
+    ["AG",  "PI",  "-", "optional", "no source (distractor)"],
+    ["AP3", "AP1", "-", "optional", "no source (distractor)"]
+  ],
+  "experiments": [
+    {"name": "WT w1 sepal",   "start": "w1", "final": {"AP1": 1, "AP3": 0, "PI": 0, "AG": 0}, "src": "Bowman 1991"},
+    {"name": "WT w2 petal",   "start": "w2", "final": {"AP1": 1, "AP3": 1, "PI": 1, "AG": 0}, "src": "Bowman 1991"},
+    {"name": "WT w3 stamen",  "start": "w3", "final": {"AP1": 0, "AP3": 1, "PI": 1, "AG": 1}, "src": "Bowman 1991"},
+    {"name": "WT w4 carpel",  "start": "w4", "final": {"AP1": 0, "AP3": 0, "PI": 0, "AG": 1}, "src": "Bowman 1991"},
+    {"name": "ag w3 petal",   "ko": ["AG"], "start": "w3", "final": {"AP1": 1, "AP3": 1, "PI": 1}, "src": "Gustafson-Brown 1994"},
+    {"name": "ag w4 sepal",   "ko": ["AG"], "start": "w4", "final": {"AP1": 1, "AP3": 0, "PI": 0}, "src": "Gustafson-Brown 1994"},
+    {"name": "ap3 w2 sepal",  "ko": ["AP3"], "start": "w2", "final": {"AP1": 1, "PI": 0, "AG": 0}, "src": "Goto & Meyerowitz 1994"},
+    {"name": "ap3 w3 carpel", "ko": ["AP3"], "start": "w3", "final": {"AP1": 0, "PI": 0, "AG": 1}, "src": "Goto & Meyerowitz 1994"},
+    {"name": "pi w2 sepal",   "ko": ["PI"], "start": "w2", "final": {"AP1": 1, "AP3": 0, "AG": 0}, "src": "Jack 1992"},
+    {"name": "pi w3 carpel",  "ko": ["PI"], "start": "w3", "final": {"AP1": 0, "AP3": 0, "AG": 1}, "src": "Jack 1992"},
+    {"name": "35S::AG w1 carpel", "oe": ["AG"], "start": "w1", "final": {"AP1": 0, "AP3": 0, "PI": 0}, "src": "Mizukami & Ma 1992"},
+    {"name": "35S::AG w2 stamen", "oe": ["AG"], "start": "w2", "final": {"AP1": 0, "AP3": 1, "PI": 1}, "src": "Mizukami & Ma 1992"},
+    {"name": "35S::AP3 w1 sepal",  "oe": ["AP3"], "start": "w1", "final": {"AP1": 1, "PI": 0, "AG": 0}, "src": "Jack 1994"},
+    {"name": "35S::AP3 w4 stamen", "oe": ["AP3"], "start": "w4", "final": {"AP1": 0, "PI": 1, "AG": 1}, "src": "Jack 1994"},
+    {"name": "35S::AP3+PI w1 petal",  "oe": ["AP3", "PI"], "start": "w1", "final": {"AP1": 1, "AG": 0}, "src": "Krizek & Meyerowitz 1996"},
+    {"name": "35S::AP3+PI w4 stamen", "oe": ["AP3", "PI"], "start": "w4", "final": {"AP1": 0, "AG": 1}, "src": "Krizek & Meyerowitz 1996"}
+  ]
+}

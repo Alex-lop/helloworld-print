@@ -1,0 +1,484 @@
+[
+ {
+  "pmid": "9161038",
+  "sentence": "Under the control of the APETALA3 promotor, AGAMOUS is misexpressed in the second whorl of the flower.",
+  "ko": [],
+  "oe": [
+   "AG"
+  ],
+  "whorls": [
+   2
+  ],
+  "stage": "unspecified",
+  "gene": "AG",
+  "value": 1,
+  "why": "AP3 promoter swap, not a 35S-type line"
+ },
+ {
+  "pmid": "11828022",
+  "sentence": "In addition, the AP1::SUP transgene caused the conversion of petals to sepals and suppressed the development of stamens.",
+  "ko": [],
+  "oe": [
+   "SUP"
+  ],
+  "whorls": [
+   2
+  ],
+  "stage": "unspecified",
+  "organ": "sepal",
+  "why": "AP1 promoter transgene, not constitutive 35S-type expression"
+ },
+ {
+  "pmid": "7958839",
+  "sentence": "Mutations in the PISTILLATA (PI) gene of Arabidopsis thaliana cause homeotic conversion of petals to sepals and of stamens to carpels.",
+  "ko": [
+   "PI"
+  ],
+  "oe": [],
+  "whorls": [
+   2
+  ],
+  "stage": "unspecified",
+  "organ": "sepal",
+  "why": "Sentence does not state whorls"
+ },
+ {
+  "pmid": "7958839",
+  "sentence": "Mutations in the PISTILLATA (PI) gene of Arabidopsis thaliana cause homeotic conversion of petals to sepals and of stamens to carpels.",
+  "ko": [
+   "PI"
+  ],
+  "oe": [],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "carpel",
+  "why": "Sentence does not state whorls"
+ },
+ {
+  "pmid": "7958839",
+  "sentence": "The pattern of PI expression also depends on the activity of the floral development genes APETALA2 and SUPERMAN and on the activity of PI itself.",
+  "regulator": "AP2",
+  "target": "PI",
+  "sign": "+",
+  "why": "Says 'depends on', no sign of regulation stated"
+ },
+ {
+  "pmid": "7958839",
+  "sentence": "The pattern of PI expression also depends on the activity of the floral development genes APETALA2 and SUPERMAN and on the activity of PI itself.",
+  "regulator": "SUP",
+  "target": "PI",
+  "sign": "+",
+  "why": "Says 'depends on', no sign of regulation stated"
+ },
+ {
+  "pmid": "7958839",
+  "sentence": "The pattern of PI expression also depends on the activity of the floral development genes APETALA2 and SUPERMAN and on the activity of PI itself.",
+  "regulator": "PI",
+  "target": "PI",
+  "sign": "+",
+  "why": "Says 'depends on', no sign of regulation stated"
+ },
+ {
+  "pmid": "12943551",
+  "sentence": "In this report, we describe the isolation and characterization of pi-5, an unusual B class mutant that exhibits defects in whorl 2 where sepals develop in place of petals, but third whorl stamens are most often normal.",
+  "ko": [
+   "PI"
+  ],
+  "oe": [],
+  "whorls": [
+   2
+  ],
+  "stage": "unspecified",
+  "organ": "sepal",
+  "why": "pi-5 is an unusual, partial allele, not a plain loss of function"
+ },
+ {
+  "pmid": "12943551",
+  "sentence": "In strong ap3 and pi mutants, petals and stamens are missing and sepals and carpels develop in their place.",
+  "ko": [
+   "AP3"
+  ],
+  "oe": [],
+  "whorls": [
+   2
+  ],
+  "stage": "unspecified",
+  "organ": "sepal",
+  "why": "Sentence does not state whorls"
+ },
+ {
+  "pmid": "12943551",
+  "sentence": "In strong ap3 and pi mutants, petals and stamens are missing and sepals and carpels develop in their place.",
+  "ko": [
+   "AP3"
+  ],
+  "oe": [],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "carpel",
+  "why": "Sentence does not state whorls"
+ },
+ {
+  "pmid": "12943551",
+  "sentence": "In strong ap3 and pi mutants, petals and stamens are missing and sepals and carpels develop in their place.",
+  "ko": [
+   "PI"
+  ],
+  "oe": [],
+  "whorls": [
+   2
+  ],
+  "stage": "unspecified",
+  "organ": "sepal",
+  "why": "Sentence does not state whorls"
+ },
+ {
+  "pmid": "12943551",
+  "sentence": "In strong ap3 and pi mutants, petals and stamens are missing and sepals and carpels develop in their place.",
+  "ko": [
+   "PI"
+  ],
+  "oe": [],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "carpel",
+  "why": "Sentence does not state whorls"
+ },
+ {
+  "pmid": "9016705",
+  "sentence": "Development of petals and stamens in Arabidopsis flowers requires the function of the organ-identity gene APETALA3 (AP3), whose RNA is expressed specifically in petal and stamen primordia.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   2,
+   3
+  ],
+  "stage": "early",
+  "gene": "AP3",
+  "value": 1,
+  "why": "Sentence names primordia but not whorls"
+ },
+ {
+  "pmid": "9016705",
+  "sentence": "Development of petals and stamens in Arabidopsis flowers requires the function of the organ-identity gene APETALA3 (AP3), whose RNA is expressed specifically in petal and stamen primordia.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   1,
+   4
+  ],
+  "stage": "early",
+  "gene": "AP3",
+  "value": 0,
+  "why": "Sentence does not state whorls 1 and 4"
+ },
+ {
+  "pmid": "7477325",
+  "sentence": "The mutant phenotype is associated with the ectopic expression of the B function genes, AP3 and PI, in the altered floral region, closer to the centre of the flower than in the wild type, and ap3 sup and pi sup double mutants exhibit a phenotype similar to ap3 and pi single mutants.",
+  "ko": [
+   "SUP"
+  ],
+  "oe": [],
+  "whorls": [
+   4
+  ],
+  "stage": "unspecified",
+  "gene": "AP3",
+  "value": 1,
+  "why": "Sentence does not state whorl 4"
+ },
+ {
+  "pmid": "7477325",
+  "sentence": "The mutant phenotype is associated with the ectopic expression of the B function genes, AP3 and PI, in the altered floral region, closer to the centre of the flower than in the wild type, and ap3 sup and pi sup double mutants exhibit a phenotype similar to ap3 and pi single mutants.",
+  "ko": [
+   "SUP"
+  ],
+  "oe": [],
+  "whorls": [
+   4
+  ],
+  "stage": "unspecified",
+  "gene": "PI",
+  "value": 1,
+  "why": "Sentence does not state whorl 4"
+ },
+ {
+  "pmid": "15155890",
+  "sentence": "Furthermore, this phenotype is drastically enhanced by growth at a high temperature and by combining blr with mutants of LEUNIG and SEUSS, two putative transcriptional corepressors of AG.",
+  "regulator": "LUG",
+  "target": "AG",
+  "sign": "-",
+  "why": "Sentence is about an enhanced phenotype and calls LUG/SEU 'putative' corepressors, not an observed repression of AG expression"
+ },
+ {
+  "pmid": "11041877",
+  "sentence": "Our results indicated that the stamen-specific pattern was independent of AP2 but dependent on LUG; conversely, the carpel-specific pattern was independent of LUG but dependent on AP2.",
+  "regulator": "LUG",
+  "target": "AG",
+  "sign": "+",
+  "why": "Sentence gives no clear sign of LUG's effect on AG expression; LUG is a repressor and 'dependent' is not activation"
+ },
+ {
+  "pmid": "11041877",
+  "sentence": "Our results indicated that the stamen-specific pattern was independent of AP2 but dependent on LUG; conversely, the carpel-specific pattern was independent of LUG but dependent on AP2.",
+  "regulator": "AP2",
+  "target": "AG",
+  "sign": "+",
+  "why": "Sentence gives no clear sign of AP2's effect on AG expression; AP2 is a repressor and 'dependent' is not activation"
+ },
+ {
+  "pmid": "7640351",
+  "sentence": "Type I transgenic flowers are phenocopies of the ag-1 mutant flowers, with both floral meristem indeterminacy and floral organ conversion; type II flowers are indeterminate and have partial conversion of the reproductive organs; and type III flowers have normal stamens and carpels, but still have an indeterminate floral meristem inside the fourth whorl of fused carpels.",
+  "ko": [
+   "AG"
+  ],
+  "oe": [],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "stamen",
+  "why": "Antisense AG lines with partial phenotypes, not a plain loss-of-function mutant"
+ },
+ {
+  "pmid": "7640351",
+  "sentence": "Type I transgenic flowers are phenocopies of the ag-1 mutant flowers, with both floral meristem indeterminacy and floral organ conversion; type II flowers are indeterminate and have partial conversion of the reproductive organs; and type III flowers have normal stamens and carpels, but still have an indeterminate floral meristem inside the fourth whorl of fused carpels.",
+  "ko": [
+   "AG"
+  ],
+  "oe": [],
+  "whorls": [
+   4
+  ],
+  "stage": "unspecified",
+  "organ": "carpel",
+  "why": "Antisense AG lines with partial phenotypes, not a plain loss-of-function mutant"
+ },
+ {
+  "pmid": "7640351",
+  "sentence": "Finally, since AG inhibits the expression of another floral regulatory gene AP1, we examined AP1 expression in antisense AG flowers, and found that AP1 is expressed at a relatively high level in the center of type II flowers, but very little or below detectable levels in the inner whorls of type III flowers.",
+  "ko": [
+   "AG"
+  ],
+  "oe": [],
+  "whorls": [
+   3,
+   4
+  ],
+  "stage": "unspecified",
+  "gene": "AP1",
+  "value": 0,
+  "why": "Antisense AG lines, not a plain loss-of-function mutant"
+ },
+ {
+  "pmid": "10588876",
+  "sentence": "Transcription of AGAMOUS RNA is restricted to the center of developing flowers by several, partially redundant negative regulators, one of which is the homeotic gene APETALA2.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   3,
+   4
+  ],
+  "stage": "unspecified",
+  "gene": "AG",
+  "value": 1,
+  "why": "Sentence says 'center of developing flowers' and does not name whorls; it is also a general statement about regulation"
+ },
+ {
+  "pmid": "10588876",
+  "sentence": "Transcription of AGAMOUS RNA is restricted to the center of developing flowers by several, partially redundant negative regulators, one of which is the homeotic gene APETALA2.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   1,
+   2
+  ],
+  "stage": "unspecified",
+  "gene": "AG",
+  "value": 0,
+  "why": "Sentence does not name the outer whorls where AG is absent"
+ },
+ {
+  "pmid": "10074717",
+  "sentence": "The floral homeotic gene AGAMOUS (AG) imparts carpel identity on the fourth whorl of floral organs in wild-type Arabidopsis flowers.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   4
+  ],
+  "stage": "unspecified",
+  "organ": "carpel",
+  "why": "General statement of gene function, not an observation in a plant"
+ },
+ {
+  "pmid": "11782418",
+  "sentence": "A negative regulatory mechanism ensures that the floral homeotic gene AGAMOUS is only expressed in the center of an Arabidopsis floral meristem to specify stamen and carpel identity and to repress further proliferation of the floral meristem.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   3,
+   4
+  ],
+  "stage": "unspecified",
+  "gene": "AG",
+  "value": 1,
+  "why": "sentence says 'center of the meristem', not whorls 3 and 4"
+ },
+ {
+  "pmid": "11782418",
+  "sentence": "A negative regulatory mechanism ensures that the floral homeotic gene AGAMOUS is only expressed in the center of an Arabidopsis floral meristem to specify stamen and carpel identity and to repress further proliferation of the floral meristem.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   1,
+   2
+  ],
+  "stage": "unspecified",
+  "gene": "AG",
+  "value": 0,
+  "why": "sentence does not name whorls 1 and 2"
+ },
+ {
+  "pmid": "12506008",
+  "sentence": "Although endogenous UFO expression is absent from the stamen whorl from stage 4 onwards, stamen identity can be restored by UFO activation up to stage 6.",
+  "ko": [
+   "UFO"
+  ],
+  "oe": [
+   "UFO"
+  ],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "stamen",
+  "why": "inducible rescue line, not a plain mutant or 35S line"
+ },
+ {
+  "pmid": "12506008",
+  "sentence": "We show that a 24- to 48-hour period of UFO expression from floral stage 2, before any floral organs are visible, is sufficient to restore normal petal and stamen development.",
+  "ko": [
+   "UFO"
+  ],
+  "oe": [
+   "UFO"
+  ],
+  "whorls": [
+   2
+  ],
+  "stage": "unspecified",
+  "organ": "petal",
+  "why": "inducible rescue line, not a plain mutant or 35S line"
+ },
+ {
+  "pmid": "12506008",
+  "sentence": "We show that a 24- to 48-hour period of UFO expression from floral stage 2, before any floral organs are visible, is sufficient to restore normal petal and stamen development.",
+  "ko": [
+   "UFO"
+  ],
+  "oe": [
+   "UFO"
+  ],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "stamen",
+  "why": "inducible rescue line, not a plain mutant or 35S line"
+ },
+ {
+  "pmid": "11874573",
+  "sentence": "Here we show that the ectopic expression of SUP in the alloplasmic male-sterile tobacco line Nta(rep)S significantly increases the frequency of flowers possessing free stamens, inducing the recovery of a proper structure for whorls 3 and 4.",
+  "ko": [],
+  "oe": [
+   "SUP"
+  ],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "stamen",
+  "why": "tobacco, not Arabidopsis"
+ },
+ {
+  "pmid": "10417388",
+  "sentence": "Analysis of a LEAFY-responsive enhancer in the homeotic gene AGAMOUS indicates that direct interaction of LEAFY with this enhancer is required for its activity in plants.",
+  "regulator": "LFY",
+  "target": "AG",
+  "sign": "+",
+  "why": "sentence is about enhancer activity and binding, not expression of AG with that sign"
+ },
+ {
+  "pmid": "7549481",
+  "sentence": "Both produce flowers with stamens in the third whorl and indeterminate floral meristems; however, ag-4 flowers contain sepals in the fourth whorl, and AG-Met205 produces carpels.",
+  "ko": [
+   "AG"
+  ],
+  "oe": [],
+  "whorls": [
+   3
+  ],
+  "stage": "unspecified",
+  "organ": "stamen",
+  "why": "ag-4 is a weak allele, and AG-Met205 is a different construct"
+ },
+ {
+  "pmid": "7549481",
+  "sentence": "Both produce flowers with stamens in the third whorl and indeterminate floral meristems; however, ag-4 flowers contain sepals in the fourth whorl, and AG-Met205 produces carpels.",
+  "ko": [
+   "AG"
+  ],
+  "oe": [],
+  "whorls": [
+   4
+  ],
+  "stage": "unspecified",
+  "organ": "sepal",
+  "why": "ag-4 is a weak allele"
+ },
+ {
+  "pmid": "12826617",
+  "sentence": "In situ hybridization results argue that AG is not transcribed in the petal region, suggesting that it acts non-cell-autonomously to inhibit second whorl development in ufo mutants.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   2
+  ],
+  "stage": "unspecified",
+  "gene": "AG",
+  "value": 0,
+  "why": "the observation is in ufo mutants, not wild type"
+ },
+ {
+  "pmid": "12956955",
+  "sentence": "These studies show that the SUP gene has discrete upstream promoter elements required for expression in stamen primordia in early stages and in the ovary in later stages.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   3
+  ],
+  "stage": "early",
+  "gene": "SUP",
+  "value": 1,
+  "why": "Sentence describes promoter elements required for expression, not an observation in a plain wild-type plant; it does not state whorls; it implies promoter analysis/reporter constructs."
+ },
+ {
+  "pmid": "12956955",
+  "sentence": "These studies show that the SUP gene has discrete upstream promoter elements required for expression in stamen primordia in early stages and in the ovary in later stages.",
+  "ko": [],
+  "oe": [],
+  "whorls": [
+   4
+  ],
+  "stage": "late",
+  "gene": "SUP",
+  "value": 1,
+  "why": "Sentence describes promoter elements required for expression, not an observation in a plain wild-type plant; it does not state whorls; it implies promoter analysis/reporter constructs."
+ }
+]

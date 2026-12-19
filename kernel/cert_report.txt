@@ -1,0 +1,9 @@
+Lean-checked  required   LUG -| AG   (LUG_AG.cnf)
+Lean-checked  required   SUP -| AP3   (SUP_AP3.cnf)
+Lean-checked  required   UFO -> AP3   (UFO_AP3.cnf)
+Lean-checked  required   AP2 -| AG   (AP2_AG.cnf)
+Lean-checked  required   AP3 -> PI   (AP3_PI.cnf)
+Lean-checked  required   WUS -> AG   (WUS_AG.cnf)
+Lean-checked  required   AG -| AP1   (AG_AP1.cnf)
+controls ok: 18 open interactions are satisfiable both ways
+Lean-checked  no network built from the candidate interactions fits all experiments   (conflict.cnf)

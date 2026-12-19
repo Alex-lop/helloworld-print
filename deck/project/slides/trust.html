@@ -1,0 +1,16 @@
+<section id="trust" data-transition="fade">
+<div class="rail"><p class="label">07 · TRUST</p><p class="dim">HelloWorld("print")</p></div>
+<h2>What you have to trust</h2>
+<div class="rows">
+<div class="rcell"><p class="dim">STEP</p></div><div class="rcell"><p class="dim">DONE BY</p></div><div class="rcell"><p class="dim">HOW IT IS CHECKED</p></div>
+<div class="rcell"><p class="ink">Reading the papers</p></div><div class="rcell"><p class="t">AI agent</p></div><div class="rcell"><p class="ink"><span class="r">Not proved.</span> Every line shows its quote; clashes are flagged.</p></div>
+<div class="rcell"><p class="ink">Turning lines into logic</p></div><div class="rcell"><p class="t">Open code</p></div><div class="rcell"><p class="ink"><span class="r">Trusted.</span> Short enough to read.</p></div>
+<div class="rcell"><p class="ink">Finding every network</p></div><div class="rcell"><p class="t">Solver</p></div><div class="rcell"><p class="ink">Each answer comes with a certificate.</p></div>
+<div class="rcell"><p class="ink">Checking the certificate</p></div><div class="rcell"><p class="t">Lean</p></div><div class="rcell"><p class="ink">Lean’s verified checker confirms it.</p></div>
+</div>
+<div class="cards">
+<div class="card tight"><p class="label">THE READING CHECK</p><p class="ink">128 of 165 findings kept, each matched word for word and passed by a second model.</p></div>
+<div class="card tight"><p class="label">A MODEL ALONE, SAME QUESTIONS</p><p class="ink">Opus: 30 of 30. Sonnet and Haiku called an unproved arrow proved in 4 of 6 runs.</p></div>
+</div>
+<aside>Here is what you have to trust and what you don’t. The agent’s reading is not proved, and I won’t pretend it is. That is why every line carries its quote and why contradictions are flagged instead of hidden. The short program that turns those lines into logic is trusted too, and it is open. Everything after that is checked: the solver’s answer comes with a certificate, and Lean’s verified checker confirms the certificate. I also ran the honest comparison: the same questions to models with no tools. Opus got 30 of 30. Sonnet and Haiku called an unproved arrow proved in 4 of their 6 runs. The point is not that models fail. It is that nothing in an answer says which runs to trust, and a certificate does. About 40 seconds. [The models were handed the problem already turned into logic: 10 questions, 3 runs each, one problem size. Haiku was 29 of 30 and Sonnet 27 of 30; every miss was one extra arrow named as proved. Source: kernel/notools_report.txt.]</aside>
+</section>

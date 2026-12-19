@@ -1,0 +1,264 @@
+survivors 88,320; sample 400
+next experiment: share removed in the worse outcome (survivors if off / if on):
+   50.0%  knock out LFY in w1, read AP1  (exact)   (44,160 / 44,160)
+   48.8%  knock out LFY in w2, read AP1   (45,264 / 43,056)
+    8.3%  overexpress AP3 in w1, read PI   (53,654 / 81,033)
+    6.5%  knock out SUP in w1, read AP3   (82,579 / 41,731)
+    5.8%  knock out LFY in w2, read PI   (73,305 / 83,241)
+    3.8%  knock out LFY in w3, read PI   (71,097 / 85,008)
+    3.3%  knock out AP3 in w2, read PI   (85,449 / 69,993)
+    2.8%  knock out SUP in w1, read PI   (85,891 / 40,627)
+    2.5%  knock out AP3 in w3, read PI   (86,112 / 51,446)
+    1.2%  knock out AG in w4, read PI   (87,216 / 30,470)
+    1.2%  overexpress AP1 in w4, read PI   (87,216 / 43,497)
+    1.0%  knock out PI in w3, read AP3   (25,833 / 87,436)
+outcome already proved for 249 unobserved experiments: {'always on': 122, 'always off': 127, 'no steady state': 0}
+knock out AP1 in w1, read AG: always off
+  knock out AP1 in w2, read AG: always off
+  knock out AP1 in w3, read AP3: always on
+  knock out AP1 in w3, read PI: always on
+  knock out AP1 in w3, read AG: always on
+  knock out AP1 in w4, read AP3: always off
+  knock out AP1 in w4, read PI: always off
+  knock out AP1 in w4, read AG: always on
+  knock out AP3 in w1, read AP1: always on
+  knock out AP3 in w1, read PI: always off
+  knock out AP3 in w1, read AG: always off
+  knock out AP3 in w3, read AP1: always off
+  knock out AP3 in w4, read AP1: always off
+  knock out AP3 in w4, read PI: always off
+  knock out AP3 in w4, read AG: always on
+  knock out PI in w1, read AP1: always on
+  knock out PI in w1, read AP3: always off
+  knock out PI in w1, read AG: always off
+  knock out PI in w3, read AP1: always off
+  knock out PI in w4, read AP1: always off
+  knock out PI in w4, read AP3: always off
+  knock out PI in w4, read AG: always on
+  knock out AG in w1, read AP1: always on
+  knock out AG in w1, read AP3: always off
+  knock out AG in w1, read PI: always off
+  knock out AG in w2, read AP1: always on
+  knock out AG in w2, read AP3: always on
+  knock out AG in w2, read PI: always on
+  knock out AG in w4, read AP1: always on
+  knock out AP2 in w1, read AP1: always off
+  knock out AP2 in w1, read AG: always on
+  knock out AP2 in w2, read AP1: always off
+  knock out AP2 in w3, read AP1: always off
+  knock out AP2 in w3, read AP3: always on
+  knock out AP2 in w3, read PI: always on
+  knock out AP2 in w3, read AG: always on
+  knock out AP2 in w4, read AP1: always off
+  knock out AP2 in w4, read AP3: always off
+  knock out AP2 in w4, read PI: always off
+  knock out AP2 in w4, read AG: always on
+  knock out LFY in w1, read AG: always off
+  knock out LFY in w2, read AG: always off
+  knock out UFO in w1, read AP1: always on
+  knock out UFO in w1, read AP3: always off
+  knock out UFO in w1, read PI: always off
+  knock out UFO in w1, read AG: always off
+  knock out UFO in w2, read AP1: always on
+  knock out UFO in w2, read AG: always off
+  knock out UFO in w3, read AP1: always off
+  knock out UFO in w3, read AP3: always off
+  knock out UFO in w3, read PI: always off
+  knock out UFO in w3, read AG: always on
+  knock out UFO in w4, read AP1: always off
+  knock out UFO in w4, read AP3: always off
+  knock out UFO in w4, read PI: always off
+  knock out UFO in w4, read AG: always on
+  knock out SUP in w3, read AP1: always off
+  knock out SUP in w3, read AP3: always on
+  knock out SUP in w3, read PI: always on
+  knock out SUP in w3, read AG: always on
+  knock out SUP in w4, read AP1: always off
+  knock out LUG in w1, read AP1: always off
+  knock out LUG in w2, read AP1: always off
+  knock out LUG in w2, read AP3: always on
+  knock out LUG in w2, read PI: always on
+  knock out LUG in w3, read AP1: always off
+  knock out LUG in w3, read AP3: always on
+  knock out LUG in w3, read PI: always on
+  knock out LUG in w3, read AG: always on
+  knock out LUG in w4, read AP1: always off
+  knock out LUG in w4, read AP3: always off
+  knock out LUG in w4, read PI: always off
+  knock out LUG in w4, read AG: always on
+  knock out WUS in w1, read AP1: always on
+  knock out WUS in w1, read AP3: always off
+  knock out WUS in w1, read PI: always off
+  knock out WUS in w1, read AG: always off
+  knock out WUS in w2, read AP1: always on
+  knock out WUS in w2, read AP3: always on
+  knock out WUS in w2, read PI: always on
+  knock out WUS in w2, read AG: always off
+  knock out WUS in w3, read AP1: always on
+  knock out WUS in w3, read AG: always off
+  knock out WUS in w4, read AP1: always on
+  knock out WUS in w4, read AP3: always off
+  knock out WUS in w4, read PI: always off
+  knock out WUS in w4, read AG: always off
+  knock out SEP in w1, read AP1: always on
+  knock out SEP in w1, read AP3: always off
+  knock out SEP in w1, read PI: always off
+  knock out SEP in w1, read AG: always off
+  knock out SEP in w2, read AP1: always on
+  knock out SEP in w2, read AP3: always on
+  knock out SEP in w2, read PI: always on
+  knock out SEP in w2, read AG: always off
+  knock out SEP in w3, read AP1: always off
+  knock out SEP in w3, read AP3: always on
+  knock out SEP in w3, read PI: always on
+  knock out SEP in w3, read AG: always on
+  knock out SEP in w4, read AP1: always off
+  knock out SEP in w4, read AP3: always off
+  knock out SEP in w4, read PI: always off
+  knock out SEP in w4, read AG: always on
+  overexpress AP1 in w1, read AP3: always off
+  overexpress AP1 in w1, read PI: always off
+  overexpress AP1 in w1, read AG: always off
+  overexpress AP1 in w2, read AP3: always on
+  overexpress AP1 in w2, read PI: always on
+  overexpress AP1 in w2, read AG: always off
+  overexpress AP1 in w3, read AP3: always on
+  overexpress AP1 in w3, read PI: always on
+  overexpress AP1 in w3, read AG: always on
+  overexpress AP1 in w4, read AG: always on
+  overexpress AP3 in w1, read AP1: always on
+  overexpress AP3 in w1, read AG: always off
+  overexpress AP3 in w2, read AP1: always on
+  overexpress AP3 in w2, read PI: always on
+  overexpress AP3 in w2, read AG: always off
+  overexpress AP3 in w3, read AP1: always off
+  overexpress AP3 in w3, read PI: always on
+  overexpress AP3 in w3, read AG: always on
+  overexpress AP3 in w4, read AP1: always off
+  overexpress PI in w1, read AP1: always on
+  overexpress PI in w1, read AG: always off
+  overexpress PI in w2, read AP1: always on
+  overexpress PI in w2, read AP3: always on
+  overexpress PI in w2, read AG: always off
+  overexpress PI in w3, read AP1: always off
+  overexpress PI in w3, read AP3: always on
+  overexpress PI in w3, read AG: always on
+  overexpress PI in w4, read AP1: always off
+  overexpress PI in w4, read AP3: always off
+  overexpress PI in w4, read AG: always on
+  overexpress AG in w1, read AP1: always off
+  overexpress AG in w2, read AP1: always off
+  overexpress AG in w2, read AP3: always on
+  overexpress AG in w2, read PI: always on
+  overexpress AG in w3, read AP1: always off
+  overexpress AG in w3, read AP3: always on
+  overexpress AG in w3, read PI: always on
+  overexpress AG in w4, read AP1: always off
+  overexpress AG in w4, read AP3: always off
+  overexpress AG in w4, read PI: always off
+  overexpress AP2 in w1, read AP1: always on
+  overexpress AP2 in w1, read AP3: always off
+  overexpress AP2 in w1, read PI: always off
+  overexpress AP2 in w1, read AG: always off
+  overexpress AP2 in w2, read AP1: always on
+  overexpress AP2 in w2, read AP3: always on
+  overexpress AP2 in w2, read PI: always on
+  overexpress AP2 in w2, read AG: always off
+  overexpress AP2 in w3, read AP1: always off
+  overexpress AP2 in w3, read AP3: always on
+  overexpress AP2 in w3, read PI: always on
+  overexpress AP2 in w3, read AG: always on
+  overexpress AP2 in w4, read AP1: always off
+  overexpress AP2 in w4, read AP3: always off
+  overexpress AP2 in w4, read PI: always off
+  overexpress AP2 in w4, read AG: always on
+  overexpress LFY in w1, read AP1: always on
+  overexpress LFY in w1, read AP3: always off
+  overexpress LFY in w1, read PI: always off
+  overexpress LFY in w1, read AG: always off
+  overexpress LFY in w2, read AP1: always on
+  overexpress LFY in w2, read AP3: always on
+  overexpress LFY in w2, read PI: always on
+  overexpress LFY in w2, read AG: always off
+  overexpress LFY in w3, read AP1: always off
+  overexpress LFY in w3, read AP3: always on
+  overexpress LFY in w3, read PI: always on
+  overexpress LFY in w3, read AG: always on
+  overexpress LFY in w4, read AP1: always off
+  overexpress LFY in w4, read AP3: always off
+  overexpress LFY in w4, read PI: always off
+  overexpress LFY in w4, read AG: always on
+  overexpress UFO in w1, read AP1: always on
+  overexpress UFO in w1, read AG: always off
+  overexpress UFO in w2, read AP1: always on
+  overexpress UFO in w2, read AP3: always on
+  overexpress UFO in w2, read PI: always on
+  overexpress UFO in w2, read AG: always off
+  overexpress UFO in w3, read AP1: always off
+  overexpress UFO in w3, read AP3: always on
+  overexpress UFO in w3, read PI: always on
+  overexpress UFO in w3, read AG: always on
+  overexpress UFO in w4, read AP1: always off
+  overexpress UFO in w4, read AP3: always on
+  overexpress UFO in w4, read PI: always on
+  overexpress UFO in w4, read AG: always on
+  overexpress SUP in w1, read AP1: always on
+  overexpress SUP in w1, read AP3: always off
+  overexpress SUP in w1, read PI: always off
+  overexpress SUP in w1, read AG: always off
+  overexpress SUP in w2, read AP1: always on
+  overexpress SUP in w2, read AG: always off
+  overexpress SUP in w3, read AP1: always off
+  overexpress SUP in w3, read AP3: always on
+  overexpress SUP in w3, read PI: always on
+  overexpress SUP in w3, read AG: always on
+  overexpress SUP in w4, read AP1: always off
+  overexpress SUP in w4, read AP3: always off
+  overexpress SUP in w4, read PI: always off
+  overexpress SUP in w4, read AG: always on
+  overexpress LUG in w1, read AP1: always on
+  overexpress LUG in w1, read AP3: always off
+  overexpress LUG in w1, read PI: always off
+  overexpress LUG in w1, read AG: always off
+  overexpress LUG in w2, read AP1: always on
+  overexpress LUG in w2, read AP3: always on
+  overexpress LUG in w2, read PI: always on
+  overexpress LUG in w2, read AG: always off
+  overexpress LUG in w3, read AP1: always off
+  overexpress LUG in w3, read AP3: always on
+  overexpress LUG in w3, read PI: always on
+  overexpress LUG in w3, read AG: always on
+  overexpress LUG in w4, read AP1: always off
+  overexpress LUG in w4, read AP3: always off
+  overexpress LUG in w4, read PI: always off
+  overexpress LUG in w4, read AG: always on
+  overexpress WUS in w1, read AP1: always off
+  overexpress WUS in w1, read AG: always on
+  overexpress WUS in w2, read AP1: always off
+  overexpress WUS in w2, read AP3: always on
+  overexpress WUS in w2, read PI: always on
+  overexpress WUS in w2, read AG: always on
+  overexpress WUS in w3, read AP1: always off
+  overexpress WUS in w3, read AP3: always on
+  overexpress WUS in w3, read PI: always on
+  overexpress WUS in w3, read AG: always on
+  overexpress WUS in w4, read AP1: always off
+  overexpress WUS in w4, read AP3: always off
+  overexpress WUS in w4, read PI: always off
+  overexpress WUS in w4, read AG: always on
+  overexpress SEP in w1, read AP1: always on
+  overexpress SEP in w1, read AP3: always off
+  overexpress SEP in w1, read PI: always off
+  overexpress SEP in w1, read AG: always off
+  overexpress SEP in w2, read AP1: always on
+  overexpress SEP in w2, read AP3: always on
+  overexpress SEP in w2, read PI: always on
+  overexpress SEP in w2, read AG: always off
+  overexpress SEP in w3, read AP1: always off
+  overexpress SEP in w3, read AP3: always on
+  overexpress SEP in w3, read PI: always on
+  overexpress SEP in w3, read AG: always on
+  overexpress SEP in w4, read AP1: always off
+  overexpress SEP in w4, read AP3: always off
+  overexpress SEP in w4, read PI: always off
+  overexpress SEP in w4, read AG: always on
