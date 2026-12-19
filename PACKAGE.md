@@ -28,7 +28,9 @@ possible early. Then stop and wait; Alex or the coordinator will say "final" ton
    `PACKAGE.md`) to `docs/briefs/`. Fix what the move breaks: links in `README.md`, the
    root `index.html` redirect.
 3. `docs/pitch.mp4`: `video/pitch.mp4` if it exists, otherwise `video/film.mp4` (2:34, the
-   baseline). Assert it is an MP4 of 3:00 or less.
+   baseline). **Copy it from the working folder, not from the clone,** and add it in the clone:
+   the final video may not be committed, and should not have to be. Same for the slides.
+   Assert it is an MP4 of 3:00 or less and print its length.
 4. `docs/slides.pptx`: `deck/slides.pptx` if it exists. Otherwise the baseline: one slide per
    page of the current deck (`deck/project/slides/*.html`, rendered to an image with headless
    Chrome), each with its title as real text. Baseline numbers for LabLoop are stale; say so
@@ -54,4 +56,6 @@ possible early. Then stop and wait; Alex or the coordinator will say "final" ton
 - `loop/run.py` imports LabLoop from `../LabLoop`, which is outside the repo, so that script
   cannot run from the zip. Whether LabLoop's code is copied into `src/labloop/` is the two
   teammates' decision. Until they say, leave it out and name it under "what is a placeholder".
+- Do not run any `gen.py` inside the clone: they read `../LabLoop`, which is not there. The
+  film and site still play, because their pages read only their own `data.js`.
 - The zip's size limit is unknown. `.git` is 56 MB. Report the size; do not rewrite history.
