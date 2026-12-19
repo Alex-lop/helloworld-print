@@ -10,9 +10,12 @@
 <title>Pitch cards</title>
 <link rel="stylesheet" href="fonts/local.css">
 <style>
+  /* LabLoop's palette, shared with the website the body is recorded from and with
+     pitch/slides.pptx. The film's red and blue stay in the dark opening, which is the only
+     part of the pitch cut from the film; everything after the cut to light uses these. */
   :root {
-    --ground: #fbfbf9; --ink: #14161a; --soft: #4a5260; --dim: #878f9c; --line: #e2e1dc;
-    --red: #f0503c; --blue: #4c8dff;
+    --ground: #efeee6; --paper: #fafaf5; --ink: #141811; --soft: #4a5042; --dim: #7b8071;
+    --line: #dcdacd; --flag: #b4541f; --forest: #2c3b1e;
     --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
     --disp: 'Space Grotesk', system-ui, sans-serif;
   }
@@ -24,7 +27,7 @@
   /* same lockup and hairline as the film's chrome, so the cut reads as one piece */
   .lockup { position: absolute; left: 60px; top: 34px; font: 600 22px var(--mono); }
   .lockup .x { color: var(--dim); font-weight: 400; padding: 0 10px; }
-  .lockup .hw { color: var(--red); } .lockup .ll { color: var(--blue); }
+  .lockup .hw { color: var(--flag); } .lockup .ll { color: var(--forest); }
   .rule { position: absolute; left: 60px; top: 76px; width: 1800px; height: 1px; background: var(--line); }
   .mark { position: absolute; right: 60px; top: 34px; font: 400 15px var(--mono);
           letter-spacing: 2.4px; color: var(--dim); }
@@ -40,7 +43,7 @@
   .sub { font: 400 30px var(--mono); color: var(--soft); margin-top: 28px; line-height: 1.5; }
   .lab { font: 400 15px var(--mono); letter-spacing: 2.4px; color: var(--dim);
          text-transform: uppercase; margin-bottom: 22px; }
-  .red { color: var(--red); } .blue { color: var(--blue); } .dim { color: var(--dim); }
+  .flag { color: var(--flag); } .forest { color: var(--forest); } .dim { color: var(--dim); }
   .tag { align-self: flex-start; font: 400 15px var(--mono); letter-spacing: 2.4px;
          color: var(--soft); border: 1px solid var(--line); padding: 7px 14px; margin-top: 30px; }
   /* the end card carries the lockup full size, so the small one would only repeat it */
@@ -65,7 +68,7 @@ const F = window.FILM, P = F.pub, R = F.replay;
 
 /* read → prove → plan → run → learn, with the one arrow back */
 function loopSvg(backArrow) {
-  const st = [['READ', 'red'], ['PROVE', 'red'], ['PLAN', 'blue'], ['RUN', 'blue'], ['LEARN', 'dim']];
+  const st = [['READ', 'flag'], ['PROVE', 'flag'], ['PLAN', 'forest'], ['RUN', 'forest'], ['LEARN', 'dim']];
   // inset far enough that the end stations' centred text cannot run off either edge
   const W = 1800, x0 = 112, gap = (W - 2 * x0) / (st.length - 1);
   const box = st.map(([s, c], i) => {
@@ -79,7 +82,7 @@ function loopSvg(backArrow) {
   return `<svg width="${W}" height="280" viewBox="0 0 ${W} 280">
     <style>
       .st { font: 600 42px var(--mono); fill: var(--ink); }
-      .st.red { fill: var(--red); } .st.blue { fill: var(--blue); } .st.dim { fill: var(--dim); }
+      .st.flag { fill: var(--flag); } .st.forest { fill: var(--forest); } .st.dim { fill: var(--dim); }
       .arr { stroke: var(--line); stroke-width: 2; fill: none; }
       .arr.back { stroke: var(--soft); stroke-dasharray: 6 5; }
     </style>${box}${back}</svg>`;
@@ -96,7 +99,8 @@ function replaySvg() {
   const laps = [0, 5, 10, 15, 20].map(i =>
     `<text x="${X(i)}" y="${h - pad.b + 40}" text-anchor="middle" class="tick">${i}</text>`).join('');
   // the whole point of the card: where the loop's order finishes, and where random still is
-  const done = R.kernel_laps, kx = X(done);
+  // the curve is ONE run; the figure said out loud is the median over solver seeds
+  const done = R.shown, kx = X(done);
   // a legend to the right of the plot, so no label can sit on a curve
   const key = (y, cls, col, label, sub) => `
     <path d="M${w - pad.r + 40} ${y} h56" class="${cls}"/>
@@ -106,34 +110,34 @@ function replaySvg() {
     <style>
       .ax { stroke: var(--line); stroke-width: 1; }
       .tick { font: 400 22px var(--mono); fill: var(--dim); }
-      .k { stroke: var(--red); stroke-width: 3.5; fill: none; }
+      .k { stroke: var(--flag); stroke-width: 3.5; fill: none; }
       .r { stroke: var(--dim); stroke-width: 2.5; fill: none; stroke-dasharray: 7 6; }
       .key { font: 600 27px var(--mono); }
       .keysub { font: 400 22px var(--mono); fill: var(--dim); }
-      .mark { stroke: var(--red); stroke-width: 1.5; stroke-dasharray: 4 5; }
+      .mark { stroke: var(--flag); stroke-width: 1.5; stroke-dasharray: 4 5; }
     </style>
     ${grid}${laps}
     <text x="0" y="0" class="tick" transform="translate(${pad.l - 74} ${Y(3.5)}) rotate(-90)"
       text-anchor="middle">interactions proved</text>
     <text x="${X(n / 2)}" y="${h - 18}" text-anchor="middle" class="tick">laps — one published result each</text>
     <path d="M${kx} ${Y(7)} V${Y(0)}" class="mark"/>
-    <text x="${kx}" y="${Y(0) + 40}" text-anchor="middle" class="key" fill="var(--red)">${done}</text>
+    <text x="${kx}" y="${Y(0) + 40}" text-anchor="middle" class="key" fill="var(--flag)">${done}</text>
     <path d="${path(R.random_curve)}" class="r"/>
     <path d="${path(R.kernel_curve)}" class="k"/>
-    ${key(Y(6.1), 'k', 'var(--red)', "the loop's order", `all ${R.proved} after ${done}`)}
-    ${key(Y(3.4), 'r', 'var(--soft)', 'random', `median ${R.random_median}, ${R.random_seeds || 20} seeds`)}
+    ${key(Y(6.3), 'k', 'var(--flag)', "the loop's order", `one run — all ${R.proved} after ${done}`)}
+    ${key(Y(3.4), 'r', 'var(--soft)', 'random', `mean of ${R.random_of}, median ${R.random_median}`)}
   </svg>`;
 }
 
 /* One card per spoken line. `cap` is that line, verbatim from pitch/script.md. */
 const CARDS = [
   { mark: 'what is new',
-    html: `<div class="lab">what is new</div><div class="big red">CHOOSE</div>
+    html: `<div class="lab">what is new</div><div class="big flag">CHOOSE</div>
            <div class="sub">one agent picks the experiment that splits the surviving networks most evenly</div>`,
     cap: "What's new: one agent chooses the next experiment." },
   { mark: 'what is new',
-    html: `<div class="lab">what is new</div><div class="big"><span class="red">CHOOSE</span>
-           <span class="dim">→</span> <span class="red">PROVE</span></div>
+    html: `<div class="lab">what is new</div><div class="big"><span class="flag">CHOOSE</span>
+           <span class="dim">→</span> <span class="flag">PROVE</span></div>
            <div class="sub">a solver keeps every network the results still allow, and Lean checks what is forced</div>`,
     cap: 'Another proves what the results force.' },
   { mark: 'what is new', html: loopSvg(true), cap: 'Each result sharpens the next choice.' },
@@ -147,12 +151,15 @@ const CARDS = [
            <div class="tag">REPLAYED · real results, resealed and revealed one by one</div>`,
     cap: 'We replayed the 20 published results, one at a time.' },
   { mark: 'replayed',
-    html: `<div class="lab">laps until all ${R.proved} interactions are proved</div>
-           <div class="huge"><span class="red">${R.kernel_laps}</span>
+    html: `<div class="lab">results needed to prove all ${R.proved} — median</div>
+           <div class="huge"><span class="flag">${R.median}</span>
              <span class="dim" style="font-size:96px"> vs </span>
              <span class="dim">${R.random_median}</span></div>
-           <div class="sub">the loop's order against picking at random — median of ${R.random_seeds || 20} seeds</div>`,
-    cap: `Our order proved all ${R.proved} after ${R.kernel_laps} results. Random took ${R.random_median}.` },
+           <div class="sub">${R.seeds} solver seeds, ${R.lo} to ${R.hi}
+             <span class="dim">·</span> random over ${R.random_of} orders,
+             ${R.random_beat} of them as fast or faster</div>`,
+    cap: `Our order proved all ${R.proved} after a median of ${R.median} results. `
+       + `Random took ${R.random_median}.` },
   { mark: 'why ai',
     html: `<div class="lab">why ai</div><div class="big">MODEL<span class="dim">:</span> READS</div>
            <div class="sub">300 abstracts into facts, each keeping the sentence it came from, word for word</div>`,
@@ -174,7 +181,7 @@ const CARDS = [
   { mark: 'labloop · chemistry',
     html: `<div class="lab">labloop, on chemistry — reached within 5% of the optimum, 20 seeds</div>
            <table>
-             <tr><td class="blue">labloop</td><td class="n blue">${P.hit}</td></tr>
+             <tr><td class="forest">labloop</td><td class="n forest">${P.hit}</td></tr>
              <tr><td>greedy</td><td class="n">${P.greedy_hit}</td></tr>
              <tr><td class="dim">random</td><td class="n dim">${P.random_hit}</td></tr>
            </table>
@@ -182,13 +189,13 @@ const CARDS = [
     cap: 'LabLoop, the other half, already runs on chemistry.' },
   { mark: 'labloop · chemistry',
     html: `<div class="lab">the whole condition space</div>
-           <div class="huge blue">${P.conditions.toLocaleString()}</div>
+           <div class="huge forest">${P.conditions.toLocaleString()}</div>
            <div class="sub">reactions in the screen — a full factorial run of every one</div>`,
     cap: 'It gets within 5% of the best of 3,955 reactions' },
   { mark: 'labloop · chemistry',
     html: `<div class="lab">experiments actually run</div>
            <div class="huge"><span class="dim">${P.conditions.toLocaleString()}</span>
-             <span class="dim" style="font-size:120px"> → </span><span class="blue">${P.median}</span></div>
+             <span class="dim" style="font-size:120px"> → </span><span class="forest">${P.median}</span></div>
            <div class="sub">median to target, ${P.hit} seeds · ${P.asof}</div>`,
     cap: 'in a median of 28 experiments.' },
   { mark: 'limits',
@@ -204,7 +211,7 @@ const CARDS = [
     cap: "Next, a plant lab's own papers, and its real results." },
   { mark: '', bare: true,
     html: `<div style="font: 600 72px var(--mono); letter-spacing:-1px">
-             <span class="red">HelloWorld("print")</span><span class="dim" style="font-weight:400"> × </span><span class="blue">LabLoop</span></div>
+             <span class="flag">HelloWorld("print")</span><span class="dim" style="font-weight:400"> × </span><span class="forest">LabLoop</span></div>
            <div class="sub mono" style="font-size:34px">${F.end.repo}</div>
            <div class="sub" style="margin-top:64px">[TEAM NAMES]</div>
            <div class="sub mono" style="color:var(--soft)">read → prove → plan → run → learn<br>

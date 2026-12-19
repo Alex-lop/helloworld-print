@@ -9,6 +9,7 @@ instead of reaching a frame. Nothing here solves or re-plans: `loop/run.py` did 
 import json
 import pathlib
 import re
+import statistics
 
 HERE = pathlib.Path(__file__).resolve().parent
 K = HERE.parent / "kernel"
@@ -184,30 +185,42 @@ pub = {"conditions": 3955, "median": 28, "hit": "20/20", "best": "99.3 +/- 1.4",
        "asof": "19 Dec 2026", "src": "demo/labloop_results_2026-12-19.md"}
 
 # ------------------------------------------- the replay: the 20 published results, one at a time
-# loop/replay.json when the replay session writes it; until then the printed report it already
-# produced. Both carry the same two figures, so the cards can be built before the JSON lands.
-if (LOOP / "replay.json").exists():
-    rp = load(LOOP / "replay.json")
-    replay = {"results": rp["results"], "proved": rp["proved"], "kernel_laps": rp["kernel_laps"],
-              "random_median": rp["random_median"], "kernel_curve": rp["kernel_curve"],
-              "random_curve": rp["random_curve"], "src": "loop/replay.json"}
-else:
-    RP = text(LOOP / "replay_report.txt")
-    grab = lambda pat: re.search(pat, RP)
-    k = grab(r"kernel picks: all (\d+) proved after (\d+) laps")
-    r = grab(r"random order, (\d+) seeds: all (\d+) proved after (\d+) laps \(median\)")
-    curves = re.findall(r"proved after each lap(?:, mean)?: \[([^\]]+)\]", RP)
-    want(k and r and len(curves) == 2, "replay_report.txt no longer has the two orders and two curves")
-    want(k.group(1) == r.group(2) == "7", "the replay no longer proves 7 interactions")
-    replay = {"results": 20, "proved": 7, "kernel_laps": int(k.group(2)),
-              "random_median": int(r.group(3)), "random_seeds": int(r.group(1)),
-              "kernel_curve": [float(v) for v in curves[0].split(",")],
-              "random_curve": [float(v) for v in curves[1].split(",")],
-              "src": "loop/replay_report.txt"}
-want(replay["kernel_laps"] < replay["random_median"],
-     "the replay no longer shows the kernel's order beating random — the 1:58 card's claim is gone")
-want(len(replay["kernel_curve"]) == len(replay["random_curve"]) == 21,
+# The kernel's lap count moves with which networks the solver happens to list first: one run
+# gives 10, another 12, six solver seeds give [10, 16, 10, 9, 14, 17]. replay.json's own
+# caveats say to quote the spread, not one run, so the headline figure here is the MEDIAN over
+# those seeds and the single run is only ever labelled as one run.
+rp = load(LOOP / "replay.json")
+RPT = text(LOOP / "replay_report.txt")
+k, r = rp["kernel"], rp["random"]
+want(len(rp["proved_at_end"]) == 7 and rp["results"] == 20,
+     "the replay no longer proves 7 interactions from 20 results")
+want(sorted(k["laps_to_all_per_solver_seed"]) and
+     k["laps_to_all_median_over_seeds"] == statistics.median(k["laps_to_all_per_solver_seed"]),
+     "replay.json's median over solver seeds does not match its own per-seed laps")
+want(k["laps_to_all"] in k["laps_to_all_per_solver_seed"],
+     "the run shown is not one of the per-seed runs")
+want(len(k["proved_per_lap"]) == len(r["mean_proved_per_lap"]) == 21,
      "the replay curves are no longer 21 points (lap 0 to 20)")
+want(k["proved_per_lap"][-1] == 7 and r["mean_proved_per_lap"][-1] == 7.0,
+     "the replay curves no longer both end at 7")
+replay = {
+    "results": rp["results"], "proved": len(rp["proved_at_end"]),
+    "median": k["laps_to_all_median_over_seeds"],          # the figure to say out loud
+    "seeds": len(k["laps_to_all_per_solver_seed"]),
+    "lo": min(k["laps_to_all_per_solver_seed"]), "hi": max(k["laps_to_all_per_solver_seed"]),
+    "shown": k["laps_to_all"],                             # the one run the curve draws
+    "kernel_curve": k["proved_per_lap"],
+    "random_median": r["laps_to_all_median"], "random_of": r["of"],
+    "random_curve": r["mean_proved_per_lap"],
+    "random_beat": r["matched_or_beat_kernel_median"],
+    "zero_score_laps": k["zero_score_laps"],
+    "src": "loop/replay.json",
+}
+want(replay["median"] < replay["random_median"],
+     "the kernel's median no longer beats random's — the 1:58 line's claim is gone")
+want("Quote the spread, not one run" in RPT,
+     "replay_report.txt dropped its own instruction to quote the spread — re-read the caveats "
+     "before the cards keep quoting a median")
 
 # ------------------------------------------------------------------ scene 3: one real abstract
 by_pmid = abstracts  # abstracts.json is keyed by PMID
