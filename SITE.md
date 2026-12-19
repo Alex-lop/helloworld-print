@@ -47,7 +47,7 @@ it does now and put the loop around it. Live at https://alex-lop.github.io/hello
 Steps 1 to 7 play from a cold open, the strip follows them, the mode switch works, `gen.py`
 passes, and the live page shows it.
 
-## Round 2 (3:50 PM, from the coordinator session)
+## Round 2 (3:43 PM, from the coordinator session)
 
 Alex wants the site to carry more of his teammate's work. Part A can start now. Part B waits
 for a file another session is writing.

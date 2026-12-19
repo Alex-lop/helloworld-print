@@ -1,4 +1,4 @@
-# Packaging brief: the zip the judges score (written 4:45 PM, 19 Dec, by the coordinator session)
+# Packaging brief: the zip the judges score (written 3:55 PM, 19 Dec, by the coordinator session)
 
 Read `JUDGING.md` first (the rules, digested). The upload is due 11:59 PM tonight; without a
 video in `docs/` the project is disqualified, and each other missing item costs 3 points.
