@@ -45,7 +45,7 @@ arrow backed by data. A rediscovery, which is the validation.
 
 ## One loop with LabLoop
 
-This repo is the reading-and-proving half of a two-team project.
+This project has two halves, built by the two of us. HelloWorld("print") reads and proves.
 [LabLoop](https://github.com/victornguyen7/LabLoop) is the planning-and-running half: it
 picks the next batch of experiments, prints a bench plan with controls, and keeps the record.
 
@@ -95,9 +95,9 @@ What the two halves share is that each step leaves something a person can check:
 
 ## See it
 
-- **Demo:** [alex-lop.github.io/helloworld-print/demo](https://alex-lop.github.io/helloworld-print/demo/), or open `demo/index.html` in a browser. Five steps, no server, works offline.
-- **Slides:** source in `deck/project/`. [`deck/sheet.png`](deck/sheet.png) shows every slide on one page.
-- **Video:** the shot list is [`VIDEO.md`](VIDEO.md). The film goes in `video/` once it is cut.
+- **The 3-minute pitch and the slides** are in `docs/` of the submitted zip (`pitch.mp4`, `slides.pptx`).
+- **Demo:** [alex-lop.github.io/helloworld-print/demo](https://alex-lop.github.io/helloworld-print/demo/), or open `demo/index.html` in a browser. Seven steps, one button, no server, works offline.
+- **The replay:** `loop/replay_report.txt`. The 20 published results, sealed and revealed one at a time: the loop's order proves all 7 interactions after a median of 11.5 results (9 to 17 over 12 runs), a random order after 19, and the list as written after all 20.
 
 ## Honest limits
 
@@ -134,6 +134,45 @@ cd kernel
 
 `kernel.py` with no arguments runs the two-gene demo: X and Y, three possible wirings, two
 experiments, one wiring left. The flower case is the same thing at 25 candidate arrows.
+
+## Team
+
+Two people, one project, Track T02 AI for Science.
+
+- Alex Lopez: HelloWorld("print"), the reading and proving half (this repository).
+- The author of [LabLoop](https://github.com/victornguyen7/LabLoop): the planning and running half.
+
+## Built before the event
+
+Nothing in this repository. Its first file was created at 9:24 AM on Saturday 19 December,
+after building opened at 9:00 AM, and the commit history covers that day. LabLoop's first
+commit is the same morning. What existed before is the open-source software and the
+published data listed under Credits.
+
+## AI tools used
+
+- **Claude Code** (Anthropic's coding agent) wrote most of the code and the briefs in this
+  repository, under our direction; the `*.md` briefs at the top level are what we gave it.
+- **Inside the product,** the paper reader calls Claude models through the `claude` command
+  line: one model extracts each finding from an abstract and a second checks it against the
+  abstract's own sentence (`kernel/reader.py`). The no-tools comparison in
+  `kernel/notools_test.py` asks Claude Opus, Sonnet and Haiku the formalised problem directly.
+- **No model decides what is proved.** That is Z3, CaDiCaL and Lean. LabLoop uses no language
+  model: its picker is a Gaussian process.
+
+## Credits and licences
+
+- [Z3](https://github.com/Z3Prover/z3) (Microsoft Research, MIT licence): the solver.
+- [CaDiCaL](https://github.com/arminbiere/cadical) (Armin Biere, MIT licence): produces the LRAT proofs.
+- [Lean 4](https://github.com/leanprover/lean4) (Apache 2.0) and its verified LRAT checker,
+  `Std.Tactic.BVDecide.LRAT`: checks every certificate.
+- Abstracts are from [PubMed](https://pubmed.ncbi.nlm.nih.gov/) (U.S. National Library of
+  Medicine). Each fact keeps its PMID; copyright in an abstract stays with its publisher.
+- The published network we score against: Espinosa-Soto, Padilla-Longoria and
+  Alvarez-Buylla, *Plant Cell* 2004, PMID 15486106 (`kernel/published_2004.json`).
+- [LabLoop](https://github.com/victornguyen7/LabLoop) and the reaction datasets it replays
+  are credited in its own README.
+- Python libraries: `z3-solver`, `numpy`, `pandas`, `scikit-learn`, `scipy` (see `requirements.txt`).
 
 ## Layout
 
