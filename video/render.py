@@ -55,12 +55,13 @@ def serve():
     return srv, port
 
 
-def chrome(url, extra=()):
+def chrome(url, extra=(), capture=False):
+    """capture=True keeps stdout, for --dump-dom; otherwise Chrome's noise is discarded."""
     return subprocess.Popen(
         [CHROME, "--headless=new", "--window-size=1920,1080", "--force-device-scale-factor=1",
          "--hide-scrollbars", "--disable-gpu", "--no-first-run", "--user-data-dir=" + str(HERE / ".chrome"),
          *extra, url],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        stdout=subprocess.PIPE if capture else subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def main():

@@ -219,7 +219,16 @@ const CARDS = [
     cap: 'All built this weekend.' },
 ];
 
-const i = Math.max(0, Math.min(CARDS.length - 1, parseInt(new URLSearchParams(location.search).get('card') || '0', 10)));
+const qs = new URLSearchParams(location.search);
+// ?captions=1 dumps every caption as JSON, so cards.py can check them against the script
+// lines they are meant to repeat. A card's caption is burned in; if it drifts from what
+// Alex reads aloud, the screen contradicts the voice and nothing else would catch it.
+if (qs.has('captions')) {
+  document.body.textContent = JSON.stringify(CARDS.map(c => c.cap));
+  document.body.style.cssText = 'background:#fff;color:#000;font:12px monospace';
+  throw new Error('captions dumped');
+}
+const i = Math.max(0, Math.min(CARDS.length - 1, parseInt(qs.get('card') || '0', 10)));
 const c = CARDS[i];
 document.getElementById('stage').innerHTML = c.html;
 document.getElementById('cap').textContent = c.cap;
