@@ -1,0 +1,7 @@
+20 published results sealed; 7 interactions are proved once all are revealed   [2 s]
+kernel picks: all 7 proved after 12 laps   [130 s]
+  order: WT w1 > lug w1 > WT w2 > ap2 w2 > 35S::AP3 35S::PI w1 > 35S::AP3 35S::PI w2 > WT w3 > ag w3 > WT w4 > 35S::AP3 w4 > 35S::AP3 35S::PI w3 > sup w4 > 35S::AP3 35S::PI w4 > ap3 w2 > ap3 w3 > lug w2 > pi w2 > pi w3 > sup w1 > sup w2
+  proved after each lap: [0, 0, 0, 0, 0, 1, 2, 4, 4, 4, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7]
+random order, 20 seeds: all 7 proved after 19 laps (median), best 10, worst 20   [147 s]
+  proved after each lap, mean: [0.0, 0.0, 0.6, 0.9, 1.3, 1.7, 2.0, 2.4, 2.8, 3.1, 3.4, 3.6, 4.0, 4.3, 4.6, 4.8, 5.3, 5.5, 5.8, 6.3, 7.0]
+  seeds where random was as fast as the kernel or faster: 2 of 20
