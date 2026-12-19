@@ -96,11 +96,11 @@ function replaySvg() {
   const path = c => c.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
   const grid = [0, 7].map(v => `<path d="M${pad.l} ${Y(v)} H${w - pad.r}" class="ax"/>
       <text x="${pad.l - 20}" y="${Y(v) + 9}" text-anchor="end" class="tick">${v}</text>`).join('');
-  const laps = [0, 5, 10, 15, 20].map(i =>
-    `<text x="${X(i)}" y="${h - pad.b + 40}" text-anchor="middle" class="tick">${i}</text>`).join('');
-  // the whole point of the card: where the loop's order finishes, and where random still is
-  // the curve is ONE run; the figure said out loud is the median over solver seeds
+  // the curve is ONE run; the figure said out loud is the median over all of them
   const done = R.shown, kx = X(done);
+  // the marker carries its own lap number, so drop any axis tick it would sit on top of
+  const laps = [0, 5, 10, 15, 20].filter(i => Math.abs(i - done) > 1.6).map(i =>
+    `<text x="${X(i)}" y="${h - pad.b + 40}" text-anchor="middle" class="tick">${i}</text>`).join('');
   // a legend to the right of the plot, so no label can sit on a curve
   const key = (y, cls, col, label, sub) => `
     <path d="M${w - pad.r + 40} ${y} h56" class="${cls}"/>
@@ -124,7 +124,7 @@ function replaySvg() {
     <text x="${kx}" y="${Y(0) + 40}" text-anchor="middle" class="key" fill="var(--flag)">${done}</text>
     <path d="${path(R.random_curve)}" class="r"/>
     <path d="${path(R.kernel_curve)}" class="k"/>
-    ${key(Y(6.3), 'k', 'var(--flag)', "the loop's order", `one run — all ${R.proved} after ${done}`)}
+    ${key(Y(6.3), 'k', 'var(--flag)', "the loop's order", `one run, all ${R.proved} at lap ${done}`)}
     ${key(Y(3.4), 'r', 'var(--soft)', 'random', `mean of ${R.random_of}, median ${R.random_median}`)}
   </svg>`;
 }
@@ -155,10 +155,10 @@ const CARDS = [
            <div class="huge"><span class="flag">${R.median}</span>
              <span class="dim" style="font-size:96px"> vs </span>
              <span class="dim">${R.random_median}</span></div>
-           <div class="sub">${R.seeds} solver seeds, ${R.lo} to ${R.hi}
-             <span class="dim">·</span> random over ${R.random_of} orders,
-             ${R.random_beat} of them as fast or faster</div>`,
-    cap: `Our order proved all ${R.proved} after a median of ${R.median} results. `
+           <div class="sub">median of ${R.runs} runs, ${R.lo} to ${R.hi}
+             <span class="dim">·</span> random: median of ${R.random_of} orders,
+             ${R.random_beat} as fast or faster</div>`,
+    cap: `Our order proved all ${R.proved} in about ${Math.ceil(R.median)} results. `
        + `Random took ${R.random_median}.` },
   { mark: 'why ai',
     html: `<div class="lab">why ai</div><div class="big">MODEL<span class="dim">:</span> READS</div>

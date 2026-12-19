@@ -185,39 +185,42 @@ pub = {"conditions": 3955, "median": 28, "hit": "20/20", "best": "99.3 +/- 1.4",
        "asof": "19 Dec 2026", "src": "demo/labloop_results_2026-12-19.md"}
 
 # ------------------------------------------- the replay: the 20 published results, one at a time
-# The kernel's lap count moves with which networks the solver happens to list first: one run
-# gives 10, another 12, six solver seeds give [10, 16, 10, 9, 14, 17]. replay.json's own
-# caveats say to quote the spread, not one run, so the headline figure here is the MEDIAN over
-# those seeds and the single run is only ever labelled as one run.
+# The kernel's lap count moves with which networks the solver happens to list first: across
+# the twelve runs in the file it ranges 9 to 17. replay.json's own caveats say to quote the
+# spread, not one run, so the headline is the median POOLED over every run, and the single
+# run the curve draws is only ever labelled as one run.
 rp = load(LOOP / "replay.json")
 RPT = text(LOOP / "replay_report.txt")
-k, r = rp["kernel"], rp["random"]
+k, r, pool = rp["kernel"], rp["random"], rp["kernel"]["pooled"]
 want(len(rp["proved_at_end"]) == 7 and rp["results"] == 20,
      "the replay no longer proves 7 interactions from 20 results")
-want(sorted(k["laps_to_all_per_solver_seed"]) and
-     k["laps_to_all_median_over_seeds"] == statistics.median(k["laps_to_all_per_solver_seed"]),
-     "replay.json's median over solver seeds does not match its own per-seed laps")
-want(k["laps_to_all"] in k["laps_to_all_per_solver_seed"],
-     "the run shown is not one of the per-seed runs")
+want(pool["median"] == statistics.median(pool["laps_to_all"]),
+     "replay.json's pooled median does not match the runs it was pooled from")
+want(len(pool["laps_to_all"]) == pool["runs"] and pool["runs"] >= 12,
+     "the pooled headline is no longer over all the runs that exist")
+want(k["laps_to_all"] in pool["laps_to_all"],
+     "the run drawn lap by lap is not one of the pooled runs")
+want(k["proved_per_lap"].index(7) == k["laps_to_all"],
+     "the curve shown does not reach all 7 at the lap its own figure claims")
 want(len(k["proved_per_lap"]) == len(r["mean_proved_per_lap"]) == 21,
      "the replay curves are no longer 21 points (lap 0 to 20)")
 want(k["proved_per_lap"][-1] == 7 and r["mean_proved_per_lap"][-1] == 7.0,
      "the replay curves no longer both end at 7")
 replay = {
     "results": rp["results"], "proved": len(rp["proved_at_end"]),
-    "median": k["laps_to_all_median_over_seeds"],          # the figure to say out loud
-    "seeds": len(k["laps_to_all_per_solver_seed"]),
-    "lo": min(k["laps_to_all_per_solver_seed"]), "hi": max(k["laps_to_all_per_solver_seed"]),
+    "median": pool["median"],                              # the figure to say out loud
+    "runs": pool["runs"], "lo": pool["best"], "hi": pool["worst"],
     "shown": k["laps_to_all"],                             # the one run the curve draws
     "kernel_curve": k["proved_per_lap"],
     "random_median": r["laps_to_all_median"], "random_of": r["of"],
     "random_curve": r["mean_proved_per_lap"],
-    "random_beat": r["matched_or_beat_kernel_median"],
+    "random_beat": r["matched_or_beat_kernel_pooled_median"],
+    "list_order": rp["list_order"]["forward"]["laps_to_all"],   # the no-picker control
     "zero_score_laps": k["zero_score_laps"],
     "src": "loop/replay.json",
 }
 want(replay["median"] < replay["random_median"],
-     "the kernel's median no longer beats random's — the 1:58 line's claim is gone")
+     "the kernel's pooled median no longer beats random's — the 1:58 line's claim is gone")
 want("Quote the spread, not one run" in RPT,
      "replay_report.txt dropped its own instruction to quote the spread — re-read the caveats "
      "before the cards keep quoting a median")
