@@ -33,7 +33,7 @@ leancheck       Lean's verified checker replays the proof
 | | | Source |
 | --- | --- | --- |
 | Read | 300 abstracts, 128 of 165 findings kept, 11 genes, 20 experiments | `kernel/findings.json`, `rejected.json` |
-| **The papers contradict themselves** | the 19 interactions the abstracts claim fit **0** networks; 4 results clash | `kernel/flower_report.txt` |
+| **The papers contradict themselves** | the 19 interactions the abstracts claim fit **0** networks; 4 results clash | `kernel/exact_report.txt`, `cert_report.txt` |
 | The repair | exactly 6 single added interactions each fix it | `kernel/exact_report.txt` |
 | Left | 88,404 networks of 18,874,368 valid; **7 interactions proved**, all Lean-checked | `kernel/exact_report.txt`, `cert_report.txt` |
 | Best next experiment | knock out LFY, read AP1 in whorl 1 — splits the space exactly in half (44,202 / 44,202) | `kernel/exact_report.txt` |
@@ -42,6 +42,60 @@ leancheck       Lean's verified checker replays the proof
 The headline: **no abstract we read claims AG activates AP3.** The solver proposed it as a
 repair from the *superman* mutant results alone, and the published model has it as a solid
 arrow backed by data. A rediscovery, which is the validation.
+
+## One loop with LabLoop
+
+This repo is the reading-and-proving half of a two-team project.
+[LabLoop](https://github.com/victornguyen7/LabLoop) is the planning-and-running half: it
+picks the next batch of experiments, prints a bench plan with controls, and keeps the record.
+
+```mermaid
+flowchart TD
+    Q["Research question"] --> O{"Research objective"}
+
+    O -->|"Discovery mode: which explanation is true?"| P["Scientific papers"]
+    P --> X["Evidence extraction<br/>each fact keeps its sentence and PMID"]
+    X --> H["Competing hypotheses<br/>every gene network the evidence allows"]
+    H --> S["Settled<br/>true in every network, Lean-checked"]
+    H --> D["Reduce hypothesis uncertainty<br/>the experiment that splits the networks most evenly"]
+
+    O -->|"Optimization mode: which conditions are best?"| V["Variables and ranges"]
+    V --> M["Maximize performance<br/>the batch with the best expected improvement"]
+
+    D -.-> B["Bench plan<br/>plate map, controls, record"]
+    M --> B
+    B --> R["Dataset replay or simulator<br/>stands in for the bench"]
+    R --> N["Observed results"]
+    N -.->|"new fact, with its source"| H
+    N -->|"refit"| M
+    S --> Z["Scientific research report"]
+    N --> Z
+
+    classDef hello stroke:#f0503c,stroke-width:2px
+    classDef labloop stroke:#4c8dff,stroke-width:2px
+    class P,X,H,S,D hello
+    class V,M,B,R,N labloop
+```
+
+Red boxes are this repo, blue boxes are LabLoop. **Dashed arrows are designed, not yet
+running.** Today each half runs on its own test case (flower gene networks here, reaction
+yields in LabLoop) and no experiment has gone through both. There is no wet lab in either:
+every result is replayed from a dataset or simulated.
+
+What the two halves share is that each step leaves something a person can check:
+
+| Step | What you can check afterwards | Where |
+| --- | --- | --- |
+| Evidence extraction | the sentence and PMID behind every fact | `kernel/findings.json` |
+| Settled claims | a proof that Lean's checker replays | `kernel/cert/` |
+| Bench plan | the plate map, the controls, predicted against measured | LabLoop `benchplan.py` |
+| Observed results | one sealed door: only the oracle can reveal an outcome | LabLoop `oracle.py` |
+
+## See it
+
+- **Demo:** open `demo/index.html` in a browser. Five steps, no server, works offline.
+- **Slides:** source in `deck/project/`. [`deck/sheet.png`](deck/sheet.png) shows every slide on one page.
+- **Video:** the shot list is [`VIDEO.md`](VIDEO.md). The film goes in `video/` once it is cut.
 
 ## Honest limits
 
@@ -54,8 +108,8 @@ arrow backed by data. A rediscovery, which is the validation.
 - Models given the same problem, already formalised, with no tools, did well: Opus 30/30,
   Haiku 29/30, Sonnet 27/30 (`kernel/notools_report.txt`). So the claim is **not** "AI can't
   do this". The claim is that every answer here arrives with a certificate you can check, and
-  the two smaller models called an unproved arrow proved in 4 of 9 answers with nothing in the
-  answer to warn you.
+  the two smaller models called an unproved arrow proved in 4 of their 6 answers, with nothing
+  in the answer to warn you.
 
 ## Run it
 
@@ -87,6 +141,6 @@ experiments, one wiring left. The flower case is the same thing at 25 candidate 
 | `demo/` | Static five-step walk-through of the pipeline (`gen.py` → `data.js`) | demo agent |
 | `animation/` | The 4-gene warm-up animation for the deck (49,152 → 360) | demo agent |
 | `deck/` | Pitch deck source + `preview.py` layout check | deck agent |
-| `BUILD.md`, `DEMO.md` | The briefs these were built from | — |
+| `BUILD.md`, `DEMO.md`, `VIDEO.md` | The briefs these were built from | — |
 
 One writer per folder. See `AGENTS.md` before pointing an agent at this.
