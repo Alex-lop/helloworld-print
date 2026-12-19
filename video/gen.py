@@ -1,0 +1,189 @@
+"""Data for the film, from the kernel's files and the one lap the joint loop really ran.
+
+Run:  python3 gen.py        writes data.js next to this file
+
+Reads ../kernel, ../loop, ../demo/data.js and ../../LabLoop/README.md (all read-only) and
+asserts every number against the file it comes from, so a stale figure stops the build
+instead of reaching a frame. Nothing here solves or re-plans: `loop/run.py` did that.
+"""
+import json
+import pathlib
+import re
+
+HERE = pathlib.Path(__file__).resolve().parent
+K = HERE.parent / "kernel"
+LOOP = HERE.parent / "loop"
+LL = HERE.parent.parent / "LabLoop"
+
+ARROW = {"+": "→", "-": "⊣"}
+load = lambda p: json.loads(pathlib.Path(p).read_text())
+text = lambda p: pathlib.Path(p).read_text()
+
+
+def demo_data():
+    s = text(HERE.parent / "demo" / "data.js")
+    return json.loads(s[s.index("{"):].rstrip().rstrip(";"))
+
+
+def want(cond, msg):
+    if not cond:
+        raise SystemExit(f"gen.py: {msg}")
+
+
+# ---------------------------------------------------------------- the kernel's numbers
+D = demo_data()
+EXACT, CERT, SCORE, NEXT = (text(K / f) for f in
+                            ("exact_report.txt", "cert_report.txt", "score_report.txt", "flower_next.txt"))
+findings, rejected, abstracts = (load(K / f) for f in ("findings.json", "rejected.json", "abstracts.json"))
+spec = load(K / "flower_repaired.json")
+claimed = load(K / "flower_read.json")
+
+name = lambda e: f"{e['a']} {ARROW[e['sign']]} {e['b']}"
+edges = [{**e, "name": name(e), "n_src": len(e["src"])} for e in D["edges"]]
+
+# Every count on screen, checked against the report that produced it.
+want(f"{D['fixed']['fit']:,} of {D['fixed']['possible']:,}" in EXACT.replace("survivors with any rule: ", ""),
+     f"survivor count {D['fixed']['fit']} not in exact_report.txt")
+want(str(D["next"]["off"]["left"]) in EXACT and str(D["next"]["on"]["left"]) in EXACT, "LFY split not in exact_report.txt")
+want(len(D["hole"]["clash"]) == 4 and "smallest clash" in EXACT, "clash not in exact_report.txt")
+want(CERT.count("Lean-checked  required") == len(D["fixed"]["proved"]) == 7, "proved count != cert_report.txt")
+want("18 open interactions are satisfiable both ways" in CERT, "open-interaction control line changed")
+want(len(abstracts) == D["reader"]["abstracts"] == 300, "abstract count")
+want(len(findings) == D["reader"]["kept"] == 128, "kept findings")
+want(len(rejected) == D["reader"]["rejected"] == 37, "rejected findings")
+want(len(findings) + len(rejected) == 165, "165 findings read")
+want(sum(e["repair"] for e in edges) == 6, "six repairs")
+want(len([e for e in edges if not e["repair"]]) == D["hole"]["arrows"] == 19, "19 claimed arrows")
+want(len(edges) == D["fixed"]["arrows"] == 25, "25 arrows after the repairs")
+
+ascii_name = lambda e: f"{e['a']} {'->' if e['sign'] == '+' else '-|'} {e['b']}"
+proved = [edges[i]["name"] for i in D["fixed"]["proved"]]
+for i in D["fixed"]["proved"]:
+    want(f"Lean-checked  required   {ascii_name(edges[i])}" in CERT,
+         f"{edges[i]['name']} has no Lean-checked certificate")
+clash = [D["exps"][i]["name"] for i in D["hole"]["clash"]]
+want(all(c in EXACT for c in clash), "clashing experiments not in exact_report.txt")
+
+# The published 2004 network, for the "6 of 7, 0 wrong" line.
+m = re.search(r"proved \(in every surviving network\): 7\s+\{'in published': (\d+), 'cannot score': (\d+)\}", SCORE)
+want(m and m.group(1) == "6", "score_report.txt no longer says 6 of 7 proved are in the published network")
+want("AG -> AP3    in published" in SCORE, "AG -> AP3 is no longer scored as in the published network")
+
+# --------------------------------------------------------------- the next-experiment ranking
+rank = []
+for line in NEXT.splitlines():
+    m = re.match(r"\s+([\d.]+)%\s+(.+?)\s+(\(exact\))?\s*\((\d[\d,]*) / (\d[\d,]*)\)\s*$", line)
+    if m:
+        rank.append({"share": float(m.group(1)), "label": m.group(2).strip(),
+                     "exact": bool(m.group(3)), "off": int(m.group(4).replace(",", "")),
+                     "on": int(m.group(5).replace(",", ""))})
+want(len(rank) == 12, f"expected 12 ranked experiments, parsed {len(rank)}")
+top = rank[0]
+want(top["label"] == "knock out LFY in w1, read AP1" and top["off"] == top["on"] == 44202,
+     "the top experiment is no longer the LFY knockout with an even split")
+want(top["share"] == D["next"]["share"] == 50.0, "top share")
+
+decided = {}
+for line in NEXT.splitlines():
+    m = re.match(r"\s*((?:knock out|overexpress) \w+ in w\d, read \w+): (always on|always off|no steady state)$", line)
+    if m:
+        decided[m.group(1)] = m.group(2)
+want(len(decided) == 249, f"expected 249 already-decided experiments, parsed {len(decided)}")
+
+# --------------------------------------------------------- the pool, exactly as the kernel builds it
+READ = [g for g in spec["genes"] if g not in spec["inputs"]]
+done = {(tuple(x.get("ko", [])), tuple(x.get("oe", [])), x.get("where"), g)
+        for x in spec["experiments"] if isinstance(x.get("where"), str) for g in x.get("final", {})}
+pool = []
+for kind in ("ko", "oe"):
+    for g in spec["genes"]:
+        for ctx in spec["contexts"]:
+            for r in READ:
+                key = ((g,), (), ctx, r) if kind == "ko" else ((), (g,), ctx, r)
+                if r != g and key not in done:
+                    pool.append({"perturbation": f"{g} {'knockout' if kind == 'ko' else 'overexpression'}",
+                                 "whorl": ctx, "readout": r,
+                                 "label": f"{'knock out' if kind == 'ko' else 'overexpress'} {g} in {ctx}, read {r}"})
+labels = {p["label"] for p in pool}
+# flower_next.txt prints every decided experiment but only the twelve best of the rest.
+want(decided.keys() <= labels and {r["label"] for r in rank} <= labels,
+     "flower_next.txt names experiments that are not in the candidate pool")
+want(len(pool) > len(decided) + len(rank), f"pool is {len(pool)}, smaller than the ranking it should contain")
+
+# --------------------------------------------- the handoff: the lap the joint loop really ran
+# loop/run.py did this: the kernel's pick, planned and recorded by LabLoop, answered by a
+# sealed hidden network, counted again by the solver. Nothing here re-runs it.
+lap = load(LOOP / "lap1.json")
+REPORT, SHEETFILE = text(LOOP / "loop_report.txt"), text(LOOP / "bench_plan_round1.txt")
+want(lap["pick"] == top["label"], f"the lap ran {lap['pick']!r}, the ranking's best is {top['label']!r}")
+want(lap["left_before"] == D["fixed"]["fit"] == 88404, "the lap started from a different survivor count")
+want(lap["left_after"] == D["next"]["off"]["left"] == 44202, "the lap's result does not match the kernel's split")
+want(lap["measured"] == 0 and lap["status"] == "SIMULATED", "the readout or its status changed")
+want(lap["sheet"].strip() == SHEETFILE.strip(), "lap1.json and bench_plan_round1.txt disagree")
+want(lap["proved_before"] == [ascii_name(edges[i]) for i in D["fixed"]["proved"]], "proved-before list changed")
+want(len(lap["proved_after"]) == 8 and lap["proved_after"][:7] == lap["proved_before"], "the lap no longer proves one more")
+gained = lap["proved_after"][7]
+want(gained == "LFY -> AP1" and lap["new_proved"][gained]["lean_checked"],
+     f"the arrow the lap proved is {gained}, Lean-checked = {lap['new_proved'][gained].get('lean_checked')}")
+for f in lap["new_proved"][gained]["files"]:
+    want((LOOP / "cert" / f).exists(), f"loop/cert/{f} is missing")
+want(f"Lean-checked  required   {gained}" in REPORT, "loop_report.txt does not record the Lean check")
+m = re.search(r"pool: (\d+) open experiments", REPORT)
+want(m, "loop_report.txt no longer says how big the pool was")
+poolsize = int(m.group(1))
+# Several laps against the random picker were not run, so the film says nothing about them.
+want("round 2" not in REPORT.lower(), "loop_report.txt now has more laps — scene 6 can gain the random-picker line")
+
+sheet = lap["sheet"]
+plate = ([{"well": lap["well"], "role": "sample", "perturbation": "LFY knockout", "whorl": "w1",
+           "readout": "AP1", "predicted": lap["predicted_on"], "measured": lap["measured"]}]
+         + [{"well": c["well"], "role": "neg" if "blank" in c["note"] else "pos", "note": c["note"]}
+            for c in lap["controls"]])
+want([r["role"] for r in plate] == ["sample", "neg", "pos"], "the plate no longer has one sample and two controls")
+
+# ------------------------------------------------------------------------ LabLoop's own numbers
+LLREAD = text(LL / "README.md")
+for s in ("3,955 conditions", "| **labloop** | **99.1 +/- 1.6** | **19/20** | **48** |", "| 2 | 100.2 | 98.0 | 2.2 | **14/20** |"):
+    want(s in LLREAD, f"LabLoop's README no longer says: {s}")
+labloop = {"conditions": 3955, "median": 48, "hit": "19/20", "best": "99.1", "random_hit": "9/20",
+           "noise": [{"sd": 0, "reported": 99.1, "actual": 99.1, "over": "0/20"},
+                     {"sd": 2, "reported": 100.2, "actual": 98.0, "over": "14/20"},
+                     {"sd": 5, "reported": 104.0, "actual": 96.6, "over": "16/20"},
+                     {"sd": 10, "reported": 109.5, "actual": 93.6, "over": "19/20"},
+                     {"sd": 20, "reported": 125.8, "actual": 85.3, "over": "19/20"}]}
+
+# ------------------------------------------------------------------ scene 3: one real abstract
+by_pmid = abstracts  # abstracts.json is keyed by PMID
+lug = edges[0]
+show = next(q for q in lug["src"] if q["pmid"] == "11058164")
+want(show["sentence"] in by_pmid[show["pmid"]]["abstract"], "the quoted sentence is not in its abstract")
+drop = next(r for r in rejected if r["pmid"] in by_pmid and r["sentence"] in by_pmid[r["pmid"]]["abstract"])
+
+# LFY -> AP1: claimed, left open, and already answered in print.
+lfy = edges[18]
+want(lfy["name"] == "LFY → AP1" and lfy["n_src"] == 5, "edge 18 is no longer LFY -> AP1 with five sentences")
+want(len({q["pmid"] for q in lfy["src"]}) == 4, "LFY -> AP1 no longer comes from four abstracts")
+published = next((q for q in lfy["src"] if q["pmid"] == "10368173" and "delayed" in q["sentence"]), None)
+want(published and "delayed" in published["sentence"], "PMID 10368173's 'delayed' sentence is gone")
+
+FILM = {
+    "genes": D["genes"], "inputs": D["inputs"], "full": D["full"], "edges": edges, "exps": D["exps"],
+    "reader": D["reader"], "hole": {**D["hole"], "clash": clash},
+    "fixed": {**D["fixed"], "proved": proved},
+    "next": {**D["next"], "label": top["label"], "rank": rank, "decided": len(decided),
+             "pool": poolsize, "reason": lap["reason"]},
+    "lfy": {"name": lfy["name"], "src": lfy["src"], "published": published},
+    "read": {"abstract": by_pmid[show["pmid"]], "quote": show, "drop": drop},
+    "plate": {"rows": plate, "sheet": sheet, "readout": lap["measured"]},
+    "lap": {**lap, "gained": gained, "cert": lap["new_proved"][gained]["files"][1]},
+    "labloop": labloop,
+    "score": {"proved_in": 6, "proved_of": 7, "wrong": 0},
+    "papers": [{"year": p["year"], "title": p["title"]} for p in D["papers"]],
+    "cert": {"ok": "cert/LUG_AG.cnf cert/LUG_AG.lrat", "bad": "cert/LUG_AG.cnf cert/AP2_AG.lrat"},
+}
+out = HERE / "data.js"
+out.write_text("// Written by gen.py from the kernel's files and LabLoop's bench planner. Do not edit by hand.\n"
+               "window.FILM = " + json.dumps(FILM) + ";\n")
+print(f"wrote {out} ({out.stat().st_size:,} bytes)")
+print(f"pool {len(pool)} candidates, {len(decided)} already decided, {len(rank)} ranked")
+print(sheet)

@@ -1,0 +1,593 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>HelloWorld("print") × LabLoop — one loop, two tools</title>
+<link rel="stylesheet" href="fonts/local.css">
+<style>
+  html, body { margin: 0; background: #000; height: 100%; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  canvas { width: min(100vw, 177.78vh); height: auto; display: block; background: #0d1117; }
+  #hud { position: fixed; left: 8px; bottom: 6px; font: 11px 'JetBrains Mono', monospace; color: #7d8792; }
+</style>
+<canvas id=c width=1920 height=1080></canvas>
+<div id=hud></div>
+<script src="data.js"></script>
+<script>
+const W = 1920, H = 1080, FPS = 30;
+const C = { ground:'#0d1117', raised:'#151b23', line:'#2a323c', ink:'#ecebe6', soft:'#a9b1ba',
+            dim:'#7d8792', red:'#f0503c', blue:'#4c8dff', dark:'#1a212a' };
+const MONO = "'JetBrains Mono', ui-monospace, Menlo, monospace";
+const DISP = "'Space Grotesk', system-ui, sans-serif";
+const F = window.FILM;
+const ctx = document.getElementById('c').getContext('2d');
+
+/* ---------------------------------------------------------------- small helpers */
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const out = x => 1 - Math.pow(1 - x, 3);
+/** eased 0..1 for the window [a,b] of the film clock */
+const seg = (t, a, b, e = ease) => e(clamp((t - a) / (b - a)));
+const lerp = (a, b, u) => a + (b - a) * u;
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const mix = (c1, c2, u) => {
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const [a, b] = [p(c1), p(c2)];
+  return `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], u))).join(',')})`;
+};
+/** deterministic PRNG, so every render of a frame is the same frame */
+function rng(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+
+function txt(s, x, y, { font = `400 24px ${MONO}`, fill = C.ink, align = 'left', base = 'alphabetic', alpha = 1 } = {}) {
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.font = font; ctx.fillStyle = fill;
+  ctx.textAlign = align; ctx.textBaseline = base; ctx.fillText(s, x, y); ctx.restore();
+}
+function spaced(s, x, y, { font = `400 15px ${MONO}`, fill = C.dim, track = 2.4, align = 'left', alpha = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.font = font; ctx.fillStyle = fill; ctx.textBaseline = 'alphabetic';
+  const chars = [...s.toUpperCase()];
+  const wid = chars.reduce((a, ch) => a + ctx.measureText(ch).width + track, -track);
+  let cx = align === 'right' ? x - wid : align === 'center' ? x - wid / 2 : x;
+  for (const ch of chars) { ctx.fillText(ch, cx, y); cx += ctx.measureText(ch).width + track; }
+  ctx.restore();
+}
+function box(x, y, w, h, { stroke = C.line, fill = null, alpha = 1, dash = null, lw = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  if (dash) ctx.setLineDash(dash);
+  if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.strokeRect(x + .5, y + .5, w, h); }
+  ctx.restore();
+}
+function line(x1, y1, x2, y2, { stroke = C.line, lw = 1, alpha = 1, dash = null } = {}) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = stroke; ctx.lineWidth = lw;
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function dot(x, y, r, fill, alpha = 1) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = fill;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore();
+}
+/** a status tag: QUOTED, LEAN-CHECKED, SIMULATED … */
+function tag(s, x, y, { fill = C.soft, alpha = 1, align = 'left' } = {}) {
+  ctx.save(); ctx.font = `400 14px ${MONO}`;
+  const chars = [...s.toUpperCase()];
+  const w = chars.reduce((a, ch) => a + ctx.measureText(ch).width + 2.2, -2.2) + 18;
+  const bx = align === 'right' ? x - w : x;
+  ctx.restore();
+  box(bx, y - 14, w, 24, { stroke: fill, alpha: alpha * .75 });
+  spaced(s, bx + 9, y + 3, { font: `400 14px ${MONO}`, fill, alpha, track: 2.2 });
+  return w;
+}
+function wrap(s, x, y, maxw, lh, o = {}) {
+  ctx.save(); ctx.font = o.font || `400 24px ${MONO}`;
+  const words = s.split(' '); let ln = '', n = 0;
+  for (const word of words) {
+    const test = ln ? ln + ' ' + word : word;
+    if (ctx.measureText(test).width > maxw && ln) { txt(ln, x, y + n * lh, o); ln = word; n++; }
+    else ln = test;
+  }
+  ctx.restore(); txt(ln, x, y + n * lh, o); return n + 1;
+}
+
+/* ------------------------------------------------------------------- the chrome */
+const RING = { x: 238, y: 330, r: 126 };
+const STAGE = { x: 470, y: 112, w: 1390, h: 648 };
+const TRAY = { x: 60, y: 800, w: 1800, h: 128 };
+const STATIONS = [
+  { k: 'READ',  a: -90,  c: C.red },
+  { k: 'PROVE', a: -18,  c: C.red },
+  { k: 'PLAN',  a: 54,   c: C.blue },
+  { k: 'RUN',   a: 126,  c: C.blue },
+  { k: 'LEARN', a: 198,  c: 'handback' },
+];
+const stationAt = i => {
+  const a = STATIONS[i].a * Math.PI / 180;
+  return [RING.x + RING.r * Math.cos(a), RING.y + RING.r * Math.sin(a)];
+};
+/** marker position, given a continuous station index (0 = READ, 2.5 = between PLAN and RUN) */
+function markerAt(p) {
+  const n = STATIONS.length, i = Math.floor(p), u = p - i;
+  const a0 = STATIONS[i % n].a, a1 = STATIONS[(i + 1) % n].a + (i + 1 >= n ? 360 : 0);
+  const a = lerp(a0, a1, u) * Math.PI / 180;
+  return [RING.x + RING.r * Math.cos(a), RING.y + RING.r * Math.sin(a)];
+}
+function drawRing(t, { marker = null, build = 1, lap = '' } = {}) {
+  ctx.save();
+  // the loop itself
+  const n = STATIONS.length;
+  for (let i = 0; i < n; i++) {
+    const u = clamp(build * n - i);
+    if (u <= 0) continue;
+    const a0 = STATIONS[i].a * Math.PI / 180, a1 = (STATIONS[(i + 1) % n].a + (i + 1 >= n ? 360 : 0)) * Math.PI / 180;
+    const g = ctx.createLinearGradient(RING.x + RING.r * Math.cos(a0), RING.y + RING.r * Math.sin(a0),
+                                      RING.x + RING.r * Math.cos(a1), RING.y + RING.r * Math.sin(a1));
+    const col = k => k === 'handback' ? C.blue : k;
+    g.addColorStop(0, col(STATIONS[i].c === 'handback' ? C.blue : STATIONS[i].c));
+    g.addColorStop(1, STATIONS[i].c === 'handback' ? C.red : (STATIONS[(i + 1) % n].c === 'handback' ? C.blue : STATIONS[(i + 1) % n].c));
+    ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.globalAlpha = .55;
+    ctx.beginPath(); ctx.arc(RING.x, RING.y, RING.r, a0, lerp(a0, a1, u)); ctx.stroke();
+  }
+  ctx.restore();
+  for (let i = 0; i < STATIONS.length; i++) {
+    const u = clamp(build * STATIONS.length - i);
+    if (u <= 0) continue;
+    const [x, y] = stationAt(i), s = STATIONS[i];
+    const col = s.c === 'handback' ? mix(C.blue, C.red, .5) : s.c;
+    const near = marker !== null && Math.abs(((marker % 5) - i + 5) % 5) < .22;
+    dot(x, y, near ? 8 : 5, near ? col : C.ground, u);
+    dot(x, y, near ? 8 : 5, col, u * (near ? 1 : .0));
+    ctx.save(); ctx.globalAlpha = u; ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(x, y, near ? 8 : 5, 0, 7); ctx.stroke(); ctx.restore();
+    const dx = Math.cos(s.a * Math.PI / 180), dy = Math.sin(s.a * Math.PI / 180);
+    spaced(s.k, x + dx * 26, y + dy * 26 + 5, {
+      font: `${near ? 600 : 400} 15px ${MONO}`, fill: near ? C.ink : C.dim,
+      align: dx < -.3 ? 'right' : dx > .3 ? 'left' : 'center', alpha: u,
+    });
+  }
+  if (marker !== null) {
+    const [mx, my] = markerAt(marker);
+    const i = Math.round(marker) % 5;
+    const col = STATIONS[i].c === 'handback' ? mix(C.blue, C.red, .5) : STATIONS[i].c;
+    dot(mx, my, 13, col, .18); dot(mx, my, 6, col, 1);
+  }
+  spaced('one lap = one experiment', RING.x, RING.y + RING.r + 74, { align: 'center', alpha: .55 * build });
+  if (lap) spaced(lap, RING.x, RING.y + 6, { font: `600 17px ${MONO}`, fill: C.soft, align: 'center' });
+}
+let TRAYSLOTS = [];
+function drawTray(t, n) {
+  const slots = [
+    ['receipt 1 · read',  'quoted', C.red],
+    ['receipt 2 · prove', 'lean-checked', C.red],
+    ['receipt 3 · plan',  'bench plan', C.blue],
+    ['receipt 4 · run',   'record', C.blue],
+  ];
+  const w = (TRAY.w - 3 * 16) / 4;
+  TRAYSLOTS = slots.map((_, i) => [TRAY.x + i * (w + 16), TRAY.y, w, TRAY.h]);
+  spaced('receipts', TRAY.x, TRAY.y - 14, { alpha: .8 });
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = TRAYSLOTS[i], filled = n > i, drop = clamp((n - i) * 3);
+    box(x, y, w, TRAY.h, { stroke: filled ? C.line : C.dark, dash: filled ? null : [3, 5] });
+    if (!filled) { spaced(slots[i][0], x + 16, y + 30, { alpha: .35 }); continue; }
+    ctx.save(); ctx.globalAlpha = drop; ctx.translate(0, (1 - out(drop)) * -18);
+    spaced(slots[i][0], x + 16, y + 28, { fill: C.soft });
+    tag(slots[i][1], x + 16, y + 56, { fill: slots[i][2] });
+    const body = RECEIPTS[i] || [];
+    body.forEach((ln, j) => txt(ln, x + 16, y + 84 + j * 20, { font: `400 14px ${MONO}`, fill: C.soft }));
+    ctx.restore();
+  }
+}
+const RECEIPTS = [[], [], [], []];
+function chrome(t, s, { marker = null, build = 1, receipts = 0, lap = '' } = {}) {
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  ctx.font = `600 22px ${MONO}`;
+  const bw = ctx.measureText('HelloWorld("print")').width;
+  txt('HelloWorld("print")', 60, 56, { font: `600 22px ${MONO}`, fill: C.red });
+  txt('×', 60 + bw + 18, 56, { font: `400 22px ${MONO}`, fill: C.dim });
+  txt('LabLoop', 60 + bw + 46, 56, { font: `600 22px ${MONO}`, fill: C.blue });
+  line(60, 76, 1860, 76, { stroke: C.dark });
+  if (s) spaced(`${s.n} · ${s.title}`, 1860, 56, { align: 'right', fill: C.dim });
+  drawRing(t, { marker, build, lap });
+  drawTray(t, receipts);
+}
+function caption(s, { alpha = 1, hi = [] } = {}) {
+  if (!s) return;
+  ctx.save(); ctx.font = `400 29px ${DISP}`;
+  const words = s.split(' ');
+  let lines = [[]], wi = 0;
+  for (const word of words) {
+    const test = [...lines[wi], word].join(' ');
+    if (ctx.measureText(test).width > 1760 && lines[wi].length) { lines.push([word]); wi++; }
+    else lines[wi].push(word);
+  }
+  ctx.restore();
+  lines.forEach((ln, i) => {
+    const str = ln.join(' ');
+    txt(str, 60, 988 + i * 38, { font: `400 29px ${DISP}`, fill: C.ink, alpha });
+  });
+}
+
+/* --------------------------------------------------------------------- the field */
+/** `cells` possible-hypothesis dots, `lit` of them still alive. Scale is printed. */
+function field(x, y, w, h, { count, cells, lit, scale, seed = 7, color = C.red, bloom = 1, title = '', sub = '' } = {}) {
+  const aspect = w / h;
+  let cols = Math.max(2, Math.round(Math.sqrt(cells * aspect)));
+  let rows = Math.max(1, Math.ceil(cells / cols));
+  const gx = w / cols, gy = h / rows, r = Math.max(.9, Math.min(gx, gy) * .3);
+  const order = fieldOrder(cells, seed);
+  const nlit = Math.round(lit);
+  ctx.save();
+  for (let i = 0; i < cells; i++) {
+    const k = order[i], cx = x + (k % cols) * gx + gx / 2, cy = y + Math.floor(k / cols) * gy + gy / 2;
+    const alive = i < nlit;
+    ctx.globalAlpha = alive ? .92 : .12;
+    ctx.fillStyle = alive ? color : C.dim;
+    ctx.beginPath(); ctx.arc(cx, cy, alive ? r * bloom : r * .8, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+  if (title) txt(title, x, y - 54, { font: `600 44px ${MONO}`, fill: C.ink });
+  if (sub) spaced(sub, x, y - 22, { fill: C.dim });
+  spaced(`1 dot = ${fmt(scale)} network${scale === 1 ? '' : 's'}`, x + w, y - 22, { align: 'right', fill: C.dim });
+}
+const ORDERS = new Map();
+function fieldOrder(n, seed) {
+  const key = n + ':' + seed;
+  if (ORDERS.has(key)) return ORDERS.get(key);
+  const a = [...Array(n).keys()], r = rng(seed * 2654435761);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  ORDERS.set(key, a); return a;
+}
+
+/* ------------------------------------------------------------- the gene network */
+const GPOS = {                       // 4 regulated genes inside, 7 inputs around
+  AP1: [0, -78], AP3: [84, 10], PI: [-84, 10], AG: [0, 96],
+  AP2: [-176, -140], LFY: [0, -186], UFO: [176, -140], SUP: [210, 42],
+  LUG: [150, 176], WUS: [-150, 176], SEP: [-210, 42],
+};
+function network(cx, cy, { show = () => .5, hi = null, scale = 1 } = {}) {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
+  for (const e of F.edges) {
+    const a = GPOS[e.a], b = GPOS[e.b];
+    if (!a || !b) continue;
+    const st = show(e);
+    if (!st || st.alpha <= 0) continue;
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d;
+    const x1 = a[0] + ux * 26, y1 = a[1] + uy * 26, x2 = b[0] - ux * 30, y2 = b[1] - uy * 30;
+    ctx.save(); ctx.globalAlpha = st.alpha; ctx.strokeStyle = st.color; ctx.lineWidth = st.lw || 1.6;
+    if (st.dash) ctx.setLineDash(st.dash);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.setLineDash([]);
+    if (e.sign === '+') {                                    // arrow head
+      ctx.beginPath(); ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - ux * 11 - uy * 5, y2 - uy * 11 + ux * 5);
+      ctx.lineTo(x2 - ux * 11 + uy * 5, y2 - uy * 11 - ux * 5);
+      ctx.closePath(); ctx.fillStyle = st.color; ctx.fill();
+    } else {                                                 // repression bar
+      ctx.beginPath(); ctx.moveTo(x2 - uy * 7, y2 + ux * 7); ctx.lineTo(x2 + uy * 7, y2 - ux * 7); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  for (const g of F.genes) {
+    const [x, y] = GPOS[g], input = F.inputs.includes(g), on = hi === g;
+    dot(x, y, 22, C.ground, 1);
+    ctx.save(); ctx.strokeStyle = on ? C.ink : input ? C.dark : C.line; ctx.lineWidth = on ? 2 : 1;
+    ctx.beginPath(); ctx.arc(x, y, 22, 0, 7); ctx.stroke(); ctx.restore();
+    txt(g, x, y + 5, { font: `${on ? 600 : 400} 15px ${MONO}`, fill: on ? C.ink : input ? C.dim : C.soft, align: 'center' });
+  }
+  ctx.restore();
+}
+
+/* ============================================================== SCENE 5 and 6 ===== */
+const COL = { a: 500, aw: 700, b: 1252, bw: 608 };   // red side | blue side of the stage
+const SEAM = 1216;
+const PLATE = { x: COL.b, y: 198, cell: 38, rows: 'ABCDEFGH', cols: 12 };
+const wellXY = (w) => {
+  const r = PLATE.rows.indexOf(w[0]), c = parseInt(w.slice(1), 10) - 1;
+  return [PLATE.x + c * PLATE.cell + PLATE.cell / 2, PLATE.y + r * PLATE.cell + PLATE.cell / 2];
+};
+function plateMap(t, { fill = 0, controls = 0, measured = 0, pulse = null } = {}) {
+  spaced('labloop · plate 1', PLATE.x, PLATE.y - 50, { fill: C.blue, font: `600 15px ${MONO}` });
+  spaced('column 1', PLATE.x, PLATE.y - 24, { fill: C.dim });
+  for (let c = 0; c < PLATE.cols; c++)
+    for (let r = 0; r < 8; r++) {
+      const x = PLATE.x + c * PLATE.cell, y = PLATE.y + r * PLATE.cell;
+      const live = c === 0;
+      ctx.save(); ctx.globalAlpha = live ? .8 : .22; ctx.strokeStyle = live ? C.line : C.dark;
+      ctx.beginPath(); ctx.arc(x + PLATE.cell / 2, y + PLATE.cell / 2, PLATE.cell * .38, 0, 7); ctx.stroke(); ctx.restore();
+    }
+  for (let r = 0; r < 8; r++) txt(PLATE.rows[r], PLATE.x - 20, PLATE.y + r * PLATE.cell + PLATE.cell / 2 + 5,
+    { font: `400 13px ${MONO}`, fill: C.dim, align: 'center' });
+  for (let c = 0; c < PLATE.cols; c++) txt(String(c + 1), PLATE.x + c * PLATE.cell + PLATE.cell / 2, PLATE.y + 8 * PLATE.cell + 20,
+    { font: `400 13px ${MONO}`, fill: c ? C.dark : C.dim, align: 'center' });
+
+  const rows = F.plate.rows;
+  for (const row of rows) {
+    const isSample = row.role === 'sample';
+    const u = isSample ? fill : controls;
+    if (u <= 0) continue;
+    const [x, y] = wellXY(row.well);
+    const col = isSample ? C.blue : C.soft;
+    dot(x, y, PLATE.cell * .38, col, .16 * u);
+    ctx.save(); ctx.globalAlpha = u; ctx.strokeStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, PLATE.cell * .38, 0, 7); ctx.stroke(); ctx.restore();
+    txt(row.well, x, y + 5, { font: `600 14px ${MONO}`, fill: col, align: 'center', alpha: u });
+    const note = isSample ? `${row.perturbation}, ${row.whorl} → ${row.readout}` : row.note;
+    txt(note, x + 34, y + 5, { font: `400 15px ${MONO}`, fill: isSample ? C.ink : C.soft, alpha: u });
+    if (isSample) {
+      txt('predicted  0.50 ± 0.50', x + 34, y + 27, { font: `400 15px ${MONO}`, fill: C.dim, alpha: u });
+      if (measured > 0) txt(`measured   AP1 ${F.plate.readout === 0 ? 'off' : 'on'}`, x + 34, y + 48,
+        { font: `600 15px ${MONO}`, fill: C.red, alpha: measured });
+    }
+  }
+  if (pulse !== null) {
+    const [x, y] = wellXY('A1');
+    ctx.save(); ctx.globalAlpha = (1 - pulse) * .8; ctx.strokeStyle = C.blue; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, PLATE.cell * .38 + pulse * 46, 0, 7); ctx.stroke(); ctx.restore();
+  }
+}
+/** the ranking, with each row's bar split by how the two outcomes divide the survivors */
+function ranking(x, y, { rows = 3, lift = 0, show = 1 } = {}) {
+  spaced('kernel · next experiment', x, y - 26, { fill: C.red, font: `600 15px ${MONO}` });
+  const barw = 300, h = 74;
+  for (let i = 0; i < rows; i++) {
+    const r = F.next.rank[i], u = clamp(show * 3 - i);
+    if (u <= 0) continue;
+    const top = y + i * h;
+    const away = i === 0 ? lift : 0;
+    ctx.save(); ctx.globalAlpha = u * (1 - away);
+    txt(`${r.share.toFixed(1)}%`, x, top + 26, { font: `600 24px ${MONO}`, fill: i ? C.soft : C.ink, alpha: u * (1 - away) });
+    txt(r.label, x + 96, top + 26, { font: `400 19px ${MONO}`, fill: i ? C.soft : C.ink, alpha: u * (1 - away) });
+    // split bar: survivors left if the readout is off | if it is on
+    const tot = r.off + r.on, bx = x + 96;
+    const w1 = barw * r.off / tot;
+    ctx.globalAlpha = u * (1 - away);
+    ctx.fillStyle = i ? C.dim : C.red; ctx.fillRect(bx, top + 40, w1, 7);
+    ctx.fillStyle = i ? C.dark : mix(C.red, C.ground, .55); ctx.fillRect(bx + w1, top + 40, barw - w1, 7);
+    txt(`${fmt(r.off)} / ${fmt(r.on)}`, bx + barw + 14, top + 47,
+      { font: `400 14px ${MONO}`, fill: C.dim, alpha: u * (1 - away) });
+    if (r.exact) tag('exact', bx + barw + 150, top + 44, { fill: C.dim, alpha: u * (1 - away) });
+    ctx.restore();
+  }
+  spaced(`${F.next.pool} open experiments in the pool · ${F.next.decided} already settled by proof`,
+    x, y + rows * h + 14, { fill: C.dim, alpha: show });
+}
+/** the card that crosses from the red side to the blue side */
+function travelCard(x, y, { alpha = 1, w = 470, measured = null, tagText = null, src = null } = {}) {
+  box(x, y, w, measured !== null ? 128 : 96, { stroke: measured !== null ? C.red : C.blue, fill: C.raised, alpha });
+  txt('knock out LFY, read AP1 in whorl 1', x + 18, y + 34, { font: `600 19px ${MONO}`, fill: C.ink, alpha });
+  txt(measured !== null ? `AP1  off   ·   plate 1, well A1` : `splits the survivors 44,202 / 44,202`,
+    x + 18, y + 62, { font: `400 16px ${MONO}`, fill: C.soft, alpha });
+  if (tagText) tag(tagText, x + 18, y + 84, { fill: measured !== null ? C.red : C.blue, alpha });
+  if (src) txt(src, x + 18, y + 114, { font: `400 14px ${MONO}`, fill: C.dim, alpha });
+}
+
+/** the hairline between the two tools; it lights up as the handoff crosses it */
+function seam(u = 0) {
+  line(SEAM, STAGE.y - 10, SEAM, STAGE.y + STAGE.h - 40, { stroke: C.dark, lw: 1 });
+  if (u > 0) line(SEAM, STAGE.y - 10, SEAM, STAGE.y + STAGE.h - 40,
+    { stroke: mix(C.red, C.blue, u), lw: 2, alpha: Math.sin(clamp(u) * Math.PI) });
+  spaced('hypothesis space', SEAM - 16, STAGE.y + STAGE.h - 20, { align: 'right', fill: C.red, alpha: .6 });
+  spaced('bench', SEAM + 16, STAGE.y + STAGE.h - 20, { fill: C.blue, alpha: .6 });
+}
+
+const S5 = { t0: 77, t1: 102 };
+function scene5(t, s) {
+  const u = t - S5.t0;
+  // marker crosses PROVE (1) → PLAN (2) as the card crosses the frame
+  const cross = seg(t, S5.t0 + 7.5, S5.t0 + 11);
+  const marker = lerp(1, 2, cross);
+  chrome(t, s, { marker, receipts: 2 + seg(t, S5.t0 + 21, S5.t0 + 23) });
+  seam(cross > 0 && cross < 1 ? cross : 0);
+
+  // red side, first beat: the network, with the claimed-but-unproved arrow called out
+  const netA = seg(t, S5.t0, S5.t0 + 1.6) * (1 - seg(t, S5.t0 + 4.2, S5.t0 + 5.8));
+  if (netA > .01) {
+    ctx.save(); ctx.globalAlpha = netA;
+    network(COL.a + 330, STAGE.y + 250, {
+      scale: .7, hi: u > 1.5 ? 'LFY' : null,
+      show: e => {
+        if (e.a === 'LFY' && e.b === 'AP1') return { color: C.ink, alpha: 1, lw: 2.6, dash: [7, 5] };
+        const proved = F.fixed.proved.includes(e.name);
+        return { color: proved ? C.red : C.dim, alpha: proved ? .7 : .22, lw: proved ? 1.8 : 1 };
+      },
+    });
+    const x = COL.a + 40, y = STAGE.y + 520;
+    txt('LFY → AP1', x, y, { font: `600 24px ${MONO}`, fill: C.ink, alpha: netA });
+    tag('claimed', x + 176, y - 8, { fill: C.soft, alpha: netA });
+    txt(`in ${F.lfy.src.length} sentences from 4 abstracts — proved in none of the 88,404`, x, y + 30,
+      { font: `400 16px ${MONO}`, fill: C.soft, alpha: netA });
+    ctx.restore();
+  }
+
+  // red side, second beat: the ranking
+  const rank = seg(t, S5.t0 + 5, S5.t0 + 7.2);
+  const lift = seg(t, S5.t0 + 7.6, S5.t0 + 9);
+  if (rank > 0) {
+    ctx.save(); ctx.globalAlpha = rank * (1 - seg(t, S5.t0 + 16, S5.t0 + 18) * .5);
+    ranking(COL.a, STAGE.y + 90, { rows: 3, lift, show: rank });
+    ctx.restore();
+  }
+
+  // the card lifts out of row one, crosses the seam and shrinks into well A1
+  const fly = seg(t, S5.t0 + 8, S5.t0 + 12, out);
+  if (fly > 0 && fly < 1) {
+    const [wx, wy] = wellXY('A1');
+    const cw = 480, ch = 96;
+    const cx = lerp(COL.a + cw / 2, wx, fly), cy = lerp(STAGE.y + 90 + ch / 2, wy, fly);
+    const sc = lerp(1, .1, fly * fly);
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cw / 2, -ch / 2);
+    travelCard(0, 0, { alpha: 1 - clamp((fly - .72) / .28), w: cw, tagText: 'kernel pick → labloop' });
+    ctx.restore();
+  }
+  // blue side: LabLoop's plate, from its own bench planner
+  const plate = seg(t, S5.t0 + 9, S5.t0 + 11.5);
+  if (plate > 0) {
+    ctx.save(); ctx.globalAlpha = plate;
+    plateMap(t, { fill: seg(t, S5.t0 + 11.4, S5.t0 + 12.4), controls: seg(t, S5.t0 + 13.5, S5.t0 + 15.5),
+                  pulse: t > S5.t0 + 11.4 && t < S5.t0 + 13 ? seg(t, S5.t0 + 11.4, S5.t0 + 13) : null });
+    ctx.restore();
+  }
+  // the printable sheet types out under the plate
+  const sheet = seg(t, S5.t0 + 16.5, S5.t0 + 21.5, x => x);
+  if (sheet > 0) {
+    const lines = F.plate.sheet.split('\n');
+    const n = Math.ceil(sheet * lines.length - .001);
+    const x = COL.b, y = STAGE.y + 440;
+    spaced('labloop · printable bench plan', x, y - 20, { fill: C.blue, font: `600 15px ${MONO}` });
+    lines.slice(0, n).forEach((ln, i) => txt(ln, x, y + 10 + i * 17, { font: `400 12px ${MONO}`, fill: C.soft }));
+  }
+}
+
+const S6 = { t0: 102, t1: 118 };
+function scene6(t, s) {
+  // RUN (3) → LEARN (4) → READ (5 = 0): the lap closes
+  const marker = lerp(2, 5, seg(t, S6.t0, S6.t0 + 11, x => x));
+  chrome(t, s, { marker: marker % 5, receipts: 3 + seg(t, S6.t0 + 11.5, S6.t0 + 13) });
+
+  const bench = 1 - seg(t, S6.t0 + 8.6, S6.t0 + 10.4);   // the bench half clears for the field
+  if (bench > .01) {
+    ctx.save(); ctx.globalAlpha = bench;
+    seam(0);
+    // the sealed door: the only way to learn a readout
+    const door = seg(t, S6.t0, S6.t0 + 1.6);
+    const dx = COL.a + 20, dy = STAGE.y + 70, dw = 340, dh = 290;
+    box(dx, dy, dw, dh, { stroke: C.line, fill: C.raised, alpha: door });
+    const open = seg(t, S6.t0 + 2.2, S6.t0 + 3.6) * (1 - seg(t, S6.t0 + 4.6, S6.t0 + 6));
+    box(dx + 24, dy + 24, dw - 48, dh - 48, { stroke: mix(C.line, C.blue, open), alpha: door, dash: [7, 6], lw: 1 + open });
+    spaced('oracle', dx + dw / 2, dy + dh / 2 - 14, { font: `600 20px ${MONO}`, fill: C.soft, align: 'center', alpha: door });
+    spaced('one call = one experiment', dx + dw / 2, dy + dh / 2 + 16,
+      { font: `400 13px ${MONO}`, align: 'center', alpha: door * .8 });
+    tag('simulated', dx + 22, dy + dh - 30, { fill: C.red, alpha: door });
+    txt('holds one of the 88,404 surviving networks', dx, dy + dh + 36, { font: `400 15px ${MONO}`, fill: C.dim, alpha: door });
+    txt('and answers one question about it', dx, dy + dh + 58, { font: `400 15px ${MONO}`, fill: C.dim, alpha: door });
+
+    plateMap(t, { fill: 1, controls: 1, measured: seg(t, S6.t0 + 3.8, S6.t0 + 5) });
+    const drop = seg(t, S6.t0 + 2.4, S6.t0 + 4, out);
+    if (drop > 0 && drop < 1) {
+      const [wx, wy] = wellXY('A1');
+      dot(lerp(dx + dw, wx, drop), lerp(dy + dh / 2, wy, drop), 7, C.red, 1);
+    }
+    // the record: predicted against measured, with where it came from
+    const rec = seg(t, S6.t0 + 4.6, S6.t0 + 6.2);
+    if (rec > 0) {
+      const x = COL.b, y = STAGE.y + 470;
+      spaced('labloop · record', x, y - 20, { fill: C.blue, font: `600 15px ${MONO}`, alpha: rec });
+      [['predicted', '0.50 ± 0.50  (a coin flip)', C.dim],
+       ['measured', 'AP1  off', C.red],
+       ['source', 'plate 1, well A1, round 1', C.soft]].forEach(([k, v, col], i) => {
+        txt(k, x, y + 16 + i * 28, { font: `400 16px ${MONO}`, fill: C.dim, alpha: rec });
+        txt(v, x + 140, y + 16 + i * 28, { font: `400 16px ${MONO}`, fill: col, alpha: rec });
+      });
+    }
+    ctx.restore();
+  }
+  // the result travels the ring and arrives back at READ as a new fact
+  const back = seg(t, S6.t0 + 6.4, S6.t0 + 10.4, x => x);
+  if (back > 0 && back < 1) {
+    const [mx, my] = markerAt(lerp(2, 5, back) % 5);
+    travelCard(mx + 34, my - 52, { alpha: clamp(Math.sin(back * Math.PI) * 1.6), w: 430, measured: 1,
+      tagText: 'simulated', src: 'a new fact, with its well and its time' });
+  }
+  // the field halves
+  const half = seg(t, S6.t0 + 11, S6.t0 + 14.2);
+  if (t > S6.t0 + 9.8) {
+    const cells = 2456, lit = lerp(cells, cells / 2, half);
+    const app = seg(t, S6.t0 + 9.8, S6.t0 + 11);
+    ctx.save(); ctx.globalAlpha = app;
+    const fx = COL.a - 20, fy = STAGE.y + 140;
+    field(fx, fy, 1180, 380, { count: 88404, cells, lit, scale: 36, seed: 11,
+      title: fmt(lerp(88404, 44202, half)), sub: 'networks still possible' });
+    ctx.restore();
+
+    // the claim the papers made becomes the eighth proved arrow, with a Lean certificate
+    const gain = seg(t, S6.t0 + 13.8, S6.t0 + 15.2);
+    if (gain > 0) {
+      const y = fy + 452;
+      ctx.save(); ctx.globalAlpha = gain;
+      line(fx, y - 28, fx + 1180, y - 28, { stroke: C.dark });
+      // the arrow itself, grey and dashed before, solid red now
+      const ax = fx + 6;
+      line(ax, y + 2, ax + 56, y + 2, { stroke: mix(C.soft, C.red, gain), lw: 2.6, dash: gain > .6 ? null : [7, 5] });
+      ctx.save(); ctx.fillStyle = mix(C.soft, C.red, gain); ctx.beginPath();
+      ctx.moveTo(ax + 64, y + 2); ctx.lineTo(ax + 52, y - 4); ctx.lineTo(ax + 52, y + 8); ctx.fill(); ctx.restore();
+      txt('LFY → AP1', ax + 82, y + 9, { font: `600 24px ${MONO}`, fill: mix(C.soft, C.red, gain) });
+      const w = tag('lean-checked', ax + 250, y + 1, { fill: C.red, alpha: gain });
+      txt(`loop/cert/${F.lap.cert}`, ax + 262 + w, y + 8, { font: `400 16px ${MONO}`, fill: C.dim });
+      txt(`proved  ${F.lap.proved_before.length} → ${F.lap.proved_after.length}`, fx + 1180, y + 8,
+        { font: `600 20px ${MONO}`, fill: C.ink, align: 'right' });
+      ctx.restore();
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ the captions */
+const CAPTIONS = [
+  [77, 81.5, 'Which experiment next?'],
+  [81.5, 87, 'The papers say LFY switches on AP1 — but to the solver that is a claim, not yet a result.'],
+  [87, 92, 'So it asks for the experiment: knock out LFY, read AP1 in whorl one.'],
+  [92, 96, 'Half the surviving networks say on, half say off.'],
+  [96, 102, 'LabLoop turns that line into a bench plan: the sample, a blank, a reference, and a record waiting for the result.'],
+  [102, 106.6, 'The result comes back through one sealed door.'],
+  [106.6, 111.8, 'It becomes a new fact, with its well and its time.'],
+  [111.8, 115.6, 'Forty-four thousand two hundred and two networks go dark.'],
+  [115.6, 118, 'A claim went in. A proof came out. Then around again.'],
+];
+function captions(t) {
+  for (const [a, b, s] of CAPTIONS) {
+    if (t >= a && t < b) {
+      const alpha = clamp((t - a) / .35) * clamp((b - t) / .35);
+      caption(s, { alpha });
+    }
+  }
+}
+
+/* ------------------------------------------------------------------- the scenes */
+const SCENES = [
+  { n: '5', title: 'plan · the handoff', t0: 77,  t1: 102, draw: scene5 },
+  { n: '6', title: 'run and learn',     t0: 102, t1: 118, draw: scene6 },
+];
+const T0 = SCENES[0].t0, T1 = SCENES[SCENES.length - 1].t1;
+
+/** what sits in each tray slot, by the time it was dropped there */
+function receipts(t) {
+  RECEIPTS[0] = ['“Mutations in LEUNIG cause ectopic', 'AGAMOUS mRNA expression…”', 'PMID 11058164'];
+  RECEIPTS[1] = ['LUG ⊣ AG  required', 'cert/LUG_AG.lrat', 'check = true'];
+  RECEIPTS[2] = t > 98 ? ['A1  LFY knockout, w1 → AP1', 'G1  blank   H1  reference', 'predicted 0.50 ± 0.50'] : [];
+  RECEIPTS[3] = t > 113.5 ? ['measured  AP1 off', 'plate 1, well A1, round 1', 'LFY → AP1 proved, Lean-checked'] : [];
+}
+function draw(t) {
+  const s = SCENES.find(s => t >= s.t0 && t < s.t1) || SCENES[t < T0 ? 0 : SCENES.length - 1];
+  receipts(t);
+  s.draw(clamp(t, s.t0, s.t1 - 1e-6), s);
+  captions(t);
+}
+
+/* ------------------------------------------------------------------- the player */
+const q = new URLSearchParams(location.search);
+const hud = document.getElementById('hud');
+async function ready() { try { await document.fonts.ready; } catch (e) {} }
+
+(async () => {
+  await ready();
+  if (q.has('t')) { const t = parseFloat(q.get('t')); draw(t); hud.textContent = `t = ${t.toFixed(2)}s`; return; }
+  if (q.has('render')) return render();
+  let t = T0, last = performance.now();
+  (function loop(now) {
+    t += Math.min(.1, (now - last) / 1000); last = now;
+    if (t >= T1) t = T0;
+    draw(t); hud.textContent = `t = ${t.toFixed(2)}s   (${SCENES.find(s => t >= s.t0 && t < s.t1)?.title || ''})`;
+    requestAnimationFrame(loop);
+  })(last);
+})();
+
+async function render() {
+  const a = parseFloat(q.get('from') || T0), b = parseFloat(q.get('to') || T1);
+  const n = Math.round((b - a) * FPS);
+  for (let i = 0; i < n; i++) {
+    draw(a + i / FPS);
+    const blob = await new Promise(r => ctx.canvas.toBlob(r, 'image/png'));
+    await fetch(`/frame/${String(i).padStart(5, '0')}.png`, { method: 'PUT', body: blob });
+    hud.textContent = `frame ${i + 1} / ${n}`;
+  }
+  await fetch('/done', { method: 'PUT', body: String(n) });
+  hud.textContent = `done: ${n} frames`;
+}
+</script>

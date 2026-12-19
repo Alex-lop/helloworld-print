@@ -22,3 +22,9 @@ __pycache__/
 demo/.cache.json
 demo/gen.log
 animation/*.log
+
+# 866 intermediate render frames, 171 MB, rebuilt by video/render.py
+video/.frames/
+
+# headless Chrome profile used by render.py (cookies, cache)
+video/.chrome/
