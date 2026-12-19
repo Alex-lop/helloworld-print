@@ -9,9 +9,11 @@ are checked against kernel/exact_report.txt.
 The slow part (23 full counts, a few minutes on all cores) is kept in .cache.json and redone
 whenever the spec or kernel.py changes.
 Steps 6 and 7 come from one lap of the joint loop (../loop, made by loop/run.py) and LabLoop's
-README (a LabLoop checkout next to this repo). Both are read and checked here, never rerun.
+own results (labloop_results_*.md here: a dated copy of the Results section of his README, taken
+from GitHub, because the checkout next to this repo lags). Both are read and checked, never rerun.
 """
 import csv
+import datetime
 import hashlib
 import json
 import math
@@ -234,16 +236,24 @@ def main():
     record = list(csv.reader(open(L / "history.csv")))
     assert len(record) == 2 and record[1][0] == "1" and float(record[1][record[0].index("readout on (1) / off (0)")]) == lap["measured"]
 
-    # ---- LabLoop's own result, copied from its README, not recomputed ----
-    res = (HERE.parent.parent / "LabLoop" / "README.md").read_text().split("## Results", 1)[1]
+    # ---- LabLoop's own result, copied from his README, not recomputed ----
+    src, = sorted(HERE.glob("labloop_results_*.md"))  # the dated copy; one file, so there is one source
+    res = src.read_text().split("## Results", 1)[1]
+    yld = res.split("###", 1)[0]  # the yield table, before the assay-quality and noise sections
+    def policy(name):  # reached within 5% of optimum, from the yield table; bold moves between rows
+        m = re.search(rf"^\| \*{{0,2}}{name}\*{{0,2}} \|[^|]+\| \*{{0,2}}(\d+)/(\d+)\*{{0,2}} \| \*{{0,2}}(\S+?)\*{{0,2}} \|", yld, re.M)
+        return int(m[1]), int(m[2]), m[3]
     pool = re.search(r"\*\*Dreher-Doyle Buchwald-Hartwig\*\*, ([\d,]+) conditions", res)
-    ours = re.search(r"^\| \*\*labloop\*\* \|[^|]+\| \*\*(\d+)/(\d+)\*\* \| \*\*(\d+)\*\* \|", res, re.M)
     noisy = re.search(r"^\| (2) \|(?: [\d.]+ \|){3} \*\*(\d+)/(\d+)\*\* \|", res, re.M)
-    labloop = {"conditions": int(pool[1].replace(",", "")), "reached": int(ours[1]), "runs": int(ours[2]),
-               "median": int(ours[3]), "sd": int(noisy[1]), "over100": int(noisy[2]), "noisyRuns": int(noisy[3]),
-               "url": "https://github.com/victornguyen7/LabLoop"}
-    assert [labloop[k] for k in ("conditions", "median", "reached", "runs", "sd", "over100", "noisyRuns")] \
-        == [3955, 48, 19, 20, 2, 14, 20], labloop  # the figures SITE.md quotes
+    (reached, runs, median), (greedy, _, _), (rand, _, _) = map(policy, ("labloop", "greedy", "random"))
+    labloop = {"conditions": int(pool[1].replace(",", "")), "reached": reached, "runs": runs, "median": int(median),
+               "greedy": greedy, "random": rand, "sd": int(noisy[1]), "over100": int(noisy[2]), "noisyRuns": int(noisy[3]),
+               "url": "https://github.com/victornguyen7/LabLoop", "live": "https://victornguyen7.github.io/LabLoop/",
+               "compare": "https://victornguyen7.github.io/LabLoop/compare/",
+               "src": re.search(r"commit (\w+)", src.read_text())[1],
+               "asof": datetime.date.fromisoformat(src.stem.split("_")[-1]).strftime("%-d %b %Y")}
+    assert [labloop[k] for k in ("conditions", "median", "reached", "runs", "greedy", "random", "sd", "over100", "noisyRuns")] \
+        == [3955, 28, 20, 20, 16, 9, 2, 9, 20], labloop  # his figures of 19 Dec, as SITE.md round 2 quotes them
 
     # ---- the reading ----
     A, F, J = load("abstracts.json"), load("findings.json"), load("rejected.json")
@@ -332,8 +342,9 @@ def main():
           {k: [names[i] for i in v] for o in outs for k, v in forced(o).items() if k != "left"})
     print(f"lap 1 (SIMULATED): {lap['pick']} -> {readout} {'on' if lap['measured'] else 'off'}; "
           f"{lap['left_before']:,} -> {lap['left_after']:,}; proved 7 -> 8, {new[0]} Lean-checked ({stem.name}.cnf)")
-    print(f"LabLoop README: {labloop['conditions']:,} conditions, median {labloop['median']} to within 5%, "
-          f"{labloop['reached']}/{labloop['runs']}; sd {labloop['sd']}: {labloop['over100']}/{labloop['noisyRuns']} over 100%")
+    print(f"LabLoop ({src.name}, commit {labloop['src']}): {labloop['conditions']:,} conditions, median "
+          f"{labloop['median']} to within 5%, {labloop['reached']}/{labloop['runs']} vs greedy {labloop['greedy']} "
+          f"and random {labloop['random']}; sd {labloop['sd']}: {labloop['over100']}/{labloop['noisyRuns']} over 100%")
     print("one experiment off -> networks left, proved claims that fall:")
     for x in data["exps"]:
         left = f"{x['off']['left']:,}" if x["off"]["left"] else f"{CAP:,}+"

@@ -185,15 +185,24 @@ button.cell:hover { border-color: var(--soft); }
 .rec th { color: var(--dim); font-weight: 400; }
 .rec td { color: var(--ink); }
 
-/* optimization mode: one fixed panel, LabLoop's own figures */
-#opt { position: absolute; inset: 0; background: var(--ground); display: flex; flex-direction: column; justify-content: center; gap: 1.6rem; padding: 2rem 3rem; }
+/* optimization mode: LabLoop's own figures, beside his own interface */
+#opt { position: absolute; inset: 0; background: var(--ground); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+  grid-template-rows: minmax(0, 1fr); gap: 2rem; padding: 2rem 3rem; }
 #opt[hidden] { display: none; }
+#opt .say { display: flex; flex-direction: column; justify-content: center; gap: 1.2rem; min-width: 0; }
 #opt h2 { font: 600 1.7rem/1.15 var(--display); max-width: 40ch; }
-#opt .figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-#opt .figs div { padding: 1rem 1.2rem 0 0; display: flex; flex-direction: column; gap: .4rem; color: var(--soft); }
-#opt .figs b { font: 600 3.4rem/.95 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+#opt .figs { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+#opt .figs div { padding: .8rem 1.2rem 0 0; display: flex; flex-direction: column; gap: .3rem; color: var(--soft); }
+#opt .figs b { font: 600 2.6rem/.95 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
 #opt .figs div:last-child b { color: var(--blue); }
 #opt p { color: var(--soft); max-width: 70ch; }
+.live { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.live figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  font: .68rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
+/* the placeholder sits behind the frame, so offline (or with his site down) it reads as a card, not a blank box */
+.live .frame { position: relative; flex: 1; min-height: 16rem; border: 1px solid var(--line); }
+.live .frame span { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; text-align: center; color: var(--dim); }
+.live iframe { position: relative; width: 100%; height: 100%; border: 0; background: transparent; }
 
 /* Lean */
 #lean { display: flex; flex-direction: column; gap: .7rem; min-height: 0; overflow: auto; }
@@ -227,7 +236,7 @@ footer .tags { display: flex; gap: .4rem; flex: none; }
   main { display: block; } .col + .col { border-left: 0; border-top: 1px solid var(--line); }
   .list { height: 12rem; } .ev { max-height: 28rem; } .net { height: 22rem; flex: none; }
   .top, .caption, footer { flex-wrap: wrap; } #strip { margin-left: 0; flex-wrap: wrap; }
-  #opt { position: static; } #opt .figs { grid-template-columns: 1fr 1fr; }
+  #opt { position: static; grid-template-columns: 1fr; grid-template-rows: auto; } .live iframe { flex: none; height: 24rem; }
 }
 </style>
 </head>
@@ -263,7 +272,7 @@ footer .tags { display: flex; gap: .4rem; flex: none; }
   <span>Nothing here was run in a wet lab. Every result is quoted from a paper or simulated, and says which.</span>
   <span class="tags" id="tags"></span>
 </footer>
-<script src="data.js?v=d132c546d7ef"></script>
+<script src="data.js?v=5ebf67ec7893"></script>
 <script>
 'use strict';
 // Every number and sentence on the page is read from data.js, which gen.py writes from the kernel's files.
@@ -282,7 +291,7 @@ const TAGS = {
   REJECTED: ['t-no', 'The second model did not agree, so it was dropped.'],
   SIMULATED: ['t-sim', 'Not measured in a lab. A sealed hidden network answered, and it is the only way this page learns an outcome.'],
   'PLANNED BY LABLOOP': ['t-blue', "LabLoop turned the pick into wells and controls. The sheet is its own output, word for word."],
-  "LABLOOP'S RESULT": ['t-blue', "Measured by LabLoop on its own test case, copied from its README. Not recomputed here."],
+  "LABLOOP'S RESULT": ['t-blue', "Measured by LabLoop on its own test case and copied from his README. Not recomputed here."],
 };
 const tag = t => `<span class="tag ${TAGS[t][0]}" title="${esc(TAGS[t][1])}">${t}</span>`;
 
@@ -625,17 +634,27 @@ function drawLean() {
 }
 
 function drawOpt() {
+  if ($('opt').dataset.drawn) return;  // his page is live in there: do not reload it on every render
+  $('opt').dataset.drawn = '1';
   const figs = [[fmt(LL.conditions), 'conditions in the space', 'A full factorial screen is every one of them.'],
     [LL.median, 'experiments, median', 'to get within 5% of the best yield.'],
-    [`${LL.reached}/${LL.runs}`, 'runs arrived', `over ${LL.runs} seeds, censored not dropped.`],
-    [`${LL.over100}/${LL.noisyRuns}`, 'report over 100%', `at plate noise sd ${LL.sd}. The best measured well wins, and luck measures high.`]];
-  $('opt').innerHTML = `<p class="lab">Optimization mode · the same loop, the other objective</p>
+    [`${LL.reached}/${LL.runs}`, 'seeds arrived', `greedy ${LL.greedy}, random ${LL.random}, over ${LL.runs} seeds.`],
+    [`${LL.over100}/${LL.noisyRuns}`, 'report over 100%', `at plate noise sd ${LL.sd}, scored against the truth.`]];
+  $('opt').innerHTML = `<div class="say"><p class="lab">Optimization mode · the same loop, the other objective</p>
     <h2>LabLoop on reaction yields: which conditions are best?</h2>
     <div class="figs">${figs.map(([b, l, s]) => `<div><b>${b}</b><span class="lab">${l}</span><span>${s}</span></div>`).join('')}</div>
-    <p>No papers are read here and nothing is proved: a GP over measured yields picks the next batch. ${tag("LABLOOP'S RESULT")}
-      <a class="lnk" href="${LL.url}" target="_blank" rel="noopener">github.com/victornguyen7/LabLoop</a></p>
-    <p class="note">A yield can be fooled by luck, as the last column shows. A hypothesis eliminated by a certified contradiction cannot.
-      That is the whole argument for discovery mode.</p>`;
+    <p>No papers are read here and nothing is proved: a GP over measured yields picks the next batch. He scores it against greedy and
+      random on a sealed published screen, which is the same test we run on the papers. ${tag("LABLOOP'S RESULT")}
+      <a class="lnk" href="${LL.url}" target="_blank" rel="noopener">his README, ${LL.asof} (${LL.src})</a></p>
+    <p class="note">That noise column is his own finding, and his README leads with it: keeping the best measured well selects for lucky
+      error as well as quality. A certified contradiction cannot be lucky, and no proof can measure a yield — each mode covers what the
+      other cannot.</p></div>
+    <figure class="live"><figcaption><span>LabLoop · live</span>
+      <a class="lnk" href="${LL.compare}" target="_blank" rel="noopener">Open LabLoop ↗</a></figcaption>
+      <div class="frame"><span>His Benchmark page loads here when you are online. The figures beside it are the record either way.</span>
+        ${navigator.onLine ? `<iframe src="${LL.compare}" title="LabLoop, his Benchmark page, running in the browser" referrerpolicy="no-referrer"></iframe>` : ''}</div>
+      <p class="note">His interface, unmodified, with his model running in your browser.</p>
+    </figure>`;
 }
 
 // ---------- everything ----------
@@ -650,7 +669,7 @@ function render() {
   $('cap-n').textContent = opt ? 'Mode' : `Step ${S.step} of ${STEPS.length}`;
   $('cap-title').textContent = opt ? 'Optimization' : STEPS[S.step - 1][0];
   $('cap-text').innerHTML = opt
-    ? 'The fork is at the plan. This mode reads no papers and proves nothing: it maximises a measured number, and the figures below are LabLoop\'s own.'
+    ? 'The fork is at the plan. This mode reads no papers and proves nothing: it maximises a measured number. The figures and the interface below are LabLoop\'s own.'
     : STEPS[S.step - 1][2]();
   $('mode').hidden = S.step < 6;
   for (const b of $('mode').children) b.classList?.toggle('on', b.dataset.id === S.mode);
