@@ -123,6 +123,21 @@ def certificate(s, lits, stem):
     return {ext: [stem.name + "." + ext, stem.with_suffix("." + ext).stat().st_size] for ext in ("cnf", "lrat")}
 
 
+def stamp_page():
+    """Point index.html at this exact data.js.
+
+    GitHub Pages lets a browser keep either file for ten minutes, and the two are fetched
+    separately, so after a push a stale browser can pair the new page with the old data and
+    get a blank screen. The hash in the query means a new page always asks for its own data.
+    """
+    digest = hashlib.sha256((HERE / "data.js").read_bytes()).hexdigest()[:12]
+    page = HERE / "index.html"
+    html, n = re.subn(r'(<script src="data\.js)(?:\?v=[0-9a-f]+)?("></script>)', rf"\1?v={digest}\2", page.read_text())
+    assert n == 1, "index.html: expected exactly one data.js script tag"
+    page.write_text(html)
+    return digest
+
+
 def label(f):
     """One finding, as the line it becomes."""
     if "regulator" in f:
@@ -306,6 +321,7 @@ def main():
         assert d["n"] >= len(alive) and set(d["req"]) <= set(base["req"])
     (HERE / "data.js").write_text("// Written by gen.py from the kernel's files. Do not edit by hand.\n"
                                   "window.DATA = " + json.dumps(data, ensure_ascii=False) + ";\n")
+    digest = stamp_page()
 
     print(f"{time.time() - t0:.0f} s. self-check ok ({small:,} wirings on four genes, same as kernel.count)")
     print(f"hole: 0 of {2 ** len(opt0):,}; clash {clash}; conflict certificate Lean-checked")
@@ -323,7 +339,8 @@ def main():
         left = f"{x['off']['left']:,}" if x["off"]["left"] else f"{CAP:,}+"
         print(f"  {x['name']:22} {left:>9}  {[names[i] for i in x['off']['falls']]}")
     print(f"reading: {len(A)} abstracts, {len(F)} kept ({data['reader']['used']} used by the model), {len(J)} rejected; "
-          f"{sum('abstract' in p for p in papers)} papers with a finding; data.js {(HERE / 'data.js').stat().st_size:,} B")
+          f"{sum('abstract' in p for p in papers)} papers with a finding; data.js {(HERE / 'data.js').stat().st_size:,} B, "
+          f"index.html asks for data.js?v={digest}")
 
 
 if __name__ == "__main__":
