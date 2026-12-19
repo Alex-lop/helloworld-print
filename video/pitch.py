@@ -44,33 +44,47 @@ PART1, PART2, PART3 = range(0, 4), range(4, 26), range(26, 32)
 # frame's dwell. Named rather than timed on purpose: the page's dwell table has already
 # been retimed twice this evening, and a list of absolute seconds goes quietly wrong when
 # it moves again. The seconds are computed from the page's own PLAY array at capture time.
+# A negative fraction means "start this many seconds BEFORE that frame's dwell", so the
+# line opens on the page changing into the state it is about. The page's motion is real
+# but sparse -- about fifteen transitions in 133 s, each well under a second -- so a
+# window placed a fraction into a dwell lands on a still picture almost every time. Of
+# twenty instants sampled across the first cut from the recording, three were moving.
+# Every line that introduces a step now enters on its transition; lines that share a step
+# with the line before hold, because there is no second transition to show them.
+ENTER = -0.6
 SITE = {
-    6: (1, .15),       # step 1, READ: the abstracts
+    # Not ENTER: step 1 is preceded by s-close, the dark "Don't trust the model" section
+    # that ends the video, and entering across that boundary put the ending card on
+    # screen under the demo's first line. A fraction inside step 1 still catches the
+    # panel's own entry animation.
+    6: (1, .02),       # step 1, READ: the abstracts
     7: (1, .55),       # the kept sentence, highlighted inside the abstract
     8: (1, .90),       # 128 facts
-    9: (2, .30),       # step 2, the solver holds every network
+    9: (2, ENTER),       # step 2, the solver holds every network
     10: (2, .80),      # 0 — the papers contradict each other
-    11: (3, .30),      # step 3, six links that would repair it
+    11: (3, ENTER),      # step 3, six links that would repair it
     12: (3, .60),      # AG → AP3, in the 2004 model, claimed by no abstract
     13: (3, .90),      # 88,404
-    14: (4, .25),      # step 4, seven links hold in every case
+    14: (4, ENTER),      # step 4, seven links hold in every case
     15: (4, .60),      # check = true
     16: (4, .88),      # check = false
-    17: (5, .20),      # step 5, the pick
+    17: (5, ENTER),      # step 5, the pick
     18: (5, .50),      # knock out LFY, read AP1
     19: (5, .85),      # 44,202 / 44,202
-    20: (6, .50),      # step 6, the plate
-    21: (7, .50),      # step 7, the sealed door
-    22: ("run", .45),  # AP1 off
+    20: (6, ENTER),      # step 6, the plate
+    21: (7, ENTER),      # step 7, the sealed door
+    22: ("run", ENTER),  # AP1 off
     23: ("run", .85),  # the eighth link, Lean-checked
-    24: ("replay", .25),
+    24: ("replay", ENTER),
     25: ("replay", .70),   # a median of 11.5 against 19
-    # The page's own closing words are the video's last words, so s-close would be the
-    # obvious cutaway for line 31 -- but every landing section except the hero renders as
-    # a blank page under ?t= (identical 8,516-byte screenshot at t=13, 52, 53.5 and 55,
-    # against ~130 kB for a step). The steps and the replay are unaffected. Until the
-    # page seeks into its own landing sections, line 31 keeps its slate.
+    # the page's own closing words are the video's last words, so it plays itself out
+    31: ("s-close", ENTER),
 }
+# How far the recording's clock runs ahead of the walk's: the page composites its first
+# frame a moment before PLAY's first setTimeout lands. Measured off the s-hero to
+# s-problem change, which the walk puts at t=8 and the recording caught at 8.3.
+REC_OFFSET = 0.3
+RECORDING = HERE / "site_play.mp4"
 SLATE = {i: ("PART 1 · ON CAMERA", "Alex and teammate, to camera") for i in PART1}
 SLATE.update({i: ("PART 3 · ON CAMERA", "Alex and teammate, to camera")
               for i in PART3 if i not in SITE})
@@ -98,7 +112,7 @@ def site_seconds():
             raise SystemExit(f"line {i} wants the site frame {frame!r}, which ?play no "
                              f"longer has. The page's frames are now: {list(play)}")
         t0, hold = play[frame]
-        at[i] = t0 + hold * frac
+        at[i] = t0 + frac if frac < 0 else t0 + hold * frac
     return at, total
 
 
@@ -178,6 +192,25 @@ def site_png(port, t, out):
         raise SystemExit(f"{out.name} is {out.stat().st_size} bytes — the site did not render")
 
 
+def rec_clip(start, seconds, out):
+    """A piece of the recording of the page playing itself.
+
+    Preferred over a still wherever it exists: the recording holds the transitions that
+    no seek can reach, and it is also the only way the landing sections appear at all --
+    under ?t= every one but the hero renders blank, while in real playback they are
+    there. No push-in here; the picture is already moving.
+    """
+    subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                    "-ss", f"{start + REC_OFFSET:.3f}", "-i", str(RECORDING),
+                    "-t", f"{seconds:.3f}", "-vf", f"fps={FPS},format=yuv420p",
+                    "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
+                    "-an", str(out)], check=True)
+    got = dur(out)
+    if got < seconds - 0.15:
+        raise SystemExit(f"the recording runs out {seconds - got:.1f}s short at "
+                         f"{start:.1f}s — record more than the walk's full length")
+
+
 def clip(png, seconds, out, prev=None, push=PUSH):
     """One line's picture: the still held, pushing in slowly, dissolving in from the last.
 
@@ -252,11 +285,19 @@ def main():
                     "--from", "0", "--to", f"{open_len:.2f}",
                     "--out", str(OUT / "open.mp4")], check=True)
 
+    use_rec = RECORDING.exists() and not args.stills
+    print(f"demo pictures from {'the recording of the page playing itself'
+                                if use_rec else 'held stills (no site_play.mp4)'}")
     parts, prev_png = [], None
     for i, (_, said) in enumerate(lines):
         if i in (4, 5):
             continue                                  # covered by the opening clip
         png, mp4 = OUT / f"p{i:02d}.png", OUT / f"c{i:02d}.mp4"
+        if i in SITE and use_rec:
+            rec_clip(at[i], durs[i] + gap_after(i), mp4)
+            prev_png = None                           # a moving shot needs no dissolve
+            parts.append((i, mp4))
+            continue
         if args.stills or not png.exists():
             if i in SLATE:
                 head, sub = SLATE[i]
@@ -323,6 +364,8 @@ def selftest(lines):
     at, total_walk = site_seconds()
     demo = [at[i] for i in sorted(SITE) if i in PART2]
     assert demo == sorted(demo), f"the demo lines walk backwards through the site: {demo}"
+    # an ENTER line must still sit inside the recording, not before it starts
+    assert min(at.values()) >= 0, f"a clip starts before the walk does: {min(at.values())}"
     assert all(0 <= v < total_walk for v in at.values()), "a seek is off the site's timeline"
     # nominal timing should land near three minutes, so a bad script is caught before a render
     starts, total = times(lines, [max(1.2, len(s.split()) / 2.6) for _, s in lines])

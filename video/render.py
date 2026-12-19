@@ -109,6 +109,39 @@ def checkloops(port):
         raise SystemExit(f"{bad} loop problem(s)")
 
 
+def gifs(budget=5.0):
+    """A GIF of each hero loop, for the README and the site.
+
+    From the loops rather than from the film: they are already seamless, so a GIF of one
+    repeats without a visible join, which is the whole point of a GIF on a page.
+    Two passes with a per-clip palette -- a GIF has 256 colours, and the default web
+    palette turns the dark forest ground into visible banding.
+    """
+    out = HERE / "gifs"
+    out.mkdir(exist_ok=True)
+    made = []
+    for mp4 in sorted((HERE / "loops").glob("*.mp4")):
+        gif, pal = out / f"{mp4.stem}.gif", HERE / ".chrome" / "pal.png"
+        # Step down until it fits. A page will not autoplay a GIF it is still fetching,
+        # and the frame-heavy ones (papers is 34 rows of moving type) come out at 13 MB
+        # on the settings that suit the sparse ones.
+        for width, fps in ((720, 12), (640, 12), (560, 10), (480, 10), (420, 8)):
+            vf = f"fps={fps},scale={width}:-1:flags=lanczos"
+            subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(mp4),
+                            "-vf", f"{vf},palettegen=stats_mode=diff", str(pal)], check=True)
+            subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(mp4),
+                            "-i", str(pal), "-lavfi",
+                            f"{vf}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=3",
+                            "-loop", "0", str(gif)], check=True)
+            mb = gif.stat().st_size / 1e6
+            if mb <= budget:
+                break
+        made.append((gif, mb))
+        print(f"{gif.name:14s} {mb:4.1f} MB  {width}px {fps}fps"
+              + ("   STILL OVER BUDGET" if mb > budget else ""))
+    return made
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--from", dest="a", type=float, default=None)
@@ -121,7 +154,10 @@ def main():
     p.add_argument("--loop", default=None,
                    help="render one hero loop (papers, field, arrows, receipt)")
     p.add_argument("--checkloops", action="store_true", help="check every loop wraps cleanly")
+    p.add_argument("--gifs", action="store_true", help="a GIF of each loop, for the README")
     args = p.parse_args()
+    if args.gifs:
+        return gifs()
     srv, port = serve()
     if args.checkloops:
         return checkloops(port)
