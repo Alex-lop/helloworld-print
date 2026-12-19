@@ -432,6 +432,14 @@ footer .tags { display: flex; gap: .4rem; flex: none; }
   .list { height: 12rem; } .ev { max-height: 28rem; } .net { height: 22rem; flex: none; }
   .top, .caption, footer { flex-wrap: wrap; } #strip { margin-left: 0; flex-wrap: wrap; }
   #opt { position: static; grid-template-columns: 1fr; grid-template-rows: auto; } .live iframe { flex: none; height: 24rem; }
+  #app { height: auto; } #site section { padding: 4.5rem max(5vw, 1.25rem); }
+  #site .cards, #site .two-up { grid-template-columns: 1fr; }
+  #site .rail { gap: 1.2rem; } #site .rail .to { align-self: center; }
+  #site .rail span.lab { max-width: 12ch; }
+  #site #s-close .end, #site #s-close .cta, #site #s-close .foot { max-width: none; }
+  .hero .veil, #site .dark .bg.right::after, #site .bg.soft::after {
+    background: linear-gradient(180deg, rgba(20,24,17,.93), rgba(20,24,17,.88)); }
+  .hero { padding-block: 5rem; }
 }
 </style>
 </head>
