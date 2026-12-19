@@ -222,6 +222,26 @@ button.cell:hover { border-color: var(--forest); }
 .live .frame span { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; text-align: center; color: var(--dim); }
 .live iframe { position: relative; width: 100%; height: 100%; border: 0; background: transparent; }
 
+/* the replay: the same 20 results in two orders, placed as his curve is in optimization mode */
+#replay { position: absolute; inset: 0; background: var(--ground); display: grid; grid-template-columns: minmax(0, 33%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr); gap: 2rem; padding: 1.6rem 2.5rem; }
+#replay[hidden] { display: none; }
+#replay .say { display: flex; flex-direction: column; justify-content: center; gap: .9rem; min-width: 0; }
+#replay h2 { font: 300 2rem/1.1 var(--display); letter-spacing: -.035em; }
+#replay p { color: var(--soft); }
+#replay .figs { display: flex; gap: .6rem; }
+#replay .figs div { flex: 1; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font-size: .74rem; color: var(--dim); }
+#replay .figs b { display: block; font: 300 1.9rem/1 var(--display); letter-spacing: -.03em; color: var(--ink); }
+.plot { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.plot svg { flex: 1; width: 100%; min-height: 0; }
+.plot .ax { stroke: var(--line); fill: none; }
+.plot .gl { stroke: var(--line2); fill: none; stroke-dasharray: 3 4; }
+.plot .kl { fill: none; stroke: var(--flag); stroke-width: 2.4; }
+.plot .rl { fill: none; stroke: var(--dim); stroke-width: 2; stroke-dasharray: 2 4; }
+.plot text { font: 10px var(--mono); fill: var(--dim); }
+.plot .kt { font: 500 11px var(--mono); fill: var(--flag); }
+.plot .rt { font: 500 11px var(--mono); fill: var(--dim); }
+
 /* Lean */
 #lean { display: flex; flex-direction: column; gap: .7rem; min-height: 0; overflow: auto; }
 .sec { display: flex; flex-direction: column; gap: .4rem; padding-top: .6rem; border-top: 1px solid var(--line2); font-size: .8rem; color: var(--soft); }
@@ -293,12 +313,13 @@ footer .tags { display: flex; gap: .4rem; flex: none; }
     <div id="lean"></div>
   </section>
   <section id="opt" hidden aria-label="Optimization mode"></section>
+  <section id="replay" hidden aria-label="The replay"></section>
 </main>
 <footer>
   <span>Nothing here was run in a wet lab. Every result is quoted from a paper or simulated, and says which.</span>
   <span class="tags" id="tags"></span>
 </footer>
-<script src="data.js?v=e1e244ea6b1e"></script>
+<script src="data.js?v=7e50ca659b4f"></script>
 <script>
 'use strict';
 // Every number and sentence on the page is read from data.js, which gen.py writes from the kernel's files.
@@ -317,6 +338,7 @@ const TAGS = {
   REJECTED: ['t-no', 'The second model did not agree, so it was dropped.'],
   SIMULATED: ['t-sim', 'Not measured in a lab. A sealed hidden network answered, and it is the only way this page learns an outcome.'],
   'PLANNED BY LABLOOP': ['t-ll', "LabLoop turned the pick into wells and controls. The sheet is its own output, word for word."],
+  REPLAYED: ['t-pub', 'The 20 published results, sealed and revealed one per lap. Every readout is a published result with its PMID; nothing in the replay is simulated.'],
   'IN THE 2004 MODEL': ['t-pub', "The same regulator, target and sign as the published 2004 network (Espinosa-Soto, Padilla-Longoria, Alvarez-Buylla, Plant Cell). Transcribed by hand in kernel/published_2004.json; nothing here was fitted to it."],
   "LABLOOP'S RESULT": ['t-ll', "Measured by LabLoop on its own test case and copied from his README. Not recomputed here."],
 };
@@ -336,6 +358,7 @@ const plants = [...new Set(X.map(plant))];
 const proved = D.fixed.proved, repairs = E.map((e, i) => i).filter(i => E[i].repair);
 const NEXT = D.next, nextGene = NEXT.ko || NEXT.oe;
 const LAP = D.lap, LL = D.labloop, CK = D.checker, lapEdge = LAP.edge;
+const RP = D.replay;  // the same 20 results in two orders, from loop/replay.json
 const PUB = D.pub2004.in, pubRepairs = PUB.filter(i => E[i].repair);  // arrows the published 2004 network also has  // one lap of the joint loop, from loop/lap1.json
 const WELLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map(r => r + '1');
 const wellNote = Object.fromEntries(LAP.controls.map(c => [c.well, c.note]));
@@ -371,10 +394,10 @@ const STEPS = [
     ? `<b>${NEXT.read} off</b>. ${fmt(LAP.before)} networks become <b>${fmt(LAP.after)}</b>, and <b>${ename(E[lapEdge])}</b> is proved in all of them.`
     : `One call through LabLoop's sealed door. A hidden network answers, not a bench.`],
 ];
-const S = { step: 1, focus: null, sent: 0, off: null, outcome: null, ran: false, mode: 'discovery' };
+const S = { step: 1, focus: null, sent: 0, off: null, outcome: null, ran: false, replay: false, mode: 'discovery' };
 
 function go(step) {
-  Object.assign(S, { step, off: null, outcome: null, ran: false });
+  Object.assign(S, { step, off: null, outcome: null, ran: false, replay: false });
   if (step < 6) S.mode = 'discovery';
   if (step === 1) openPaper(firstPaper);
   else S.focus = [null, null, { t: 'clash' }, { t: 'e', id: repairs[0] },
@@ -665,7 +688,8 @@ function drawLean() {
       ? `<p class="big">${proved.length} + 1 proved</p>
          <button class="prow on" data-act="e" data-id="${lapEdge}"><span class="arrow">${ename(E[lapEdge])}</span>
           <span class="by">from lap 1</span><span class="tags">${tag('LEAN-CHECKED')}${tag('SIMULATED')}</span></button>${certLine(LAP.cert)}
-         <p>${fmt(LAP.before)} → <b>${fmt(LAP.after)}</b> networks. The eighth rests on a readout no one measured, so it is counted apart.</p>`
+         <p>${fmt(LAP.before)} → <b>${fmt(LAP.after)}</b> networks. The eighth rests on a readout no one measured, so it is counted apart.</p>
+         <button class="btn go" data-act="replay">Does the order help? →</button>`
       : `<p>Nothing learned yet. Open the door.</p>`);
 }
 
@@ -690,6 +714,44 @@ function drawOpt() {
     </figure>`;
 }
 
+// ---------- the replay: proved against laps, the kernel's order and a random one ----------
+function drawReplay() {
+  if ($('replay').dataset.drawn) return;
+  $('replay').dataset.drawn = '1';
+  const W = 620, H = 430, ml = 40, mr = 92, mt = 20, mb = 46, top = RP.curve.length - 1, high = Math.max(...RP.curve);
+  const x = l => ml + l / top * (W - ml - mr), y = v => H - mb - v / high * (H - mt - mb);
+  const step = RP.curve.map((v, l) => (l ? `H${x(l).toFixed(1)}V${y(v).toFixed(1)}` : `M${x(0)},${y(v)}`)).join('');
+  const mean = RP.random.map((v, l) => `${l ? 'L' : 'M'}${x(l).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const tick = l => `<text x="${x(l).toFixed(1)}" y="${H - mb + 16}" text-anchor="middle">${l}</text>`;
+  const med = (l, cls, t) => `<path class="gl" d="M${x(l).toFixed(1)},${y(0)}V${y(high).toFixed(1)}"/>
+    <text class="${cls}" x="${x(l).toFixed(1)}" y="${H - 8}" text-anchor="middle">${t}</text>`;
+  const key = (i, cls, d, t) => `<path class="${cls}" d="M${ml + 14},${mt + 16 + i * 20}h22"/>
+    <text class="${cls}t" x="${ml + 44}" y="${mt + 20 + i * 20}">${t}</text>`;
+  $('replay').innerHTML = `<div class="say">
+      <h2>All ${high} proved after a median of ${RP.median} results, against ${RP.randomMedian} at random.</h2>
+      <div class="figs">
+        <div><b>${RP.seeds[0]}–${RP.seeds[RP.seeds.length - 1]}</b>laps over ${RP.seeds.length} solver seeds</div>
+        <div><b>${RP.beat}/${RP.of}</b>random orders as fast or faster</div></div>
+      <p class="chips">${tag('REPLAYED')}<span>Every readout is a published result. The LFY lap stays separate.</span></p>
+      <p class="note">Random leads for the first laps. The loop wins by finishing.</p>
+      <details><summary class="lab">The spread, not one run</summary><p class="note">Six solver seeds need ${RP.seeds.join(', ')} laps
+        (median ${RP.median}); random needs ${RP.best} at best and ${RP.worst} at worst over ${RP.of} orders. The kernel's number moves with
+        which ${RP.of} fitting networks the solver lists first, so the median is the number to quote. Only the order is tested: the model
+        space was built knowing all ${RP.results} results.</p></details>
+      <p><button class="btn" data-act="back">← Back to the loop</button></p></div>
+    <figure class="plot"><figcaption class="lab">Interactions proved · after each result revealed</figcaption>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Proved interactions against results revealed: the kernel's order reaches ${high} at lap ${RP.run}, a random order averages slower and reaches ${high} at lap ${top}">
+        ${[...Array(high + 1).keys()].map(v => `<path class="gl" d="M${ml},${y(v).toFixed(1)}H${W - mr}"/>`).join('')}
+        <path class="ax" d="M${ml},${mt}V${y(0)}H${W - mr}"/>
+        ${[0, 5, 10, 15, 20].map(tick).join('')}
+        ${[0, high].map(v => `<text x="${ml - 8}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end">${v}</text>`).join('')}
+        ${med(RP.median, 'kt', 'median ' + RP.median)}${med(RP.randomMedian, 'rt', RP.randomMedian + ' at random')}
+        <path class="rl" d="${mean}"/><path class="kl" d="${step}"/>
+        ${key(0, 'kl', step, "the kernel's order · one run")}${key(1, 'rl', mean, 'random · mean of ' + RP.of)}
+        <text x="${W - mr + 8}" y="${(y(high) + 3.5).toFixed(1)}" class="kt">all ${high}</text>
+      </svg></figure>`;
+}
+
 // ---------- everything ----------
 function render() {
   // Optimization mode skips the reading and proving half: only QUESTION, PLAN and RUN run.
@@ -702,10 +764,17 @@ function render() {
   $('cap-n').textContent = opt ? 'Mode' : `Step ${S.step} of ${STEPS.length}`;
   $('cap-title').textContent = opt ? 'Optimization' : STEPS[S.step - 1][0];
   $('cap-text').innerHTML = opt ? 'The same loop, measured instead of proved.' : STEPS[S.step - 1][2]();
-  $('mode').hidden = S.step < 6;
+  $('mode').hidden = S.step < 6 || S.replay;
   for (const b of $('mode').children) b.classList?.toggle('on', b.dataset.id === S.mode);
   $('opt').hidden = S.mode !== 'optimization';
   if (S.mode === 'optimization') return void drawOpt();
+  $('replay').hidden = !S.replay;
+  if (S.replay) {
+    $('cap-n').textContent = 'Check';
+    $('cap-title').textContent = 'Replay';
+    $('cap-text').innerHTML = `The same ${RP.results} results, revealed one a lap, in the kernel's order and in a random one.`;
+    return void drawReplay();
+  }
   const used = S.step < 3 ? D.hole.arrows : D.fixed.arrows;
   $('st-read').innerHTML = `<b>Papers</b> ${D.reader.abstracts} → <b>Agent reads</b> ${D.reader.kept} kept · ${D.reader.rejected} thrown out`;
   $('st-solver').innerHTML = S.step >= 6 ? `→ <b class="ll">LabLoop</b> plate ${LAP.well} · ${LAP.controls.length} controls · ${S.ran ? '1 oracle call' : 'sealed'}`
@@ -746,6 +815,8 @@ document.addEventListener('click', ev => {
   else if (act === 'try') { S.focus = { t: 'x', id: best }; S.off = best; S.outcome = null; }
   else if (act === 'out') { S.outcome = S.outcome === id ? null : id; S.off = null; S.focus = { t: 'next' }; }
   else if (act === 'run') { S.ran = true; S.focus = { t: 'e', id: lapEdge }; }
+  else if (act === 'replay') S.replay = true;
+  else if (act === 'back') S.replay = false;
   else if (act === 'mode') S.mode = id;
   render();
   if (S.focus !== was) $('ev').scrollTop = 0;

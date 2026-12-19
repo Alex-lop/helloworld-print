@@ -263,6 +263,20 @@ def main():
     record = list(csv.reader(open(L / "history.csv")))
     assert len(record) == 2 and record[1][0] == "1" and float(record[1][record[0].index("readout on (1) / off (0)")]) == lap["measured"]
 
+    # ---- the replay: the same 20 results, revealed one per lap (loop/replay.json, read not rerun) ----
+    rp = json.load(open(L / "replay.json"))
+    kr, rnd = rp["kernel"], rp["random"]
+    assert rp["status"].startswith("REPLAYED") and rp["results"] == len(FIXED["experiments"]) == 20
+    assert sorted(rp["proved_at_end"]) == sorted(names[i] for i in req), rp["proved_at_end"]  # the page's seven
+    assert len(kr["proved_per_lap"]) == len(rnd["mean_proved_per_lap"]) == 21
+    assert kr["proved_per_lap"][-1] == max(kr["proved_per_lap"]) == len(req)
+    assert (kr["laps_to_all_median_over_seeds"], rnd["laps_to_all_median"]) == (12.0, 19.0)
+    assert sorted(kr["laps_to_all_per_solver_seed"]) == [9, 10, 10, 14, 16, 17]  # the spread the page quotes
+    replay = {"curve": kr["proved_per_lap"], "random": rnd["mean_proved_per_lap"], "run": kr["laps_to_all"],
+              "median": kr["laps_to_all_median_over_seeds"], "randomMedian": rnd["laps_to_all_median"],
+              "seeds": sorted(kr["laps_to_all_per_solver_seed"]), "beat": rnd["matched_or_beat_kernel_median"],
+              "of": rnd["of"], "best": rnd["best"], "worst": rnd["worst"], "results": rp["results"]}
+
     # ---- LabLoop's own result, copied from his README, not recomputed ----
     src, = sorted(HERE.glob("labloop_results_*.md"))  # the dated copy; one file, so there is one source
     res = src.read_text().split("## Results", 1)[1]
@@ -354,6 +368,7 @@ def main():
                 "oracle": lap["oracle"], "before": lap["left_before"], "after": lap["left_after"], "edge": arrow,
                 "cert": {ext: ["loop/cert/" + stem.name + "." + ext, stem.with_suffix("." + ext).stat().st_size] for ext in ("cnf", "lrat")},
                 "sheet": sheet, "record": record},
+        "replay": replay,
         "labloop": labloop,
         "checker": checker,
     }
@@ -372,6 +387,9 @@ def main():
           {k: [names[i] for i in v] for o in outs for k, v in forced(o).items() if k != "left"})
     print(f"lap 1 (SIMULATED): {lap['pick']} -> {readout} {'on' if lap['measured'] else 'off'}; "
           f"{lap['left_before']:,} -> {lap['left_after']:,}; proved 7 -> 8, {new[0]} Lean-checked ({stem.name}.cnf)")
+    print(f"replay (REPLAYED): all {len(req)} proved after a median of {replay['median']:g} of {replay['results']} results "
+          f"({'/'.join(map(str, replay['seeds']))} over {len(replay['seeds'])} solver seeds), against {replay['randomMedian']:g} at random; "
+          f"{replay['beat']} of {replay['of']} random orders as fast or faster")
     print(f"LabLoop ({src.name}, commit {labloop['src']}): {labloop['conditions']:,} conditions, median "
           f"{labloop['median']} to within 5%, {labloop['reached']}/{labloop['runs']} vs greedy {labloop['greedy']} "
           f"and random {labloop['random']}; sd {labloop['sd']}: {labloop['over100']}/{labloop['noisyRuns']} over 100%")
