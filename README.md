@@ -96,7 +96,7 @@ What the two halves share is that each step leaves something a person can check:
 ## See it
 
 - **The 3-minute pitch and the slides** are in `docs/` of the submitted zip (`pitch.mp4`, `slides.pptx`).
-- **Demo:** [alex-lop.github.io/helloworld-print/demo](https://alex-lop.github.io/helloworld-print/demo/), or open `demo/index.html` in a browser. Seven steps, one button, no server, works offline.
+- **Demo:** [alex-lop.github.io/helloworld-print/demo](https://alex-lop.github.io/helloworld-print/demo/), or open `demo/index.html` in a browser: the whole idea on one screen. The seven-step technical walk-through is [`demo/walkthrough.html`](https://alex-lop.github.io/helloworld-print/demo/walkthrough.html). No server, works offline.
 - **The replay:** `loop/replay_report.txt`. The 20 published results, sealed and revealed one at a time: the loop's order proves all 7 interactions after a median of 11.5 results (9 to 17 over 12 runs), a random order after 19, and the list as written after all 20.
 
 ## Honest limits
@@ -179,7 +179,7 @@ published data listed under Credits.
 | Folder | What it is | Owner |
 | --- | --- | --- |
 | `kernel/` | The engine, the specs, the reports, the certificates | builder agent |
-| `demo/` | Static five-step walk-through of the pipeline (`gen.py` → `data.js`) | demo agent |
+| `demo/` | One-page site (`index.html`) and the seven-step walk-through (`walkthrough.html`), both fed by `gen.py` → `data.js` | demo agent |
 | `animation/` | The 4-gene warm-up animation for the deck (49,152 → 360) | demo agent |
 | `deck/` | Pitch deck source + `preview.py` layout check | deck agent |
 | `loop/` | One lap of the joint loop: `run.py`, LabLoop's bench plan and record, the new certificate | second-opinion session |
