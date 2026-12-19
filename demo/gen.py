@@ -8,7 +8,10 @@ Every count is exact: the kernel is asked for rules of any size (TERMS below), a
 are checked against kernel/exact_report.txt.
 The slow part (23 full counts, a few minutes on all cores) is kept in .cache.json and redone
 whenever the spec or kernel.py changes.
+Steps 6 and 7 come from one lap of the joint loop (../loop, made by loop/run.py) and LabLoop's
+README (a LabLoop checkout next to this repo). Both are read and checked here, never rerun.
 """
+import csv
 import hashlib
 import json
 import math
@@ -198,6 +201,35 @@ def main():
                 "required": [names.index(n) for n in o["req"] if names.index(n) not in req],
                 "forbidden": [names.index(n) for n in o["forb"]]}
 
+    # ---- one lap with LabLoop: read from loop/, checked against this file's own counts ----
+    L = HERE.parent / "loop"
+    lap = json.load(open(L / "lap1.json"))
+    assert lap["pick"] == f"{row[1]} {gene} in {ctx}, read {readout}", lap["pick"]  # the top of the kernel's ranking
+    assert lap["status"] == "SIMULATED" and lap["measured"] in (0, 1)
+    assert (lap["left_before"], lap["left_after"]) == (len(alive), outs[lap["measured"]]["n"]) == (88_404, 44_202)
+    new = [n for n in lap["proved_after"] if n not in lap["proved_before"]]
+    assert sorted(lap["proved_before"]) == sorted(names[i] for i in req) and len(new) == 1 == len(lap["proved_after"]) - 7
+    assert list(lap["new_proved"]) == new and not lap["forbidden_after"]
+    arrow = names.index(new[0])
+    assert forced(outs[lap["measured"]])["required"] == [arrow], "the lap and this count disagree on what the answer proves"
+    stem = L / "cert" / re.sub(r"\W+", "_", new[0])
+    assert certify.lean(stem), f"{stem}: LEAN REJECTED"
+    sheet = (L / "bench_plan_round1.txt").read_text().rstrip("\n")
+    assert sheet == lap["sheet"]
+    record = list(csv.reader(open(L / "history.csv")))
+    assert len(record) == 2 and record[1][0] == "1" and float(record[1][record[0].index("readout on (1) / off (0)")]) == lap["measured"]
+
+    # ---- LabLoop's own result, copied from its README, not recomputed ----
+    res = (HERE.parent.parent / "LabLoop" / "README.md").read_text().split("## Results", 1)[1]
+    pool = re.search(r"\*\*Dreher-Doyle Buchwald-Hartwig\*\*, ([\d,]+) conditions", res)
+    ours = re.search(r"^\| \*\*labloop\*\* \|[^|]+\| \*\*(\d+)/(\d+)\*\* \| \*\*(\d+)\*\* \|", res, re.M)
+    noisy = re.search(r"^\| (2) \|(?: [\d.]+ \|){3} \*\*(\d+)/(\d+)\*\* \|", res, re.M)
+    labloop = {"conditions": int(pool[1].replace(",", "")), "reached": int(ours[1]), "runs": int(ours[2]),
+               "median": int(ours[3]), "sd": int(noisy[1]), "over100": int(noisy[2]), "noisyRuns": int(noisy[3]),
+               "url": "https://github.com/victornguyen7/LabLoop"}
+    assert [labloop[k] for k in ("conditions", "median", "reached", "runs", "sd", "over100", "noisyRuns")] \
+        == [3955, 48, 19, 20, 2, 14, 20], labloop  # the figures SITE.md quotes
+
     # ---- the reading ----
     A, F, J = load("abstracts.json"), load("findings.json"), load("rejected.json")
     assert (len(A), len(F), len(J)) == (300, 128, 37) and len(FIXED["experiments"]) == 20
@@ -264,6 +296,11 @@ def main():
         "next": {how: gene, "whorl": int(ctx[1]), "read": readout, "share": share,
                  "off": forced(outs[0]), "on": forced(outs[1])},
         "papers": papers,
+        "lap": {"well": lap["well"], "controls": lap["controls"], "measured": lap["measured"], "status": lap["status"],
+                "oracle": lap["oracle"], "before": lap["left_before"], "after": lap["left_after"], "edge": arrow,
+                "cert": {ext: ["loop/cert/" + stem.name + "." + ext, stem.with_suffix("." + ext).stat().st_size] for ext in ("cnf", "lrat")},
+                "sheet": sheet, "record": record},
+        "labloop": labloop,
     }
     for x, d in zip(data["exps"], drops):
         assert d["n"] >= len(alive) and set(d["req"]) <= set(base["req"])
@@ -277,6 +314,10 @@ def main():
         print(f"  {names[i]:10} forced by {why[i]}   {certs[i]['lrat'][0]} {certs[i]['lrat'][1]:,} B")
     print(f"next: {how} {gene} in {ctx}, read {readout}: {outs[0]['n']:,} / {outs[1]['n']:,} ({share}%)",
           {k: [names[i] for i in v] for o in outs for k, v in forced(o).items() if k != "left"})
+    print(f"lap 1 (SIMULATED): {lap['pick']} -> {readout} {'on' if lap['measured'] else 'off'}; "
+          f"{lap['left_before']:,} -> {lap['left_after']:,}; proved 7 -> 8, {new[0]} Lean-checked ({stem.name}.cnf)")
+    print(f"LabLoop README: {labloop['conditions']:,} conditions, median {labloop['median']} to within 5%, "
+          f"{labloop['reached']}/{labloop['runs']}; sd {labloop['sd']}: {labloop['over100']}/{labloop['noisyRuns']} over 100%")
     print("one experiment off -> networks left, proved claims that fall:")
     for x in data["exps"]:
         left = f"{x['off']['left']:,}" if x["off"]["left"] else f"{CAP:,}+"

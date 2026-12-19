@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HelloWorld("print") demo</title>
-<meta name="claude:search" content="A one-screen demo of a pipeline that reads PubMed abstracts about flower development, turns quoted sentences into experiments, and uses a solver to hold every gene network that fits them. Five steps walk from reading a paper, to a contradiction among claimed interactions, to its repair, to interactions proved in every network with Lean-checked certificates, to the next experiment worth running. Dark page with a gene network diagram, a list of papers and one red accent.">
+<title>HelloWorld("print") × LabLoop</title>
+<meta name="claude:search" content="A one-screen demo of one experiment loop: question, read, prove, plan, run, learn. An agent reads PubMed abstracts about flower genes, a solver holds every gene network that fits, Lean checks what is proved, and LabLoop plans the next experiment as a plate with controls. Seven steps end with a simulated run that proves an eighth interaction; a switch shows LabLoop's own result on reaction yields. Dark page with a loop strip, a gene network diagram and red and blue accents.">
 <!-- Loaded without blocking, so the page opens at once with no network (system fonts stand in). -->
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
 /* One screen, three columns in the order the work flows: papers and reading, solver, Lean. */
 :root {
-  --ground: #0d1117; --raised: #151b23; --line: #2a323c; --ink: #ecebe6; --soft: #a9b1ba; --dim: #7d8792; --red: #f0503c;
+  --ground: #0d1117; --raised: #151b23; --line: #2a323c; --ink: #ecebe6; --soft: #a9b1ba; --dim: #7d8792; --red: #f0503c; --blue: #4c8dff;
   --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
   --display: 'Space Grotesk', system-ui, sans-serif;
   --body: 'Inter', system-ui, -apple-system, sans-serif;
@@ -26,18 +26,26 @@ a { color: var(--soft); }
 a:hover { color: var(--ink); }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 p, h1, h2, h3, h4 { margin: 0; }
-.mono, .lab, .tag, .stage, .step, .btn, .lnk, .chip { font-family: var(--mono); }
+.mono, .lab, .tag, .st, .btn, .lnk, .chip { font-family: var(--mono); }
 .lab { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
 
 /* top bar and step caption */
 .top { display: flex; align-items: center; gap: 1.5rem; padding: .55rem 1.25rem; border-bottom: 1px solid var(--line); }
 .brand { font: 600 1rem var(--mono); }
-#steps { display: flex; gap: .25rem; margin-left: auto; }
-.step { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); padding: .4rem .7rem; border: 1px solid transparent; }
-.step:hover { color: var(--ink); }
-.step.on { color: var(--ink); border-color: var(--soft); }
+/* the loop strip: README's diagram as navigation. Red = HelloWorld("print"), blue = LabLoop */
+#strip { display: flex; align-items: center; gap: .2rem; margin-left: auto; }
+.st { --c: var(--soft); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--c); padding: .4rem .7rem; border: 1px solid transparent; }
+.st.r { --c: var(--red); } .st.b { --c: var(--blue); }
+.st:hover { border-color: var(--c); }
+.st.on { background: var(--c); color: var(--ground); }
+.st.skip { opacity: .3; }
+#strip .to { font: .7rem var(--mono); color: var(--dim); }
 .btn { font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; border: 1px solid var(--soft); padding: .45rem .8rem; }
 .btn:hover, .btn.on { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.btn.blue { color: var(--blue); border-color: var(--blue); }
+.btn.blue:hover, .btn.blue.on { background: var(--blue); color: var(--ground); }
+#mode { margin-left: auto; display: flex; flex: none; }
+#mode .btn + .btn { border-left: 0; }
 .caption { display: flex; align-items: baseline; gap: 1rem; padding: .65rem 1.25rem; border-bottom: 1px solid var(--line); min-height: 3.4rem; }
 .caption .lab { flex: none; }
 .caption h1 { font: 600 1.5rem/1.1 var(--display); flex: none; }
@@ -45,11 +53,9 @@ p, h1, h2, h3, h4 { margin: 0; }
 .caption b, .ev b, #lean b { color: var(--ink); font-weight: 600; }
 
 /* columns */
-main { display: grid; grid-template-columns: minmax(20rem, 28fr) minmax(30rem, 45fr) minmax(19rem, 27fr); min-height: 0; }
+main { display: grid; grid-template-columns: minmax(20rem, 28fr) minmax(30rem, 45fr) minmax(19rem, 27fr); min-height: 0; position: relative; }
 .col { display: flex; flex-direction: column; gap: .65rem; min-height: 0; min-width: 0; padding: .75rem 1rem; }
 .col + .col { border-left: 1px solid var(--line); }
-.stage { font-size: .68rem; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stage b { color: var(--ink); font-weight: 600; }
 
 /* status tags */
 .tag { display: inline-block; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; padding: .08rem .35rem; border: 1px solid var(--line); color: var(--soft); white-space: nowrap; }
@@ -57,6 +63,8 @@ main { display: grid; grid-template-columns: minmax(20rem, 28fr) minmax(30rem, 4
 .t-repair { border-style: dashed; border-color: var(--soft); }
 .t-lean { color: var(--red); border-color: var(--red); }
 .t-no { color: var(--dim); }
+.t-sim { color: var(--ground); background: var(--ink); border-color: var(--ink); }
+.t-blue { color: var(--blue); border-color: var(--blue); }
 
 /* papers */
 .list { flex: 0 0 27%; min-height: 6rem; overflow: auto; border: 1px solid var(--line); }
@@ -147,6 +155,37 @@ button.cell:hover { border-color: var(--soft); }
 .legend { display: flex; flex-wrap: wrap; gap: .2rem 1rem; align-items: center; font: .62rem var(--mono); color: var(--dim); }
 .legend i { display: inline-block; width: .5rem; height: .5rem; border: 1px solid var(--soft); margin-right: .3rem; }
 .legend i.on { background: var(--soft); }
+.elab rect { fill: var(--ground); stroke: var(--dim); }
+.elab text { font: 600 9px var(--mono); fill: var(--soft); text-anchor: middle; dominant-baseline: central; letter-spacing: .1em; }
+.elab.sim rect { fill: var(--ink); stroke: var(--ink); }
+.elab.sim text { fill: var(--ground); }
+
+/* steps 6 and 7: LabLoop's plate column, its sheet, the oracle door */
+#bench { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1.2rem; align-items: start; }
+.plate { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 3px .5rem; align-items: center; font: .66rem var(--mono); color: var(--dim); }
+.well { width: 1rem; height: 1rem; border-radius: 50%; border: 1px dashed var(--line); }
+.well.use { border: 1px solid var(--blue); }
+.well.s { background: var(--blue); border-color: var(--blue); }
+.well.s.off { background: var(--ground); }
+.plate .use + span { color: var(--ink); }
+.side { display: flex; flex-direction: column; gap: .45rem; min-width: 0; align-items: flex-start; }
+.sheet { margin: 0; font: .62rem/1.5 var(--mono); color: var(--ink); overflow-x: auto; max-width: 100%; border-left: 2px solid var(--blue); padding-left: .7rem; }
+.door { border: 1px solid var(--blue); padding: .7rem .8rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; font-size: .8rem; color: var(--soft); }
+.readout { font: 600 1.6rem/1 var(--display); display: flex; align-items: center; gap: .6rem; }
+.rec { border-collapse: collapse; font: .6rem var(--mono); color: var(--soft); }
+.rec th, .rec td { text-align: left; padding: .2rem .5rem .2rem 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.rec th { color: var(--dim); font-weight: 400; }
+.rec td { color: var(--ink); }
+
+/* optimization mode: one fixed panel, LabLoop's own figures */
+#opt { position: absolute; inset: 0; background: var(--ground); display: flex; flex-direction: column; justify-content: center; gap: 1.6rem; padding: 2rem 3rem; }
+#opt[hidden] { display: none; }
+#opt h2 { font: 600 1.7rem/1.15 var(--display); max-width: 40ch; }
+#opt .figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+#opt .figs div { padding: 1rem 1.2rem 0 0; display: flex; flex-direction: column; gap: .4rem; color: var(--soft); }
+#opt .figs b { font: 600 3.4rem/.95 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+#opt .figs div:last-child b { color: var(--blue); }
+#opt p { color: var(--soft); max-width: 70ch; }
 
 /* Lean */
 #lean { display: flex; flex-direction: column; gap: .7rem; min-height: 0; overflow: auto; }
@@ -163,6 +202,7 @@ button.cell:hover { border-color: var(--soft); }
 .prow .arrow { font: 600 .82rem var(--mono); color: var(--red); white-space: nowrap; }
 .prow .by { font-size: .72rem; color: var(--dim); }
 .prow.fallen .arrow { color: var(--dim); text-decoration: line-through; }
+.prow .tags { display: flex; gap: .25rem; }
 .cert { font: .66rem/1.5 var(--mono); color: var(--soft); padding: .1rem .5rem .4rem; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .two .btn { text-align: center; padding: .5rem .4rem; }
@@ -178,7 +218,8 @@ footer .tags { display: flex; gap: .4rem; flex: none; }
   html, body { height: auto; } body { display: block; overflow: auto; }
   main { display: block; } .col + .col { border-left: 0; border-top: 1px solid var(--line); }
   .list { height: 12rem; } .ev { max-height: 28rem; } .net { height: 22rem; flex: none; }
-  .top, .caption, footer { flex-wrap: wrap; } #steps { margin-left: 0; flex-wrap: wrap; }
+  .top, .caption, footer { flex-wrap: wrap; } #strip { margin-left: 0; flex-wrap: wrap; }
+  #opt { position: static; } #opt .figs { grid-template-columns: 1fr 1fr; }
 }
 </style>
 </head>

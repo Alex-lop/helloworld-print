@@ -372,13 +372,13 @@ const S5 = { t0: 77, t1: 102 };
 function scene5(t, s) {
   const u = t - S5.t0;
   // marker crosses PROVE (1) → PLAN (2) as the card crosses the frame
-  const cross = seg(t, S5.t0 + 7.5, S5.t0 + 11);
+  const cross = seg(t, S5.t0 + 9, S5.t0 + 12.5);
   const marker = lerp(1, 2, cross);
   chrome(t, s, { marker, receipts: 2 + seg(t, S5.t0 + 21, S5.t0 + 23) });
   seam(cross > 0 && cross < 1 ? cross : 0);
 
   // red side, first beat: the network, with the claimed-but-unproved arrow called out
-  const netA = seg(t, S5.t0, S5.t0 + 1.6) * (1 - seg(t, S5.t0 + 4.2, S5.t0 + 5.8));
+  const netA = seg(t, S5.t0, S5.t0 + 1.6) * (1 - seg(t, S5.t0 + 5.4, S5.t0 + 6.6));
   if (netA > .01) {
     ctx.save(); ctx.globalAlpha = netA;
     network(COL.a + 330, STAGE.y + 250, {
@@ -398,35 +398,35 @@ function scene5(t, s) {
   }
 
   // red side, second beat: the ranking
-  const rank = seg(t, S5.t0 + 5, S5.t0 + 7.2);
-  const lift = seg(t, S5.t0 + 7.6, S5.t0 + 9);
+  const rank = seg(t, S5.t0 + 6, S5.t0 + 8);
+  const lift = seg(t, S5.t0 + 8.4, S5.t0 + 9.6);
   if (rank > 0) {
-    ctx.save(); ctx.globalAlpha = rank * (1 - seg(t, S5.t0 + 16, S5.t0 + 18) * .5);
+    ctx.save(); ctx.globalAlpha = rank * (1 - seg(t, S5.t0 + 17, S5.t0 + 19) * .5);
     ranking(COL.a, STAGE.y + 90, { rows: 3, lift, show: rank });
     ctx.restore();
   }
 
   // the card lifts out of row one, crosses the seam and shrinks into well A1
-  const fly = seg(t, S5.t0 + 8, S5.t0 + 12, out);
+  const fly = seg(t, S5.t0 + 9, S5.t0 + 13, out);
   if (fly > 0 && fly < 1) {
     const [wx, wy] = wellXY('A1');
     const cw = 480, ch = 96;
     const cx = lerp(COL.a + cw / 2, wx, fly), cy = lerp(STAGE.y + 90 + ch / 2, wy, fly);
-    const sc = lerp(1, .1, fly * fly);
+    const sc = lerp(1, .08, Math.pow(clamp((fly - .5) / .5), 2));
     ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cw / 2, -ch / 2);
-    travelCard(0, 0, { alpha: 1 - clamp((fly - .72) / .28), w: cw, tagText: 'kernel pick → labloop' });
+    travelCard(0, 0, { alpha: 1 - clamp((fly - .8) / .2), w: cw, tagText: 'kernel pick → labloop' });
     ctx.restore();
   }
   // blue side: LabLoop's plate, from its own bench planner
-  const plate = seg(t, S5.t0 + 9, S5.t0 + 11.5);
+  const plate = seg(t, S5.t0 + 10, S5.t0 + 12);
   if (plate > 0) {
     ctx.save(); ctx.globalAlpha = plate;
-    plateMap(t, { fill: seg(t, S5.t0 + 11.4, S5.t0 + 12.4), controls: seg(t, S5.t0 + 13.5, S5.t0 + 15.5),
-                  pulse: t > S5.t0 + 11.4 && t < S5.t0 + 13 ? seg(t, S5.t0 + 11.4, S5.t0 + 13) : null });
+    plateMap(t, { fill: seg(t, S5.t0 + 12.6, S5.t0 + 13.6), controls: seg(t, S5.t0 + 14.5, S5.t0 + 16.5),
+                  pulse: t > S5.t0 + 12.6 && t < S5.t0 + 14.2 ? seg(t, S5.t0 + 12.6, S5.t0 + 14.2) : null });
     ctx.restore();
   }
   // the printable sheet types out under the plate
-  const sheet = seg(t, S5.t0 + 16.5, S5.t0 + 21.5, x => x);
+  const sheet = seg(t, S5.t0 + 17, S5.t0 + 22, x => x);
   if (sheet > 0) {
     const lines = F.plate.sheet.split('\n');
     const n = Math.ceil(sheet * lines.length - .001);
@@ -520,11 +520,10 @@ function scene6(t, s) {
 
 /* ------------------------------------------------------------------ the captions */
 const CAPTIONS = [
-  [77, 81.5, 'Which experiment next?'],
-  [81.5, 87, 'The papers say LFY switches on AP1 — but to the solver that is a claim, not yet a result.'],
-  [87, 92, 'So it asks for the experiment: knock out LFY, read AP1 in whorl one.'],
-  [92, 96, 'Half the surviving networks say on, half say off.'],
-  [96, 102, 'LabLoop turns that line into a bench plan: the sample, a blank, a reference, and a record waiting for the result.'],
+  [77, 83, 'Which experiment next? The papers say LFY switches on AP1 — but to the solver that is a claim, not yet a result.'],
+  [83, 88.5, 'So it asks for the experiment: knock out LFY, read AP1 in whorl one.'],
+  [88.5, 93, 'Half the surviving networks say on, half say off.'],
+  [93, 102, 'LabLoop turns that line into a bench plan: the sample, a blank, a reference, and a record waiting for the result.'],
   [102, 106.6, 'The result comes back through one sealed door.'],
   [106.6, 111.8, 'It becomes a new fact, with its well and its time.'],
   [111.8, 115.6, 'Forty-four thousand two hundred and two networks go dark.'],
