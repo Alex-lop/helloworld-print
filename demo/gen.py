@@ -19,6 +19,7 @@ import json
 import math
 import pathlib
 import re
+import shutil
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -208,10 +209,36 @@ def main():
              for i in req}
     hole_cert = certificate(s0, [on0[n] for n in clash], out / "conflict")
 
+    # ---- what the checker does with a wrong proof ----
+    # Two real certificates, deliberately mismatched: one claim's formula with another claim's proof.
+    # Nothing is faked; the checker is simply asked a question the proof does not answer, and says false.
+    pair = sorted(certs)[:2]
+    mis = out / "mismatch"
+    shutil.copy(out / certs[pair[0]]["cnf"][0], mis.with_suffix(".cnf"))
+    shutil.copy(out / certs[pair[1]]["lrat"][0], mis.with_suffix(".lrat"))
+    assert not certify.lean(mis), "the checker accepted a proof of another claim"
+    checker = {"claim": names[pair[0]], "other": names[pair[1]],
+               "right": [certs[pair[0]]["cnf"][0], certs[pair[0]]["lrat"][0]],
+               "wrong": ["mismatch.cnf", "mismatch.lrat"]}
+
     assert [o["n"] for o in outs] == [int(row[5]), int(row[6])] == [44_202, 44_202]
     share = 100 * (len(alive) - max(o["n"] for o in outs)) / len(alive)  # ruled out by the worse answer
     assert share == 50.0
     assert set(outs[0]["masks"]) | set(outs[1]["masks"]) == set(alive)
+
+    # ---- the ranking the pick comes from (kernel/flower_next.txt, written by next_report.py) ----
+    rank = [{"share": float(m[1]), "what": m[2], "exact": bool(m[3]), "off": int(m[4].replace(",", "")), "on": int(m[5].replace(",", ""))}
+            for m in re.finditer(r"^ +([\d.]+)%  (.+?) +(\(exact\))? *\(([\d,]+) / ([\d,]+)\)$",
+                                 (K / "flower_next.txt").read_text(), re.M)]
+    assert len(rank) > 5 and rank == sorted(rank, key=lambda r: -r["share"])
+    assert rank[0] == {"share": share, "what": f"{row[1]} {gene} in {ctx}, read {readout}", "exact": True,
+                       "off": outs[0]["n"], "on": outs[1]["n"]}, rank[0]  # the page's pick is the top of it
+
+    # ---- which arrows the 2004 published network also has (kernel/published_2004.json, read only) ----
+    pub2004 = json.load(open(K / "published_2004.json"))
+    P4 = {(a, b, sg) for a, b, sg, *_ in pub2004["interactions"]}
+    in2004 = [i for i, n in enumerate(names) if (FIXED["interactions"][i][0], FIXED["interactions"][i][1], FIXED["interactions"][i][2]) in P4]
+    assert names.index("AG -> AP3") in in2004, "the repair the 2004 model also has"  # a beat in the film
 
     def forced(o):  # what an outcome would newly prove
         return {"left": o["n"],
@@ -318,6 +345,8 @@ def main():
         "hole": {"arrows": len(opt0), "possible": 2 ** len(opt0), "fit": 0,
                  "clash": [exps.index(n) for n in clash], "cert": hole_cert},
         "fixed": {"arrows": len(opt), "possible": possible, "fit": len(alive), "proved": req},
+        "rank": rank[:5],
+        "pub2004": {"in": in2004, "pmid": re.search(r"PMID (\d+)", pub2004["note"])[1]},
         "next": {how: gene, "whorl": int(ctx[1]), "read": readout, "share": share,
                  "off": forced(outs[0]), "on": forced(outs[1])},
         "papers": papers,
@@ -326,6 +355,7 @@ def main():
                 "cert": {ext: ["loop/cert/" + stem.name + "." + ext, stem.with_suffix("." + ext).stat().st_size] for ext in ("cnf", "lrat")},
                 "sheet": sheet, "record": record},
         "labloop": labloop,
+        "checker": checker,
     }
     for x, d in zip(data["exps"], drops):
         assert d["n"] >= len(alive) and set(d["req"]) <= set(base["req"])

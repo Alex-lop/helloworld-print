@@ -4,127 +4,140 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HelloWorld("print") × LabLoop</title>
-<meta name="claude:search" content="A one-screen demo of one experiment loop: question, read, prove, plan, run, learn. An agent reads PubMed abstracts about flower genes, a solver holds every gene network that fits, Lean checks what is proved, and LabLoop plans the next experiment as a plate with controls. Seven steps end with a simulated run that proves an eighth interaction; a switch shows LabLoop's own result on reaction yields. Dark page with a loop strip, a gene network diagram and red and blue accents.">
-<!-- Loaded without blocking, so the page opens at once with no network (system fonts stand in). -->
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
+<meta name="claude:search" content="A one-screen demo of one experiment loop: question, read, prove, plan, run, learn. An agent reads PubMed abstracts about flower genes, a solver holds every gene network that fits, Lean checks what is proved and rejects a proof of another claim, and LabLoop plans the next experiment as a plate with controls. Seven steps end with a simulated run that proves an eighth interaction; a switch shows LabLoop's own result on reaction yields beside his live interface. Cream page in LabLoop's palette, with a loop strip and a gene network diagram.">
+<!-- No web fonts: Inter and Fira Code if the machine has them, the system faces otherwise. The page never calls out. -->
 <style>
 /* One screen, three columns in the order the work flows: papers and reading, solver, Lean. */
+/* LabLoop's own tokens (his frontend/app/globals.css at 52f3f78), so the two halves look like one product.
+   flag = HelloWorld("print"), forest = LabLoop. Fonts are his, with system fallbacks: nothing is fetched. */
 :root {
-  --ground: #0d1117; --raised: #151b23; --line: #2a323c; --ink: #ecebe6; --soft: #a9b1ba; --dim: #7d8792; --red: #f0503c; --blue: #4c8dff;
-  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
-  --display: 'Space Grotesk', system-ui, sans-serif;
-  --body: 'Inter', system-ui, -apple-system, sans-serif;
-  color-scheme: dark;
+  --ground: #efeee6; --paper: #fafaf5; --raised: #f4f4ec; --line: #c7c8b8; --line2: #dedfd2;
+  --ink: #141811; --soft: #3d4435; --dim: #7b8071; --faint: #a3a699;
+  --flag: #b4541f; --forest: #2c3b1e; --forest2: #3f5429; --sage: #dce5c4; --sage2: #e9eed8;
+  --mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --body: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --display: var(--body);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-html { font-size: clamp(12.5px, 0.92vw, 17px); }
+html { font-size: clamp(13px, 0.95vw, 18px); }
 body { background: var(--ground); color: var(--ink); font-family: var(--body); line-height: 1.45;
   display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
 a { color: var(--soft); }
 a:hover { color: var(--ink); }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; border-radius: 2px; }
 p, h1, h2, h3, h4 { margin: 0; }
 .mono, .lab, .tag, .st, .btn, .lnk, .chip { font-family: var(--mono); }
-.lab { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.lab { font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+details > summary { cursor: pointer; }
+details > summary::marker { color: var(--faint); }
 
 /* top bar and step caption */
 .top { display: flex; align-items: center; gap: 1.5rem; padding: .55rem 1.25rem; border-bottom: 1px solid var(--line); }
-.brand { font: 600 1rem var(--mono); }
-/* the loop strip: README's diagram as navigation. Red = HelloWorld("print"), blue = LabLoop */
+.brand { font: 500 .95rem var(--mono); letter-spacing: -.01em; }
+/* the loop strip: README's diagram as navigation. Flag = HelloWorld("print"), forest = LabLoop */
 #strip { display: flex; align-items: center; gap: .2rem; margin-left: auto; }
-.st { --c: var(--soft); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--c); padding: .4rem .7rem; border: 1px solid transparent; }
-.st.r { --c: var(--red); } .st.b { --c: var(--blue); }
+.st { --c: var(--dim); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--c); padding: .35rem .6rem; border: 1px solid transparent; border-radius: 6px; transition: background .2s var(--ease); }
+.st.r { --c: var(--flag); } .st.b { --c: var(--forest); }
 .st:hover { border-color: var(--c); }
-.st.on { background: var(--c); color: var(--ground); }
+.st.on { background: var(--c); color: var(--paper); }
 .st.skip { opacity: .3; }
 .st.back { border-color: var(--c); border-style: dashed; }
-#strip .ret { font-size: .8rem; color: var(--dim); padding: 0 .2rem; }
-#strip .ret.on { color: var(--red); }
-#strip .to { font: .7rem var(--mono); color: var(--dim); }
-.btn { font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; border: 1px solid var(--soft); padding: .45rem .8rem; }
-.btn:hover, .btn.on { background: var(--ink); color: var(--ground); border-color: var(--ink); }
-.btn.blue { color: var(--blue); border-color: var(--blue); }
-.btn.blue:hover, .btn.blue.on { background: var(--blue); color: var(--ground); }
+#strip .ret { font-size: .8rem; color: var(--faint); padding: 0 .2rem; }
+#strip .ret.on { color: var(--flag); }
+#strip .to { font: .7rem var(--mono); color: var(--faint); }
+.btn { font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--paper); padding: .45rem .8rem; transition: background .2s var(--ease), color .2s var(--ease); }
+.btn:hover { border-color: var(--forest); }
+.btn.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn.go { background: var(--forest); color: var(--paper); border-color: var(--forest); }  /* the one obvious next action */
+.btn.go:hover { background: var(--forest2); border-color: var(--forest2); }
+.btn.ll { color: var(--forest); border-color: var(--forest); }
+.btn.ll:hover, .btn.ll.on, .btn.ll.go { background: var(--forest); color: var(--paper); }
 #mode { margin-left: auto; display: flex; flex: none; }
 #mode[hidden] { display: none; }
-#mode .btn + .btn { border-left: 0; }
-.caption { display: flex; align-items: baseline; gap: 1rem; padding: .65rem 1.25rem; border-bottom: 1px solid var(--line); min-height: 3.4rem; }
-.caption .lab { flex: none; }
-.caption h1 { font: 600 1.5rem/1.1 var(--display); flex: none; }
-.caption p { color: var(--soft); font-size: 1rem; }
+#mode .btn { border-radius: 6px 0 0 6px; }
+#mode .btn + .btn { border-left: 0; border-radius: 0 6px 6px 0; }
+.caption { display: flex; align-items: baseline; gap: 1rem; padding: .6rem 1.25rem; border-bottom: 1px solid var(--line); min-height: 3.2rem; }
+.caption .lab { flex: none; color: var(--dim); }
+.caption h1 { font: 300 1.7rem/1.1 var(--display); letter-spacing: -.03em; flex: none; }
+.caption p { color: var(--soft); font-size: .95rem; }
 .caption b, .ev b, #lean b { color: var(--ink); font-weight: 600; }
 
 /* columns */
 main { display: grid; grid-template-columns: minmax(20rem, 28fr) minmax(30rem, 45fr) minmax(19rem, 27fr); min-height: 0; position: relative; }
 .col { display: flex; flex-direction: column; gap: .65rem; min-height: 0; min-width: 0; padding: .75rem 1rem; }
 .col + .col { border-left: 1px solid var(--line); }
-.stage { font: .68rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage { font: .66rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stage b { color: var(--ink); font-weight: 600; }
-.stage b.blue { color: var(--blue); }
+.stage b.ll { color: var(--forest); }
 
 /* status tags */
-.tag { display: inline-block; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; padding: .08rem .35rem; border: 1px solid var(--line); color: var(--soft); white-space: nowrap; }
-.t-claimed { color: var(--ink); border-color: var(--dim); }
-.t-repair { border-style: dashed; border-color: var(--soft); }
-.t-lean { color: var(--red); border-color: var(--red); }
-.t-no { color: var(--dim); }
-.t-sim { color: var(--ground); background: var(--ink); border-color: var(--ink); }
-.t-blue { color: var(--blue); border-color: var(--blue); }
+.tag { display: inline-block; font-size: .58rem; letter-spacing: .09em; text-transform: uppercase; padding: .1rem .35rem; border: 1px solid var(--line); border-radius: 3px; color: var(--dim); background: var(--paper); white-space: nowrap; }
+.t-claimed { color: var(--ink); border-color: var(--line); }
+.t-repair { border-style: dashed; border-color: var(--dim); }
+.t-lean { color: var(--flag); border-color: var(--flag); }
+.t-no { color: var(--faint); }
+.t-sim { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.t-ll { color: var(--forest); border-color: var(--forest); background: var(--sage2); }
+.t-pub { color: var(--ink); border-color: var(--sage); background: var(--sage); }
 
 /* papers */
-.list { flex: 0 0 27%; min-height: 6rem; overflow: auto; border: 1px solid var(--line); }
-.paper { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; gap: .5rem; width: 100%; padding: .26rem .5rem; font-size: .76rem; color: var(--soft); border-bottom: 1px solid #1a212a; }
+.list { flex: 0 0 27%; min-height: 6rem; overflow: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.paper { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; gap: .5rem; width: 100%; padding: .26rem .5rem; font-size: .76rem; color: var(--soft); border-bottom: 1px solid var(--line2); }
 .paper span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .paper .yr, .paper .n { font-family: var(--mono); font-size: .68rem; color: var(--dim); }
 .paper .n s { margin-left: .4rem; }
-.paper.none { color: #56606b; }
-.paper:hover { color: var(--ink); }
-.paper.on { background: var(--raised); color: var(--ink); box-shadow: inset 2px 0 var(--ink); }
-.paper.cited { color: var(--ink); box-shadow: inset 2px 0 var(--soft); }
-.ev { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--line); padding: .8rem .9rem; display: flex; flex-direction: column; gap: .6rem; font-size: .82rem; color: var(--soft); }
-.ev h3 { font: 600 1.05rem/1.25 var(--display); color: var(--ink); text-wrap: balance; }
+.paper.none { color: var(--faint); }
+.paper:hover { color: var(--ink); background: var(--raised); }
+.paper.on { background: var(--sage2); color: var(--ink); box-shadow: inset 2px 0 var(--forest); }
+.paper.cited { color: var(--ink); box-shadow: inset 2px 0 var(--line); }
+.ev { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); padding: .8rem .9rem; display: flex; flex-direction: column; gap: .6rem; font-size: .82rem; color: var(--soft); }
+.ev h3 { font: 400 1.1rem/1.25 var(--display); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
 .ev h4 { font: 600 .72rem var(--mono); letter-spacing: .08em; color: var(--ink); margin-top: .4rem; }
 .ev .meta { font: .68rem var(--mono); color: var(--dim); display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; }
 .abstract { font-size: .8rem; line-height: 1.55; }
 mark { background: none; color: inherit; cursor: pointer; }
-mark.kept { color: var(--ink); background: rgba(236, 235, 230, .1); box-shadow: 0 1px var(--soft); }
-mark.kept.sel { background: var(--ink); color: var(--ground); }
-mark.bad { color: var(--dim); text-decoration: line-through; }
+mark.kept { color: var(--ink); background: var(--sage2); box-shadow: 0 1px var(--sage); }
+mark.kept.sel { background: var(--forest); color: var(--paper); }
+mark.bad { color: var(--faint); text-decoration: line-through; }
 mark.bad.sel { color: var(--ink); }
-.row { cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .55rem; align-items: baseline; padding: .4rem .5rem; border: 1px solid transparent; border-top-color: var(--line); width: 100%; }
-.row.sel { border-color: var(--soft); background: var(--raised); }
+.row { cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .55rem; align-items: baseline; padding: .4rem .5rem; border: 1px solid transparent; border-top-color: var(--line2); border-radius: 6px; width: 100%; }
+.row.sel { border-color: var(--line); background: var(--raised); }
 .row .line { font: .74rem var(--mono); color: var(--ink); }
 .row.bad .line { text-decoration: line-through; color: var(--dim); }
 .row .to { grid-column: 2; font-size: .74rem; color: var(--dim); display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
-.chip { font-size: .68rem; padding: .1rem .4rem; border: 1px solid var(--line); color: var(--ink); white-space: nowrap; }
+.chip { font-size: .68rem; padding: .1rem .4rem; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); white-space: nowrap; }
 .chip:hover { border-color: var(--ink); }
-.chip.dash { border-style: dashed; border-color: var(--soft); }
-.chip.red { color: var(--red); border-color: var(--red); }
+.chip.dash { border-style: dashed; border-color: var(--dim); }
+.chip.hold { color: var(--flag); border-color: var(--flag); }
+.chip.pub { background: var(--sage); border-color: var(--sage); }
 .lnk { font-size: .68rem; color: var(--soft); text-decoration: underline; text-underline-offset: 2px; }
-.lnk:hover { color: var(--ink); }
-.quote { border-left: 2px solid var(--line); padding: .1rem 0 .1rem .7rem; display: flex; flex-direction: column; gap: .3rem; }
+.lnk:hover { color: var(--forest); }
+.quote { border-left: 2px solid var(--sage); padding: .1rem 0 .1rem .7rem; display: flex; flex-direction: column; gap: .3rem; }
 .quote .s { color: var(--ink); font-size: .82rem; }
 .says { color: var(--ink); }
 .note { font-size: .76rem; color: var(--dim); }
-.result { border: 1px solid var(--soft); padding: .55rem .65rem; color: var(--ink); display: flex; flex-direction: column; gap: .45rem; align-items: flex-start; }
+.result { border: 1px solid var(--line); border-radius: 6px; background: var(--raised); padding: .55rem .65rem; color: var(--ink); display: flex; flex-direction: column; gap: .45rem; align-items: flex-start; }
 
 /* solver */
 .count { display: flex; align-items: flex-end; gap: 1rem; min-height: 4rem; }
-.num { font: 600 3.7rem/.92 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.count.zero .num { color: var(--red); }
-.count .sub { color: var(--soft); font-size: .85rem; }
+.num { font: 300 3.7rem/.9 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.count.zero .num { color: var(--flag); }
+.count .sub { color: var(--dim); font-size: .82rem; }
 .net { flex: 1; min-height: 0; position: relative; }
 .net svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.edge { --c: #5b6570; }
+.edge { --c: #aeb2a2; }
 .edge .ln { fill: none; stroke: var(--c); stroke-width: 1.2; }
 .edge .hd { fill: var(--c); stroke: none; }
 .edge .hd.bar { fill: none; stroke: var(--c); stroke-width: 2; }
 .edge .hit { fill: none; stroke: transparent; stroke-width: 13; pointer-events: stroke; cursor: pointer; }
 .edge.repair .ln { stroke-dasharray: 4 4; }
 .edge:hover { --c: var(--ink); }
-.edge.proved { --c: var(--red); }
+.edge.proved { --c: var(--flag); }
 .edge.proved .ln { stroke-width: 2.4; }
 .edge.fallen, .edge.iff { --c: var(--ink); }
 .edge.fallen .ln { stroke-width: 2; stroke-dasharray: 1.5 5; }
@@ -134,54 +147,56 @@ mark.bad.sel { color: var(--ink); }
 .edge.sel:not(.proved), .edge.lit:not(.proved) { --c: var(--ink); }
 .edge.sel .ln, .edge.lit .ln { stroke-width: 3; }
 .has-sel .edge:not(.sel):not(.lit):not(.proved) { opacity: .55; }
-.node circle { fill: var(--ground); stroke: #4a5560; stroke-width: 1; }
-.node.core circle { stroke: var(--soft); }
-.node text { font: 600 10px var(--mono); fill: var(--soft); text-anchor: middle; dominant-baseline: central; letter-spacing: .04em; }
+.node circle { fill: var(--paper); stroke: var(--line); stroke-width: 1; }
+.node.core circle { stroke: var(--dim); }
+.node text { font: 500 10px var(--mono); fill: var(--dim); text-anchor: middle; dominant-baseline: central; letter-spacing: .04em; }
 .node.core text { fill: var(--ink); }
 .node.ko circle { stroke: var(--ink); stroke-dasharray: 3 3; }
-.node.ko text { fill: var(--dim); text-decoration: line-through; }
+.node.ko text { fill: var(--faint); text-decoration: line-through; }
 .node.oe circle { fill: var(--ink); stroke: var(--ink); }
-.node.oe text { fill: var(--ground); }
+.node.oe text { fill: var(--paper); }
 .read { fill: var(--ink); stroke: var(--ink); stroke-width: 1.4; }
-.read.off { fill: var(--ground); }
+.read.off { fill: var(--paper); }
 .grid { display: grid; grid-template-columns: 3.7rem repeat(var(--n), minmax(0, 1fr)); gap: 3px; align-items: center; }
 .grid[hidden], .legend[hidden], #bench[hidden] { display: none; }
 .grid .h { font: .66rem var(--mono); color: var(--soft); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .grid .w { text-align: left; }
-.cell { display: flex; justify-content: center; align-items: center; gap: 3px; height: 1.45rem; border: 1px solid var(--line); }
-.cell.none { border-color: transparent; }
-.cell i { width: .5rem; height: .5rem; border: 1px solid var(--soft); }
-.cell i.on { background: var(--soft); }
+.cell { display: flex; justify-content: center; align-items: center; gap: 3px; height: 1.45rem; border: 1px solid var(--line2); border-radius: 4px; background: var(--paper); }
+.cell.none { border-color: transparent; background: none; }
+.cell i { width: .5rem; height: .5rem; border: 1px solid var(--dim); border-radius: 1px; }
+.cell i.on { background: var(--forest); border-color: var(--forest); }
 .cell i.na { border-color: transparent; background: var(--line); width: .2rem; height: .2rem; }
-button.cell:hover { border-color: var(--soft); }
-.cell.lit { border-color: var(--ink); background: var(--raised); }
+button.cell:hover { border-color: var(--forest); }
+.cell.lit { border-color: var(--forest); background: var(--sage2); }
 .cell.sel { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
-.cell.clash { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
-.cell.clash i { border-color: var(--red); }
-.cell.clash i.on { background: var(--red); }
-.cell.off { opacity: .35; border-style: dashed; box-shadow: none; }
+.cell.clash { border-color: var(--flag); box-shadow: 0 0 0 1px var(--flag); }
+.cell.clash i { border-color: var(--flag); }
+.cell.clash i.on { background: var(--flag); }
+.cell.off { opacity: .4; border-style: dashed; box-shadow: none; }
 .legend { display: flex; flex-wrap: wrap; gap: .2rem 1rem; align-items: center; font: .62rem var(--mono); color: var(--dim); }
-.legend i { display: inline-block; width: .5rem; height: .5rem; border: 1px solid var(--soft); margin-right: .3rem; }
-.legend i.on { background: var(--soft); }
-.elab rect { fill: var(--ground); stroke: var(--dim); }
-.elab text { font: 600 9px var(--mono); fill: var(--soft); text-anchor: middle; dominant-baseline: central; letter-spacing: .1em; }
+.legend i { display: inline-block; width: .5rem; height: .5rem; border: 1px solid var(--dim); margin-right: .3rem; }
+.legend i.on { background: var(--forest); border-color: var(--forest); }
+.elab rect { fill: var(--paper); stroke: var(--line); rx: 3; }
+.elab text { font: 500 9px var(--mono); fill: var(--dim); text-anchor: middle; dominant-baseline: central; letter-spacing: .1em; }
 .elab.sim rect { fill: var(--ink); stroke: var(--ink); }
-.elab.sim text { fill: var(--ground); }
+.elab.sim text { fill: var(--paper); }
 
 /* steps 6 and 7: LabLoop's plate column, its sheet, the oracle door */
-#bench { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1.2rem; align-items: start; }
+#bench { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1.2rem; align-items: start; animation: rise .35s var(--ease); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 .plate { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 3px .5rem; align-items: center; font: .66rem var(--mono); color: var(--dim); }
 .well { width: 1rem; height: 1rem; border-radius: 50%; border: 1px dashed var(--line); }
-.well.use { border: 1px solid var(--blue); }
-.well.s { background: var(--blue); border-color: var(--blue); }
-.well.s.off { background: var(--ground); }
+.well.use { border: 1px solid var(--forest); }
+.well.s { background: var(--forest); border-color: var(--forest); }
+.well.s.off { background: var(--paper); }
 .plate .use + span { color: var(--ink); }
 .side { display: flex; flex-direction: column; gap: .45rem; min-width: 0; align-items: flex-start; }
-.sheet { margin: 0; font: .57rem/1.5 var(--mono); color: var(--ink); overflow-x: auto; max-width: 100%; border-left: 2px solid var(--blue); padding-left: .7rem; }
-.door { border: 1px solid var(--blue); padding: .7rem .8rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; font-size: .8rem; color: var(--soft); }
-.readout { font: 600 1.6rem/1 var(--display); display: flex; align-items: center; gap: .6rem; }
+.sheet { margin: 0; font: .57rem/1.5 var(--mono); color: var(--ink); overflow-x: auto; max-width: 100%; background: var(--paper);
+  border: 1px solid var(--line2); border-left: 2px solid var(--forest); border-radius: 0 6px 6px 0; padding: .5rem .7rem; }
+.door { border: 1px solid var(--forest); border-radius: 6px; background: var(--paper); padding: .7rem .8rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; font-size: .8rem; color: var(--soft); }
+.readout { font: 300 1.7rem/1 var(--display); letter-spacing: -.03em; color: var(--ink); display: flex; align-items: center; gap: .6rem; }
 .rec { border-collapse: collapse; font: .6rem var(--mono); color: var(--soft); }
-.rec th, .rec td { text-align: left; padding: .2rem .5rem .2rem 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.rec th, .rec td { text-align: left; padding: .2rem .5rem .2rem 0; border-bottom: 1px solid var(--line2); white-space: nowrap; }
 .rec th { color: var(--dim); font-weight: 400; }
 .rec td { color: var(--ink); }
 
@@ -189,43 +204,54 @@ button.cell:hover { border-color: var(--soft); }
 #opt { position: absolute; inset: 0; background: var(--ground); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
   grid-template-rows: minmax(0, 1fr); gap: 2rem; padding: 2rem 3rem; }
 #opt[hidden] { display: none; }
-#opt .say { display: flex; flex-direction: column; justify-content: center; gap: 1.2rem; min-width: 0; }
-#opt h2 { font: 600 1.7rem/1.15 var(--display); max-width: 40ch; }
-#opt .figs { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
-#opt .figs div { padding: .8rem 1.2rem 0 0; display: flex; flex-direction: column; gap: .3rem; color: var(--soft); }
-#opt .figs b { font: 600 2.6rem/.95 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
-#opt .figs div:last-child b { color: var(--blue); }
-#opt p { color: var(--soft); max-width: 70ch; }
+#opt .say { display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; min-width: 0; }
+#opt h2 { font: 300 2.6rem/1.05 var(--display); letter-spacing: -.035em; max-width: 18ch; }
+#opt .figs { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+#opt .figs div { padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper);
+  display: flex; flex-direction: column; gap: .25rem; color: var(--dim); font-size: .76rem; }
+#opt .figs b { font: 300 2.4rem/.95 var(--display); letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+#opt .figs div:first-child { background: var(--forest); border-color: var(--forest); color: var(--sage); }
+#opt .figs div:first-child b, #opt .figs div:first-child .lab { color: var(--paper); }
+#opt .figs div:last-child b { color: var(--flag); }
+#opt p { color: var(--soft); max-width: 60ch; }
 .live { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
 .live figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-  font: .68rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
+  font: .66rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--forest); }
 /* the placeholder sits behind the frame, so offline (or with his site down) it reads as a card, not a blank box */
-.live .frame { position: relative; flex: 1; min-height: 16rem; border: 1px solid var(--line); }
+.live .frame { position: relative; flex: 1; min-height: 16rem; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--paper); }
 .live .frame span { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; text-align: center; color: var(--dim); }
 .live iframe { position: relative; width: 100%; height: 100%; border: 0; background: transparent; }
 
 /* Lean */
 #lean { display: flex; flex-direction: column; gap: .7rem; min-height: 0; overflow: auto; }
-.sec { display: flex; flex-direction: column; gap: .4rem; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--soft); }
+.sec { display: flex; flex-direction: column; gap: .4rem; padding-top: .6rem; border-top: 1px solid var(--line2); font-size: .8rem; color: var(--soft); }
 .sec:first-child { border-top: 0; padding-top: 0; }
-.sec.wait { color: #56606b; }
-.sec.wait .lab { color: #56606b; }
-.sec .big { font: 600 1.05rem/1.25 var(--display); color: var(--ink); }
+.sec.wait, .sec.wait .lab { color: var(--faint); }
+.sec .big { font: 400 1.05rem/1.25 var(--display); letter-spacing: -.02em; color: var(--ink); }
 .sec .chips { display: flex; flex-wrap: wrap; gap: .3rem; }
-.card { display: flex; flex-direction: column; gap: .35rem; width: 100%; padding: .5rem .6rem; border: 1px solid var(--line); }
-.card:hover, .card.on { border-color: var(--soft); background: var(--raised); }
-.prow { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr) auto; gap: .5rem; align-items: center; width: 100%; padding: .32rem .5rem; border: 1px solid transparent; border-bottom-color: #1a212a; }
-.prow:hover, .prow.on { border-color: var(--soft); background: var(--raised); }
-.prow .arrow { font: 600 .82rem var(--mono); color: var(--red); white-space: nowrap; }
+.card { display: flex; flex-direction: column; gap: .35rem; width: 100%; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.card:hover, .card.on { border-color: var(--flag); background: var(--raised); }
+.prow { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr) auto; gap: .5rem; align-items: center; width: 100%; padding: .32rem .5rem; border: 1px solid transparent; border-radius: 6px; border-bottom-color: var(--line2); }
+.prow:hover, .prow.on { border-color: var(--line); background: var(--paper); }
+.prow .arrow { font: 500 .82rem var(--mono); color: var(--flag); white-space: nowrap; }
 .prow .by { font-size: .72rem; color: var(--dim); }
-.prow.fallen .arrow { color: var(--dim); text-decoration: line-through; }
+.prow.fallen .arrow { color: var(--faint); text-decoration: line-through; }
 .prow .tags { display: flex; gap: .25rem; }
-.cert { font: .66rem/1.5 var(--mono); color: var(--soft); padding: .1rem .5rem .4rem; }
+.chk { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; font: .74rem var(--mono); padding: .25rem .5rem; border-bottom: 1px solid var(--line2); }
+.chk b { font-weight: 600; white-space: nowrap; }
+.chk b.ok { color: var(--forest); }
+.chk b.no { color: var(--flag); }
+.cert { font: .64rem/1.5 var(--mono); color: var(--dim); padding: .1rem .5rem .4rem; }
+.rank { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: .5rem; align-items: baseline; font: .72rem var(--mono); padding: .2rem .4rem; color: var(--dim); border-bottom: 1px solid var(--line2); }
+.rank b { color: var(--ink); font-weight: 500; }
+.rank .n { color: var(--soft); }
+.rank.top { background: var(--sage2); border-radius: 4px; color: var(--ink); }
+.rank.top b, .rank.top .n { color: var(--ink); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .two .btn { text-align: center; padding: .5rem .4rem; }
-#lean .two .btn b { display: block; font: 600 1.25rem var(--display); letter-spacing: 0; color: inherit; }
+#lean .two .btn b { display: block; font: 300 1.35rem var(--display); letter-spacing: -.02em; color: inherit; }
 
-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem 1.25rem; border-top: 1px solid var(--line); font-size: .82rem; color: var(--soft); }
+footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem 1.25rem; border-top: 1px solid var(--line); font-size: .78rem; color: var(--dim); }
 footer .tags { display: flex; gap: .4rem; flex: none; }
 
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
@@ -244,10 +270,10 @@ footer .tags { display: flex; gap: .4rem; flex: none; }
 <header class="top">
   <div class="brand">HelloWorld("print") × LabLoop</div>
   <nav id="strip" aria-label="The loop"></nav>
-  <button class="btn" id="next" type="button" data-act="next">Next</button>
+  <button class="btn go" id="next" type="button" data-act="next">Next</button>
 </header>
 <div class="caption" aria-live="polite"><span class="lab" id="cap-n"></span><h1 id="cap-title"></h1><p id="cap-text"></p>
-  <span id="mode" hidden><span class="lab" style="align-self:center;margin-right:.6rem">Mode</span><button class="btn" data-act="mode" data-id="discovery">Discovery</button><button class="btn blue" data-act="mode" data-id="optimization">Optimization</button></span></div>
+  <span id="mode" hidden><span class="lab" style="align-self:center;margin-right:.6rem">Mode</span><button class="btn" data-act="mode" data-id="discovery">Discovery</button><button class="btn ll" data-act="mode" data-id="optimization">Optimization</button></span></div>
 <main>
   <section class="col" aria-label="Papers and what the agent read">
     <h2 class="stage" id="st-read"></h2>
@@ -272,7 +298,7 @@ footer .tags { display: flex; gap: .4rem; flex: none; }
   <span>Nothing here was run in a wet lab. Every result is quoted from a paper or simulated, and says which.</span>
   <span class="tags" id="tags"></span>
 </footer>
-<script src="data.js?v=5ebf67ec7893"></script>
+<script src="data.js?v=e1e244ea6b1e"></script>
 <script>
 'use strict';
 // Every number and sentence on the page is read from data.js, which gen.py writes from the kernel's files.
@@ -290,13 +316,15 @@ const TAGS = {
   'LEAN-CHECKED': ['t-lean', "Lean's verified checker confirmed the certificate."],
   REJECTED: ['t-no', 'The second model did not agree, so it was dropped.'],
   SIMULATED: ['t-sim', 'Not measured in a lab. A sealed hidden network answered, and it is the only way this page learns an outcome.'],
-  'PLANNED BY LABLOOP': ['t-blue', "LabLoop turned the pick into wells and controls. The sheet is its own output, word for word."],
-  "LABLOOP'S RESULT": ['t-blue', "Measured by LabLoop on its own test case and copied from his README. Not recomputed here."],
+  'PLANNED BY LABLOOP': ['t-ll', "LabLoop turned the pick into wells and controls. The sheet is its own output, word for word."],
+  'IN THE 2004 MODEL': ['t-pub', "The same regulator, target and sign as the published 2004 network (Espinosa-Soto, Padilla-Longoria, Alvarez-Buylla, Plant Cell). Transcribed by hand in kernel/published_2004.json; nothing here was fitted to it."],
+  "LABLOOP'S RESULT": ['t-ll', "Measured by LabLoop on its own test case and copied from his README. Not recomputed here."],
 };
 const tag = t => `<span class="tag ${TAGS[t][0]}" title="${esc(TAGS[t][1])}">${t}</span>`;
 
 const E = D.edges, X = D.exps, CORE = D.genes.filter(g => !D.inputs.includes(g));
 const P = Object.fromEntries(D.papers.map(p => [p.pmid, p]));
+const arrows = n => esc(n).replace(/ -\| /g, ' ⊣ ').replace(/ -> /g, ' → ');
 const ename = e => `${e.a} ${e.sign === '+' ? '→' : '⊣'} ${e.b}`;
 const plant = x => [...x.ko.map(g => g.toLowerCase()), ...x.oe.map(g => '35S::' + g)].join(' ') || 'WT';
 const plantLong = x => [x.ko.length && x.ko.join(' and ') + ' knocked out', x.oe.length && x.oe.join(' and ') + ' always on']
@@ -307,7 +335,8 @@ const say = v => v.replace('=1', ' on').replace('=0', ' off');
 const plants = [...new Set(X.map(plant))];
 const proved = D.fixed.proved, repairs = E.map((e, i) => i).filter(i => E[i].repair);
 const NEXT = D.next, nextGene = NEXT.ko || NEXT.oe;
-const LAP = D.lap, LL = D.labloop, lapEdge = LAP.edge;  // one lap of the joint loop, from loop/lap1.json
+const LAP = D.lap, LL = D.labloop, CK = D.checker, lapEdge = LAP.edge;
+const PUB = D.pub2004.in, pubRepairs = PUB.filter(i => E[i].repair);  // arrows the published 2004 network also has  // one lap of the joint loop, from loop/lap1.json
 const WELLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map(r => r + '1');
 const wellNote = Object.fromEntries(LAP.controls.map(c => [c.well, c.note]));
 const best = X.map((x, k) => k).sort((a, b) => X[b].off.falls.length - X[a].off.falls.length)[0];  // the result most proofs lean on
@@ -328,19 +357,19 @@ const firstPaper = (D.papers.filter(p => p.kept && p.bad.length && p.kept.some(f
 
 // ---------- state ----------
 // The loop strip, as in the README: QUESTION · READ · PROVE · PLAN · RUN · LEARN.
-// Red is this repo, blue is LabLoop. Each step names the station it stands at.
+// Flag is this repo, forest is LabLoop. Each step names the station it stands at.
 // name, colour, the step a click jumps to. LEARN is the second half of step 7, after the door.
 const STATIONS = [['QUESTION', '', 5], ['READ', 'r', 1], ['PROVE', 'r', 2], ['PLAN', 'b', 6], ['RUN', 'b', 7], ['LEARN', 'r', 7]];
 const STEPS = [
-  ['Read', 1, () => `An agent reads <b>${fmt(D.reader.abstracts)}</b> PubMed abstracts. A finding is kept only if its sentence is in the abstract word for word and a second model agrees: <b>${D.reader.kept}</b> kept, <b>${D.reader.rejected}</b> rejected.`],
-  ['The hole', 2, () => `Take only the <b>${D.hole.arrows}</b> arrows the abstracts claim. Of <b>${fmt(D.hole.possible)}</b> networks, <b>none</b> fits. ${D.hole.clash.length} results clash.`],
-  ['The repair', 2, () => `The solver finds <b>${repairs.length}</b> arrows no abstract claims; any one of them removes the clash. Allow them: <b>${fmt(D.fixed.fit)}</b> of <b>${fmt(D.fixed.possible)}</b> networks fit.`],
-  ['Proved', 2, () => `<b>${proved.length}</b> arrows are in every one of the ${fmt(D.fixed.fit)}. Each has a certificate that Lean's checker confirmed. Switch a result off to see which fall.`],
-  ['Next experiment', 0, () => `${NEXT.ko ? 'Knock out' : 'Force on'} ${nextGene} and read ${NEXT.read} in whorl ${NEXT.whorl}. Whichever way it comes out, <b>${NEXT.share.toFixed(1)}%</b> of what is left is ruled out.`],
-  ['Plan', 3, () => `LabLoop turns the pick into wells: the sample in <b>${LAP.well}</b>, ${LAP.controls.map(c => `<b>${c.well}</b> the ${c.note.replace(/ \(.*/, '')}`).join(', ')}. The sheet beside it is LabLoop's own output.`],
+  ['Read', 1, () => `An agent reads <b>${fmt(D.reader.abstracts)}</b> abstracts: <b>${D.reader.kept}</b> kept, <b>${D.reader.rejected}</b> thrown out.`],
+  ['The hole', 2, () => `On the <b>${D.hole.arrows}</b> claimed arrows, <b>none</b> of ${fmt(D.hole.possible)} networks fits all ${X.length} results.`],
+  ['The repair', 2, () => `<b>${repairs.length}</b> arrows no abstract claims. Allow them and <b>${fmt(D.fixed.fit)}</b> networks fit.`],
+  ['Proved', 2, () => `<b>${proved.length}</b> arrows hold in every network that fits. Each one Lean-checked.`],
+  ['Next experiment', 0, () => `${NEXT.ko ? 'Knock out' : 'Force on'} ${nextGene}, read ${NEXT.read} in whorl ${NEXT.whorl}: either answer rules out <b>${NEXT.share.toFixed(1)}%</b>.`],
+  ['Plan', 3, () => `LabLoop turns the pick into wells: sample <b>${LAP.well}</b>, ${LAP.controls.map(c => `<b>${c.well}</b> ${c.note.replace(/ \(.*/, '')}`).join(', ')}.`],
   ['Run and learn', 4, () => S.ran
-    ? `The hidden network answered <b>${NEXT.read} off</b>. Nothing was measured in a lab. ${fmt(LAP.before)} networks become <b>${fmt(LAP.after)}</b>, and <b>${ename(E[lapEdge])}</b> is proved in every one of them.`
-    : `The plan goes through LabLoop's sealed door: one call, one readout, recorded. Here the door opens onto a hidden network, not a bench.`],
+    ? `<b>${NEXT.read} off</b>. ${fmt(LAP.before)} networks become <b>${fmt(LAP.after)}</b>, and <b>${ename(E[lapEdge])}</b> is proved in all of them.`
+    : `One call through LabLoop's sealed door. A hidden network answers, not a bench.`],
 ];
 const S = { step: 1, focus: null, sent: 0, off: null, outcome: null, ran: false, mode: 'discovery' };
 
@@ -390,7 +419,7 @@ function quotes(src, t) {
     <button class="lnk" data-act="paper" data-id="${q.pmid}">abstract</button></p></article>`).join('');
 }
 const xchip = k => `<button class="chip" data-act="x" data-id="${k}">${esc(X[k].name)}</button>`;
-const echip = i => `<button class="chip ${E[i].repair ? 'dash' : ''} ${holds(i) ? 'red' : ''}" data-act="e" data-id="${i}">${ename(E[i])}</button>`;
+const echip = i => `<button class="chip ${E[i].repair ? 'dash' : ''} ${holds(i) ? 'hold' : ''} ${PUB.includes(i) ? 'pub' : ''}" data-act="e" data-id="${i}">${ename(E[i])}</button>`;
 const certLine = c => `<span class="cert">${c.lrat[0]} · ${kb(c.lrat[1])} proof &nbsp; ${c.cnf[0]} · ${kb(c.cnf[1])} formula</span>`;
 
 function paperView(p) {
@@ -425,25 +454,23 @@ function expView(k) {
   }
   const organ = x.src.some(q => !q.says.includes('='));
   return `<h3>${esc(plantLong(x))}, whorl ${x.whorl}</h3><p><span class="mono" style="color:var(--ink)">${esc(reads(x))}</span></p>${what}
-    ${organ ? '<p class="note">An organ type is turned into gene readouts by the textbook ABC code. That step is assumed, not read.</p>' : ''}
+    ${organ ? '<details><summary class="lab">How the organ was read</summary><p class="note">An organ type is turned into gene readouts by the textbook ABC code. That step is assumed, not read.</p></details>' : ''}
     <p class="lab">The sentences behind it</p>${quotes(x.src, 'QUOTED')}`;
 }
 
 function edgeView(i) {
   const e = E[i], share = `In <b>${fmt(e.in)}</b> of the ${fmt(D.fixed.fit)} networks that fit.`;
-  let h = `<h3>${ename(e)}</h3><p class="meta">${tag(e.repair ? 'REPAIR' : 'CLAIMED')}${holds(i) ? tag('LEAN-CHECKED') : ''}${S.ran && i === lapEdge ? tag('SIMULATED') : ''}</p>`;
+  let h = `<h3>${ename(e)}</h3><p class="meta">${tag(e.repair ? 'REPAIR' : 'CLAIMED')}${holds(i) ? tag('LEAN-CHECKED') : ''}${S.ran && i === lapEdge ? tag('SIMULATED') : ''}${PUB.includes(i) ? tag('IN THE 2004 MODEL') : ''}</p>`;
   if (i === lapEdge && S.step >= 6) {
-    h += `<p><b>${e.src.length} sentences claim this arrow and not one of the ${X.length} results tests it.</b> ${share}
-      That is what the loop is for: the plant the papers never read.</p>`;
-    if (S.ran) h += `<p>The simulated result forces it in all ${fmt(LAP.after)} that remain. The certificate below is
-      Lean-checked; the readout it rests on was never measured.</p>${certLine(LAP.cert)}`;
+    h += `<p><b>${e.src.length} sentences claim this arrow; none of the ${X.length} results tests it.</b> ${share}</p>`;
+    if (S.ran) h += `<p>The simulated result forces it in all ${fmt(LAP.after)} that remain.</p>${certLine(LAP.cert)}`;
     return h + quotes(e.src, 'CLAIMED');
   }
   if (e.why && S.step >= 4) {
     h += fell(i)
       ? `<div class="result"><span>With <b>${esc(X[S.off].name)}</b> switched off, this is no longer forced.</span></div>`
       : `<p><b>${e.why.length} results force it.</b> No network that fits these ${e.why.length} leaves this arrow out, and no fewer will do.</p>${certLine(e.cert)}
-         <p class="note">Lean checked the proof that these ${e.why.length} results, without this arrow, leave the formula no solution. Turning results into the formula is trusted. That no fewer will do is the solver's search.</p>`;
+         <details><summary class="lab">What Lean checked</summary><p class="note">That these ${e.why.length} results, without this arrow, leave the formula no solution. Turning results into the formula is trusted; that no fewer will do is the solver's search.</p></details>`;
     h += e.why.map(k => `<h4>${esc(plantLong(X[k]))}, whorl ${X[k].whorl}: ${esc(reads(X[k]))}</h4>` + quotes(X[k].src, 'QUOTED')).join('');
     h += `<p class="lab">Abstracts that claim it</p>`;
   } else if (e.repair) {
@@ -455,7 +482,7 @@ function edgeView(i) {
 function clashView() {
   return `<h3>${D.hole.clash.length} results the claimed arrows cannot give</h3>
     <p>No network gives all ${D.hole.clash.length}. Drop any one and the other ${D.hole.clash.length - 1} can be met.</p><p class="meta">${tag('LEAN-CHECKED')}</p>${certLine(D.hole.cert)}
-    <p class="note">Lean checked the first sentence. The second is the solver's.</p>`
+    <details><summary class="lab">What Lean checked</summary><p class="note">The first sentence. The second is the solver's.</p></details>`
     + D.hole.clash.map(k => `<h4>${esc(plantLong(X[k]))}, whorl ${X[k].whorl}: ${esc(reads(X[k]))}</h4>` + quotes(X[k].src, 'QUOTED')).join('');
 }
 
@@ -567,17 +594,17 @@ function drawBench() {
     return `<span class="mono">${w}</span><span class="${cls}"></span><span>${w === LAP.well
       ? esc(`${NEXT.ko ? 'ko' : '35S::'}${nextGene} · read ${NEXT.read} · whorl ${NEXT.whorl}`) : esc(wellNote[w] || '')}</span>`;
   }).join('');
-  const sheet = `<span class="tag t-blue" title="${esc(TAGS['PLANNED BY LABLOOP'][1])}">PLANNED BY LABLOOP</span>
+  const sheet = `<span class="tag t-ll" title="${esc(TAGS['PLANNED BY LABLOOP'][1])}">PLANNED BY LABLOOP</span>
     <pre class="sheet">${esc(LAP.sheet)}</pre>`;
   const door = `<div class="door"><p class="lab">LabLoop's oracle · one call</p>
     ${S.ran ? `<p class="readout">${NEXT.read} ${LAP.measured ? 'on' : 'off'} ${tag('SIMULATED')}</p>
-      <p>The ${esc(LAP.oracle)} behind the door fits all ${X.length} published results. It was asked once, for well ${LAP.well}.</p>
+      <p>One ${esc(LAP.oracle)} that fits all ${X.length} published results, asked once, for well ${LAP.well}.</p>
       <table class="rec"><tr>${['round', 'well', 'readout', 'policy', 'why'].map(c => `<th>${c}</th>`).join('')}</tr>
         <tr><td>1</td><td>${LAP.well}</td><td>${LAP.measured}</td><td>${esc(LAP.record[1][LAP.record[0].indexOf('policy')])}</td>
         <td>${esc(LAP.record[1][LAP.record[0].indexOf('selection')])}</td></tr></table>
-      <p class="note">One row of loop/history.csv, LabLoop's record of the lap.</p>`
-    : `<p>Sealed. The only way this page learns a readout, and it is not a bench.</p>
-       <button class="btn blue" data-act="run">Run</button>`}</div>`;
+      <p class="lab">loop/history.csv · LabLoop's record</p>`
+    : `<p>Sealed. One call, one readout. Not a bench.</p>
+       <button class="btn ll go" data-act="run">Run</button>`}</div>`;
   $('bench').innerHTML = `<div class="plate">${plate}</div><div class="side">${S.step === 7 ? door : sheet}</div>`;
 }
 
@@ -605,31 +632,40 @@ function drawCount() {
 
 // ---------- right: what Lean checked ----------
 function drawLean() {
-  const f = S.focus || {}, lap = S.step >= 6;  // on the LabLoop half, the first two sections are history
+  const f = S.focus || {}, lap = S.step >= 5;  // from the pick on, the first sections are history
   const sec = (title, from, body) => S.step >= from ? `<section class="sec"><p class="lab">${title}</p>${body()}</section>`
     : `<section class="sec wait"><p class="lab">${title}</p><p>Step ${from}</p></section>`;
-  $('lean').innerHTML = (lap ? '' : sec('Contradiction', 2, () => `<button class="card${f.t === 'clash' ? ' on' : ''}" data-act="clash">
+  $('lean').innerHTML = (lap ? '' : sec('Contradiction', 2, () => S.step >= 4
+      ? `<button class="prow${f.t === 'clash' ? ' on' : ''}" data-act="clash"><span class="arrow">0 networks</span>
+          <span class="by">${D.hole.arrows} claimed arrows cannot give ${D.hole.clash.length} results</span>${tag('LEAN-CHECKED')}</button>`
+      : `<button class="card${f.t === 'clash' ? ' on' : ''}" data-act="clash">
       <span class="big">${D.hole.arrows} claimed arrows cannot give these ${D.hole.clash.length} results</span>
-      <span class="chips">${D.hole.clash.map(k => `<span class="chip red">${esc(X[k].name)}</span>`).join('')} ${tag('LEAN-CHECKED')}</span>${certLine(D.hole.cert)}</button>`)
-    + sec('Repairs', 3, () => `<p>Proposed by the solver. No abstract claims them.</p><div class="chips">${repairs.map(echip).join('')} ${tag('REPAIR')}</div>`))
-    + sec(lap ? 'Proved from the papers · lap 0' : 'Proved · in every network that fits', 4, () => proved.map(i => `<button class="prow${f.t === 'e' && f.id === i ? ' on' : ''}${fell(i) ? ' fallen' : ''}" data-act="e" data-id="${i}">
+      <span class="chips">${D.hole.clash.map(k => `<span class="chip hold">${esc(X[k].name)}</span>`).join('')} ${tag('LEAN-CHECKED')}</span>${certLine(D.hole.cert)}</button>`)
+    + sec('Repairs', 3, () => `<div class="chips">${repairs.map(echip).join('')} ${tag('REPAIR')}</div>
+      <p class="chips">${pubRepairs.length} of them are in the published 2004 model ${tag('IN THE 2004 MODEL')}</p>`))
+    + sec(S.step >= 6 ? 'Proved from the papers · lap 0' : 'Proved · in every network that fits', 4, () => proved.map(i => `<button class="prow${f.t === 'e' && f.id === i ? ' on' : ''}${fell(i) ? ' fallen' : ''}" data-act="e" data-id="${i}">
         <span class="arrow">${ename(E[i])}</span><span class="by">${E[i].why.length} results force it</span>${fell(i) ? '<span class="tag t-claimed">not forced now</span>' : tag('LEAN-CHECKED')}</button>`
         + (f.t === 'e' && f.id === i && !fell(i) ? certLine(E[i].cert) : '')).join('')
-      + (lap ? '' : `<p>What if a result is wrong? Pick one in the grid and switch it off. <button class="lnk" data-act="try">Try ${esc(X[best].name)}</button></p>`))
-    + sec(lap ? 'Next experiment · lap 1' : 'Next experiment', 5, () => `<p class="big">${NEXT.ko ? 'Knock out' : 'Force on'} ${nextGene}. Read ${NEXT.read} in whorl ${NEXT.whorl}.</p>`
-      + (lap ? '' : `<div class="two">${['off', 'on'].map(v => `<button class="btn${S.outcome === v ? ' on' : ''}" data-act="out" data-id="${v}">${NEXT.read} ${v}<b>${fmt(NEXT[v].left)}</b>left</button>`).join('')}</div>
+      + (S.step >= 5 ? '' : `<p><button class="lnk" data-act="try">Switch a result off</button></p>`))
+    + (S.step !== 4 ? '' : sec("The checker, on a wrong proof", 4, () => `
+      <div class="chk"><span>${arrows(CK.claim)} · its own proof</span><b class="ok">check = true</b></div>
+      <div class="chk"><span>${arrows(CK.claim)} · ${arrows(CK.other)}'s proof</span><b class="no">check = false</b></div>
+      <p class="lab">the same checker, both times</p>`))
+    + sec(S.step >= 6 ? 'Next experiment · lap 1' : 'Next experiment', 5, () => `<p class="big">${NEXT.ko ? 'Knock out' : 'Force on'} ${nextGene}. Read ${NEXT.read} in whorl ${NEXT.whorl}.</p>`
+      + (S.step >= 6 ? '' : D.rank.map((r, i) => `<div class="rank${i ? '' : ' top'}"><b>${r.share.toFixed(1)}%</b><span>${esc(r.what)}</span>
+          <span class="n">${fmt(r.off)} / ${fmt(r.on)}</span></div>`).join('')
+        + `<p class="lab">ruled out by the worse answer · top row exact, the rest from 400 survivors</p>`)
+      + (S.step >= 6 ? '' : `<div class="two">${['off', 'on'].map(v => `<button class="btn${S.outcome === v ? ' on' : ''}" data-act="out" data-id="${v}">${NEXT.read} ${v}<b>${fmt(NEXT[v].left)}</b>left</button>`).join('')}</div>
       <p>${S.outcome ? (o => [o.required.length && 'It would put ' + o.required.map(i => `<b>${ename(E[i])}</b>`).join(', ') + ' in every network.',
           o.forbidden.length && 'It would rule out ' + o.forbidden.map(i => `<b>${ename(E[i])}</b>`).join(', ') + '.'].filter(Boolean).join(' ') || 'No new arrow is forced.')(NEXT[S.outcome])
-        : `Either answer rules out ${NEXT.share.toFixed(1)}% of the ${fmt(D.fixed.fit)}.`}</p>
-      <button class="btn blue" data-act="step" data-id="6">Send to LabLoop →</button>`))
-    + sec('Plan · LabLoop', 6, () => `<p>The pick, as wells. Sample <b>${LAP.well}</b>${LAP.controls.map(c => `, <b>${c.well}</b> ${esc(c.note)}`).join('')}.</p>
-      <p class="chips">${tag('PLANNED BY LABLOOP')}<a class="lnk" href="${LL.url}" target="_blank" rel="noopener">LabLoop</a></p>`)
+        : `Either answer rules out ${NEXT.share.toFixed(1)}%.`}</p>
+      <button class="btn ll go" data-act="step" data-id="6">Send to LabLoop →</button>`))
+    + sec('Plan · LabLoop', 6, () => `<p class="chips">${tag('PLANNED BY LABLOOP')}<a class="lnk" href="${LL.url}" target="_blank" rel="noopener">LabLoop</a></p>`)
     + sec('Learn', 7, () => S.ran
       ? `<p class="big">${proved.length} + 1 proved</p>
          <button class="prow on" data-act="e" data-id="${lapEdge}"><span class="arrow">${ename(E[lapEdge])}</span>
           <span class="by">from lap 1</span><span class="tags">${tag('LEAN-CHECKED')}${tag('SIMULATED')}</span></button>${certLine(LAP.cert)}
-         <p>${fmt(LAP.before)} → <b>${fmt(LAP.after)}</b> networks. ${proved.length} from the papers, 1 from this lap, and that one rests on a
-         readout no one measured. It is counted apart for that reason.</p>`
+         <p>${fmt(LAP.before)} → <b>${fmt(LAP.after)}</b> networks. The eighth rests on a readout no one measured, so it is counted apart.</p>`
       : `<p>Nothing learned yet. Open the door.</p>`);
 }
 
@@ -640,20 +676,17 @@ function drawOpt() {
     [LL.median, 'experiments, median', 'to get within 5% of the best yield.'],
     [`${LL.reached}/${LL.runs}`, 'seeds arrived', `greedy ${LL.greedy}, random ${LL.random}, over ${LL.runs} seeds.`],
     [`${LL.over100}/${LL.noisyRuns}`, 'report over 100%', `at plate noise sd ${LL.sd}, scored against the truth.`]];
-  $('opt').innerHTML = `<div class="say"><p class="lab">Optimization mode · the same loop, the other objective</p>
-    <h2>LabLoop on reaction yields: which conditions are best?</h2>
+  $('opt').innerHTML = `<div class="say"><h2>LabLoop: which reaction conditions are best?</h2>
     <div class="figs">${figs.map(([b, l, s]) => `<div><b>${b}</b><span class="lab">${l}</span><span>${s}</span></div>`).join('')}</div>
-    <p>No papers are read here and nothing is proved: a GP over measured yields picks the next batch. He scores it against greedy and
-      random on a sealed published screen, which is the same test we run on the papers. ${tag("LABLOOP'S RESULT")}
-      <a class="lnk" href="${LL.url}" target="_blank" rel="noopener">his README, ${LL.asof} (${LL.src})</a></p>
-    <p class="note">That noise column is his own finding, and his README leads with it: keeping the best measured well selects for lucky
-      error as well as quality. A certified contradiction cannot be lucky, and no proof can measure a yield — each mode covers what the
-      other cannot.</p></div>
+    <p>A GP over measured yields, against greedy and random on a sealed published screen: our test, measured instead of proved.
+      ${tag("LABLOOP'S RESULT")} <a class="lnk" href="${LL.url}" target="_blank" rel="noopener" title="Results section copied ${LL.asof}">his README (${LL.src})</a></p>
+    <p class="note">The noise column is his own finding: the best measured well can be a lucky one. A certificate cannot be lucky — and
+      cannot measure a yield.</p></div>
     <figure class="live"><figcaption><span>LabLoop · live</span>
       <a class="lnk" href="${LL.compare}" target="_blank" rel="noopener">Open LabLoop ↗</a></figcaption>
       <div class="frame"><span>His Benchmark page loads here when you are online. The figures beside it are the record either way.</span>
         ${navigator.onLine ? `<iframe src="${LL.compare}" title="LabLoop, his Benchmark page, running in the browser" referrerpolicy="no-referrer"></iframe>` : ''}</div>
-      <p class="note">His interface, unmodified, with his model running in your browser.</p>
+      <p class="note">His interface, unmodified.</p>
     </figure>`;
 }
 
@@ -668,16 +701,14 @@ function render() {
   $('next').textContent = S.step === STEPS.length ? 'Start again' : 'Next →';
   $('cap-n').textContent = opt ? 'Mode' : `Step ${S.step} of ${STEPS.length}`;
   $('cap-title').textContent = opt ? 'Optimization' : STEPS[S.step - 1][0];
-  $('cap-text').innerHTML = opt
-    ? 'The fork is at the plan. This mode reads no papers and proves nothing: it maximises a measured number. The figures and the interface below are LabLoop\'s own.'
-    : STEPS[S.step - 1][2]();
+  $('cap-text').innerHTML = opt ? 'The same loop, measured instead of proved.' : STEPS[S.step - 1][2]();
   $('mode').hidden = S.step < 6;
   for (const b of $('mode').children) b.classList?.toggle('on', b.dataset.id === S.mode);
   $('opt').hidden = S.mode !== 'optimization';
   if (S.mode === 'optimization') return void drawOpt();
   const used = S.step < 3 ? D.hole.arrows : D.fixed.arrows;
-  $('st-read').innerHTML = `<b>Papers</b> ${D.reader.abstracts} → <b>Agent reads</b> ${D.reader.kept} kept · ${D.reader.rejected} rejected`;
-  $('st-solver').innerHTML = S.step >= 6 ? `→ <b class="blue">LabLoop</b> plate ${LAP.well} · ${LAP.controls.length} controls · ${S.ran ? '1 oracle call' : 'sealed'}`
+  $('st-read').innerHTML = `<b>Papers</b> ${D.reader.abstracts} → <b>Agent reads</b> ${D.reader.kept} kept · ${D.reader.rejected} thrown out`;
+  $('st-solver').innerHTML = S.step >= 6 ? `→ <b class="ll">LabLoop</b> plate ${LAP.well} · ${LAP.controls.length} controls · ${S.ran ? '1 oracle call' : 'sealed'}`
     : `→ <b>Solver</b> ${X.length} results · ${used} arrows`;
   $('st-lean').innerHTML = `→ <b>Lean</b> ${S.step < 2 ? 'nothing to check yet'
     : S.ran ? `${proved.length + 2} certificates · ${proved.length} from the papers`
@@ -696,7 +727,7 @@ function render() {
   if (bench) drawBench();
   else {
     drawGrid();
-    $('legend').innerHTML = `<span><i class="on"></i>on <i style="margin-left:.6rem"></i>off, in the order ${CORE.join(' ')}</span><span>Click a result for its sentences${S.step >= 4 ? ', then switch it off' : ''}.</span>`;
+    $('legend').innerHTML = `<span><i class="on"></i>on <i style="margin-left:.6rem"></i>off, in the order ${CORE.join(' ')}</span><span>Click a result for its sentences.</span>`;
   }
 }
 
