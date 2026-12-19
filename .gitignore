@@ -28,3 +28,7 @@ video/.frames/
 
 # headless Chrome profile used by render.py (cookies, cache)
 video/.chrome/
+
+# Pitch notes: for the two of us, not for the repo
+PITCH.md
+pitch/
