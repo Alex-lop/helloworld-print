@@ -74,6 +74,13 @@ main { display: grid; grid-template-columns: minmax(20rem, 28fr) minmax(30rem, 4
 /* One thing per step: only the step's own panels are in the grid, and a lone one is centred and larger. */
 main.one { font-size: 1.06rem; }
 main.one .col { width: 100%; max-width: 88rem; padding: 1rem 2.5rem; }
+main.one .list { flex: 0 0 auto; max-height: 9.4rem; }
+main.one .paper { font-size: .92rem; padding: .36rem .7rem; }
+main.one .paper .yr, main.one .paper .n { font-size: .78rem; }
+main.one .ev { font-size: .95rem; padding: 1.1rem 1.3rem; }
+main.one .ev h3 { font-size: 1.35rem; }
+main.one .abstract { font-size: 1rem; line-height: 1.7; }
+main.one .row .line, main.one .row .to { font-size: .85rem; }
 main.one .rank { font-size: 1.12rem; padding: .6rem .8rem; grid-template-columns: 5.5rem minmax(0, 1fr) auto; }
 main.one .two { gap: 1rem; margin-top: .4rem; }
 main.one .two .btn { padding: 1.3rem .6rem; font-size: .8rem; }
@@ -81,10 +88,11 @@ main.one #lean .two .btn b { font-size: 2.8rem; margin-top: .3rem; }
 main.one .sec > p { font-size: 1.05rem; }
 /* the plan step: LabLoop's plate and sheet are the point of it, not the network */
 #bench.big { font-size: 1.1rem; }
-#bench.big .plate { font: 1.15rem/1.55 var(--mono); gap: 10px 1rem; }
-#bench.big .sheet { font-size: .78rem; }
+#bench.big .plate { font: 1.3rem/1.7 var(--mono); gap: 14px 1.2rem; }
+#bench.big .sheet { font-size: .9rem; }
+#bench.big { gap: .5rem 2.5rem; align-items: center; }
 main.one.mid .col { justify-content: center; }
-#bench.big .well { width: 1.05rem; height: 1.05rem; }
+#bench.big .well { width: 1.9rem; height: 1.9rem; border-width: 2px; }
 main.anim .col { animation: rise .4s var(--ease) both; }
 main.anim .edge.proved .ln { animation: draw 1s var(--ease) both; }
 @keyframes draw { from { stroke-dashoffset: 1; } }
@@ -154,7 +162,9 @@ mark.bad.sel { color: var(--ink); }
 .count .sub { color: var(--dim); font-size: .82rem; }
 .net { flex: 1; min-height: 0; position: relative; }
 .net.half { flex: 0 1 52%; }
-.net.faint svg { opacity: .5; }
+.net.faint { flex: 0 1 44%; }
+.net.faint svg { opacity: .3; transition: opacity .3s; }
+.net.faint:hover svg { opacity: 1; }
 .plate .well.s { animation: pick .7s var(--ease) 2; }
 @keyframes pick { 50% { transform: scale(2.1); } }
 .net svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -198,6 +208,12 @@ button.cell:hover { border-color: var(--forest); }
 .cell.lit { border-color: var(--forest); background: var(--sage2); }
 .cell.sel { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .cell.clash { border-color: var(--flag); box-shadow: 0 0 0 1px var(--flag); }
+.grid.big { gap: 6px; }
+.grid.big .cell { height: 2.5rem; border-radius: 6px; gap: 5px; }
+.grid.big .cell i { width: .78rem; height: .78rem; }
+.grid.big .cell i.na { width: .3rem; height: .3rem; }
+.grid.big .h, .grid.big .w { font-size: .82rem; }
+.grid.big .cell.clash { box-shadow: 0 0 0 2px var(--flag); }
 .cell.clash i { border-color: var(--flag); }
 .cell.clash i.on { background: var(--flag); }
 .cell.off { opacity: .4; border-style: dashed; box-shadow: none; }
@@ -251,7 +267,7 @@ button.cell:hover { border-color: var(--forest); }
 .live iframe { position: relative; width: 100%; height: 100%; border: 0; background: transparent; }
 
 /* ---------- the landing page: one idea per screen ---------- */
-#site section { min-height: 100vh; display: grid; align-content: safe center; gap: 1.8rem; padding: 6vh max(4vw, 2rem); }
+#site section { display: grid; align-content: safe center; gap: 1.8rem; padding: 7.5rem max(4vw, 2rem); }
 #site section + section { border-top: 1px solid var(--line); }
 #site h2 { font: 300 clamp(2.2rem, 3.4vw, 3.4rem)/1.05 var(--display); letter-spacing: -.04em; max-width: 24ch; }
 #site p { font-size: clamp(1rem, 1.15vw, 1.2rem); color: var(--soft); max-width: 58ch; }
@@ -260,10 +276,13 @@ button.cell:hover { border-color: var(--forest); }
 #site .rail { display: grid; grid-auto-flow: column; justify-content: start; align-items: start; gap: clamp(1.5rem, 4vw, 4.5rem); }
 #site .fig { font: 300 clamp(4rem, 9vw, 9.5rem)/.85 var(--display); letter-spacing: -.05em; display: block; }
 #site .rail .to { font: 300 2.4rem/.85 var(--display); color: var(--faint); align-self: center; }
-#site .rail span.lab { display: block; margin-top: .8rem; max-width: 16ch; color: var(--dim); }
+#site .rail span.lab { display: block; font-size: .78rem; margin-top: .8rem; max-width: 16ch; color: var(--dim); }
+#site .end { font: 300 clamp(2.4rem, 4.6vw, 4.4rem)/1.05 var(--display); letter-spacing: -.045em; }
+#site #s-close { padding-block: 9rem; justify-items: start; gap: 2.4rem; }
+#site #s-close .foot { width: 100%; }
 #site .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
 #site .card { border: 1px solid var(--line); border-radius: 10px; background: var(--paper); padding: 1.6rem 1.5rem 1.8rem; display: flex; flex-direction: column; gap: .5rem; }
-#site .card .lab { color: var(--flag); }
+#site .card .lab { color: var(--flag); font-size: .78rem; }
 #site .card b { font: 300 clamp(3rem, 5vw, 4.6rem)/.9 var(--display); letter-spacing: -.04em; }
 #site .card strong { font-weight: 600; color: var(--ink); }
 #site .card p { font-size: 1rem; }
@@ -274,11 +293,11 @@ button.cell:hover { border-color: var(--forest); }
 /* hero: full-bleed loop behind, forest over it, cream type */
 .hero { position: relative; min-height: 100vh; color: var(--paper); background: var(--forest); overflow: hidden; }
 .hero .bg { position: absolute; inset: 0; }
-.hero video { filter: saturate(1.05); }
+.hero video { filter: saturate(1.05) blur(1.4px); }
 .hero .veil { background: linear-gradient(94deg, rgba(20,24,17,.99) 0 38%, rgba(20,24,17,.9) 54%, rgba(44,59,30,.5) 76%, rgba(44,59,30,.28)); }
 .hero .wrap { position: relative; display: grid; gap: 1.2rem; align-content: center; max-width: 52rem; }
 .hero h1 { font: 300 clamp(2.8rem, 5.4vw, 5.2rem)/1 var(--display); letter-spacing: -.045em; }
-.hero p { color: #e8e9df; font-size: clamp(1.05rem, 1.25vw, 1.3rem); max-width: 46ch; }
+.hero p { color: rgba(250,250,245,.88); font-size: clamp(1.05rem, 1.25vw, 1.3rem); max-width: 46ch; }
 .hero .btn { border-color: rgba(250,250,245,.45); background: transparent; color: var(--paper); }
 .hero .btn:hover { border-color: var(--paper); }
 .hero .btn.go { background: var(--paper); color: var(--ink); border-color: var(--paper); }
@@ -297,6 +316,7 @@ button.cell:hover { border-color: var(--forest); }
 #site section.dark p, #site section.dark .lab { color: #d8dacd; }
 #site section.dark .receipt p, #site section.dark .receipt { color: var(--soft); }
 #site section.dark b { color: var(--paper); }
+#site section.dark a:not(.btn) { color: #e8e9df; text-decoration-color: rgba(232,233,223,.5); }
 #site .bg.right::after { background: linear-gradient(270deg, rgba(239,238,230,.55) 0 8%, rgba(239,238,230,.9) 26%, var(--ground) 46%); }
 .dots { position: absolute; inset: 0; width: 100%; height: 100%; }
 
@@ -340,7 +360,7 @@ body.playing { cursor: none; }
 .caption { align-items: center; gap: 1.6rem; }
 .focal { flex: none; max-width: 42%; }
 .focal b { display: block; font: 300 clamp(3rem, 5.2vw, 5.6rem)/.85 var(--display); letter-spacing: -.045em; white-space: nowrap; }
-.focal .lab { display: block; margin-top: .5rem; max-width: 26ch; line-height: 1.35; }
+.focal .lab { display: block; font-size: .78rem; margin-top: .5rem; max-width: 26ch; line-height: 1.35; }
 .caption.zero .focal b { color: var(--flag); }
 .says { display: grid; gap: .3rem; }
 .caption h1 { font: 300 clamp(1.5rem, 2.2vw, 2.1rem)/1.1 var(--display); letter-spacing: -.03em; }
@@ -527,7 +547,7 @@ const STEPS = [
 ];
 const S = { step: 1, focus: null, sent: 0, off: null, outcome: null, ran: false, replay: false, all: false, opened: false, cold: false, playing: false, mode: 'discovery' };
 // ?play=1 walks the page by itself: frame, then seconds to hold it. 128 s in all.
-const PLAY = [['s-hero', 8], ['s-problem', 9], ['s-how', 9], ['s-receipt', 10], ['s-loop', 9], ['s-limits', 6],
+const PLAY = [['s-hero', 8], ['s-problem', 9], ['s-how', 9], ['s-receipt', 10], ['s-loop', 9], ['s-limits', 5], ['s-close', 6],
   [1, 8], [2, 8], [3, 8], [4, 10], [5, 10], [6, 7], [7, 6], ['run', 9], ['replay', 11]];
 // What each step is about: the other panels are out of the way until "Everything".
 const FOCUS = [['read'], ['solver', 'lean'], ['solver', 'lean'], ['solver', 'lean'], ['lean'], ['solver'], ['solver']];
@@ -940,7 +960,7 @@ function drawSite() {
     ${loop('receipt', 'soft')}
     <div class="two-up">
       <div>
-        <h2>Don't trust the model. Check the receipt.</h2>
+        <h2>Every claim comes with a receipt.</h2>
         <p>Every claim the system makes comes with the sentence behind it, a proof, and a verdict from Lean's checker —
           which says <b>false</b> the moment the proof does not match the claim.</p>
       </div>
@@ -984,12 +1004,17 @@ function drawSite() {
     <h2>What this is not.</h2>
     <p>The seven proved links are textbook biology — that is the point: the method rediscovers them from the papers alone.
       The eighth rests on a simulated result and says so. Nothing here was run in a wet lab.</p>
+  </section>
+
+  <section id="s-close" class="dark">
+    <h2 class="end">Don't trust the model.<br>Check the receipt.</h2>
+    <p class="cta"><button class="btn go big" data-act="see">See it work →</button>
+      <a class="btn" href="https://github.com/Alex-lop/helloworld-print" target="_blank" rel="noopener">GitHub ↗</a></p>
     <div class="foot">
       <div><p class="lab">HelloWorld("print")</p><p>Alex Lopez — reading and proving</p></div>
       <div><p class="lab">LabLoop</p><p>the author of <a href="https://github.com/victornguyen7/LabLoop" target="_blank" rel="noopener">LabLoop ↗</a> — planning and running</p></div>
       <div><p class="lab">Code</p><p><a href="https://github.com/Alex-lop/helloworld-print" target="_blank" rel="noopener">github.com/Alex-lop/helloworld-print ↗</a></p></div>
     </div>
-    <p class="cta"><button class="btn go big" data-act="see">See it work →</button></p>
   </section>`;
 }
 
@@ -1090,6 +1115,7 @@ function render() {
   $('bench').hidden = !bench;
   $('net').classList.toggle('half', bench);
   $('net').classList.toggle('faint', S.step === 2 && !S.all);
+  $('grid').classList.toggle('big', S.step === 2 && !S.all);
   $('net').hidden = !S.all && S.step === 6;  // the plate is the point of the plan step
   $('bench').classList.toggle('big', !S.all && S.step === 6);
   drawCount(); drawNet(); drawLean();
