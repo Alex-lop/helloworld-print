@@ -84,3 +84,38 @@ Optimization mode. Tag REPLAYED. The LFY lap stays as it is, SIMULATED.
 
 **Wording, both parts:** every result *sharpens* the next choice. Never "recursive
 improvement" or "self-improving". Round 1's rules still hold.
+
+## Round 3 (17:25, from Alex through the coordinator): say the problem first, and play by itself
+
+Alex's words: the site "has way too much information and doesn't clearly state the problem
+we're trying to solve... it really should be simple and express why we're valuable super
+clear." He also does not want to record himself clicking; an agent will capture the page.
+The page's screens are what the 3-minute video shows, and what a visitor at the booth sees
+for twenty seconds. Read it as someone who is not an engineer.
+
+**1. A first screen that states the problem and the value, before any demo.** One screen,
+about 40 words, no jargon, nothing to scroll:
+- A headline with the problem in plain words. The idea, in Alex's framing: language models
+  can now read every paper, but nobody can check what they conclude; put a proof checker
+  behind the model and the answer comes with a receipt. Write it better than that.
+- One line on who it is for: a researcher choosing which experiment to run next.
+- Three things it does, one number each, in words a visitor repeats afterwards:
+  finds where the papers contradict each other (0 of 524,288); proves what the results
+  force (7, each checked by Lean); picks the next experiment (about 12 results instead of 19).
+- One button: "See it work →". The seven steps follow as they are now.
+- The loop (read, prove, plan, run, learn) as a small looping animation, drawn in the page.
+
+**2. Plain words on every step.** Each step's one line should say why it matters, not what
+the machinery is called: "whorl" is a ring of the flower, an "arrow" is one gene switching
+another on or off, "LRAT" and "CNF" are a proof file and a formula. Keep the exact terms
+inside "Everything" and the details.
+
+**3. A self-playing mode, `?play=1`.** The page advances through the first screen and all
+seven steps on a timer (dwell times in one list at the top of the script, about 90 seconds
+in total, Run included), with no cursor and no input, then stops on the last screen. This
+is what gets captured for the video and for GIFs, and it can loop at the booth with
+`?play=loop`. Make it deterministic: the same frames every time.
+
+Keep everything rounds 1 and 2 protected (sourced numbers, tags, SIMULATED on the eighth
+arrow, the wet-lab line, the stamp, offline, one screen at 1440 wide). Build locally, check,
+push once, and tell the coordinator the dwell times so the film can be cut to them.
