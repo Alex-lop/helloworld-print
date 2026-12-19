@@ -1,17 +1,17 @@
-survivors 88,320; sample 400
-next experiment: share removed in the worse outcome (survivors if off / if on):
-   50.0%  knock out LFY in w1, read AP1  (exact)   (44,160 / 44,160)
-   48.8%  knock out LFY in w2, read AP1   (45,264 / 43,056)
-    8.3%  overexpress AP3 in w1, read PI   (53,654 / 81,033)
-    6.5%  knock out SUP in w1, read AP3   (82,579 / 41,731)
-    5.8%  knock out LFY in w2, read PI   (73,305 / 83,241)
-    3.8%  knock out LFY in w3, read PI   (71,097 / 85,008)
-    3.3%  knock out AP3 in w2, read PI   (85,449 / 69,993)
-    2.8%  knock out SUP in w1, read PI   (85,891 / 40,627)
-    2.5%  knock out AP3 in w3, read PI   (86,112 / 51,446)
-    1.2%  knock out AG in w4, read PI   (87,216 / 30,470)
-    1.2%  overexpress AP1 in w4, read PI   (87,216 / 43,497)
-    1.0%  knock out PI in w3, read AP3   (25,833 / 87,436)
+survivors 88,404; sample 400
+next experiment: share removed in the worse outcome (survivors if off / if on); estimated from 400 survivors unless marked exact:
+   50.0%  knock out LFY in w1, read AP1  (exact)   (44,202 / 44,202)
+   43.8%  knock out LFY in w2, read AP1   (38,676 / 49,727)
+    6.3%  overexpress AP3 in w1, read PI   (53,926 / 82,878)
+    5.0%  knock out LFY in w2, read PI   (68,071 / 83,983)
+    4.8%  knock out SUP in w1, read AP3   (84,204 / 37,792)
+    3.5%  knock out AP3 in w2, read PI   (85,309 / 68,955)
+    2.3%  knock out AP3 in w3, read PI   (86,414 / 45,749)
+    2.3%  knock out AG in w4, read PI   (86,414 / 30,941)
+    2.3%  overexpress AP1 in w4, read PI   (86,414 / 43,317)
+    1.8%  knock out SUP in w1, read PI   (86,856 / 44,423)
+    1.8%  knock out WUS in w3, read AP3   (52,821 / 86,856)
+    1.8%  knock out WUS in w3, read PI   (59,230 / 86,856)
 outcome already proved for 249 unobserved experiments: {'always on': 122, 'always off': 127, 'no steady state': 0}
 knock out AP1 in w1, read AG: always off
   knock out AP1 in w2, read AG: always off

@@ -150,7 +150,8 @@ def main():
     s, opt, on, _ = kernel.build(FIXED, terms=TERMS)
     G = list(on.values())
     possible = valid(FIXED)  # 2 ** 25 would also count the wirings the solver rejects
-    assert list(opt) == names and possible == 18_874_368
+    assert list(opt) == names
+    assert possible == 18_874_368 == int(re.search(r"\(([\d,]+) wirings\)", report)[1].replace(",", ""))
     for a, b in {(e[0], e[1]) for e in FIXED["interactions"]}:
         both = [opt[n] for n in (f"{a} -> {b}", f"{a} -| {b}") if n in opt]
         assert len(both) < 2 or s.check(both) == unsat, f"{a}, {b}: both signs should be rejected"

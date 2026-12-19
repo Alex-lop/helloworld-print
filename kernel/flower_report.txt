@@ -1,5 +1,5 @@
-11 genes, 25 optional interactions (33,554,432 wirings), 20 experiments
-surviving wirings: 88,320
+11 genes, 25 optional interactions (18,874,368 wirings), 20 experiments
+surviving wirings: 88,404
 required (in every survivor):
   LUG -| AG
   SUP -| AP3
@@ -29,9 +29,9 @@ open:
   AG -> PI
   WUS -> PI
 LUG -| AG is required by these 2 alone:
-    35S::AP3 35S::PI w2
+    35S::AP3 35S::PI w1
         PMID 8565821 (petal): Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens.
-    lug w2
+    lug w1
         PMID 11058164 (AG=1): Mutations in LEUNIG cause ectopic AGAMOUS mRNA expression in the outer two whorls of a flower, leading to homeotic transformations of floral organ identity as well as loss of floral organs.
 SUP -| AP3 is required by these 3 alone:
     WT w4
@@ -49,6 +49,11 @@ SUP -| AP3 is required by these 3 alone:
         PMID 12324589 (stamen): The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs.
         PMID 7477325 (stamen): Recessive mutations cause extra stamens to form interior to the normal third whorl stamens, at the expense of fourth whorl carpel development.
 UFO -> AP3 is required by these 4 alone:
+    WT w1
+        PMID 1359429 (AP1=1): APETALA1 RNA is uniformly expressed in young flower primordia, and later becomes localized to sepals and petals.
+        PMID 1352237 (AP3=0): In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.
+        PMID 12096822 (AP3=0): In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.
+        PMID 12096822 (PI=0): In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.
     WT w3
         PMID 7506995 (AP1=0): Later in development, AP1 RNA is excluded from cells that will give rise to the two inner whorls of organs.
         PMID 9161038 (AP3=1): In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.
@@ -67,8 +72,6 @@ UFO -> AP3 is required by these 4 alone:
         PMID 1726485 (AG=1): In contrast to the early expression pattern, later in flower development, AG RNA is restricted to specific cell types within the stamens and carpels as cellular differentiation occurs in those organs.
     35S::AP3 w4
         PMID 7907276 (stamen): The resulting flowers exhibit a replacement of carpels by stamens and resemble flowers homozygous for the previously described Arabidopsis mutation superman.
-    sup w1
-        PMID 12324589 (sepal): The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs.
 AP2 -| AG is required by these 2 alone:
     35S::AP3 35S::PI w2
         PMID 8565821 (petal): Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens.
@@ -85,20 +88,32 @@ AP3 -> PI is required by these 2 alone:
     35S::AP3 w4
         PMID 7907276 (stamen): The resulting flowers exhibit a replacement of carpels by stamens and resemble flowers homozygous for the previously described Arabidopsis mutation superman.
 WUS -> AG is required by these 2 alone:
-    sup w1
-        PMID 12324589 (sepal): The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs.
-    sup w4
-        PMID 1352237 (AP3=1): In contrast, in superman flowers, APETALA3 expression expands to include most of the cells that would normally constitute the fourth whorl.
-        PMID 1352237 (stamen): We describe a locus, SUPERMAN, mutations in which result in extra stamens developing at the expense of the central carpels in the Arabidopsis thaliana flower.
-        PMID 12324589 (stamen): The first three organ whorls (sepals, petals, and stamens) of Flo10 flowers are normal, but the fourth, gynoecial whorl is replaced by two to eight stamens or stamen-carpel intermediate organs.
-        PMID 7477325 (stamen): Recessive mutations cause extra stamens to form interior to the normal third whorl stamens, at the expense of fourth whorl carpel development.
-AG -| AP1 is required by these 2 alone:
-    WT w4
-        PMID 7506995 (AP1=0): Later in development, AP1 RNA is excluded from cells that will give rise to the two inner whorls of organs.
+    WT w1
+        PMID 1359429 (AP1=1): APETALA1 RNA is uniformly expressed in young flower primordia, and later becomes localized to sepals and petals.
         PMID 1352237 (AP3=0): In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.
         PMID 12096822 (AP3=0): In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.
         PMID 12096822 (PI=0): In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.
+    WT w3
+        PMID 7506995 (AP1=0): Later in development, AP1 RNA is excluded from cells that will give rise to the two inner whorls of organs.
+        PMID 9161038 (AP3=1): In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.
+        PMID 1352237 (AP3=1): In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.
+        PMID 1346756 (AP3=1): The homeotic gene APETALA3 of Arabidopsis thaliana encodes a MADS box and is expressed in petals and stamens.
+        PMID 12096822 (AP3=1): In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.
+        PMID 12096822 (PI=1): In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.
         PMID 9161038 (AG=1): In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.
         PMID 1726485 (AG=1): In contrast to the early expression pattern, later in flower development, AG RNA is restricted to specific cell types within the stamens and carpels as cellular differentiation occurs in those organs.
-    35S::AP3 35S::PI w1
-        PMID 8565821 (petal): Flowers of plants constitutively expressing both PISTILLATA and APETALA3 under the control of the 35S promoter from cauliflower mosaic virus consist of two outer whorls of petals and inner whorls of stamens.
+AG -| AP1 is required by these 2 alone:
+    WT w1
+        PMID 1359429 (AP1=1): APETALA1 RNA is uniformly expressed in young flower primordia, and later becomes localized to sepals and petals.
+        PMID 1352237 (AP3=0): In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.
+        PMID 12096822 (AP3=0): In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.
+        PMID 12096822 (PI=0): In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.
+    WT w3
+        PMID 7506995 (AP1=0): Later in development, AP1 RNA is excluded from cells that will give rise to the two inner whorls of organs.
+        PMID 9161038 (AP3=1): In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.
+        PMID 1352237 (AP3=1): In wild-type flowers, APETALA3 expression is restricted to the second and third whorls where it is required for the specification of petals and stamens.
+        PMID 1346756 (AP3=1): The homeotic gene APETALA3 of Arabidopsis thaliana encodes a MADS box and is expressed in petals and stamens.
+        PMID 12096822 (AP3=1): In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.
+        PMID 12096822 (PI=1): In Arabidopsis thaliana expression of the B-class MADS-box genes APETALA3 (AP3) and PISTILLATA (PI) is confined to petals and stamens but in other plant species these genes are also transcribed in non-flower tissues; in Solanum tuberosum they are transcribed specifically in vascular bundles leading to petals and stamens.
+        PMID 9161038 (AG=1): In wild-type flowers, AGAMOUS is expressed in the third and fourth floral whorls, whereas APETALA3 is expressed at high levels in whorls two and three.
+        PMID 1726485 (AG=1): In contrast to the early expression pattern, later in flower development, AG RNA is restricted to specific cell types within the stamens and carpels as cellular differentiation occurs in those organs.

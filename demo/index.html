@@ -359,7 +359,7 @@ function edgeView(i) {
     h += fell(i)
       ? `<div class="result"><span>With <b>${esc(X[S.off].name)}</b> switched off, this is no longer forced.</span></div>`
       : `<p><b>${e.why.length} results force it.</b> No network that fits these ${e.why.length} leaves this arrow out, and no fewer will do.</p>${certLine(e.cert)}
-         <p class="note">Lean checked the proof that the formula for these ${e.why.length} results and no arrow has no solution. Turning results into the formula is trusted. That no fewer will do is the solver's search.</p>`;
+         <p class="note">Lean checked the proof that these ${e.why.length} results, without this arrow, leave the formula no solution. Turning results into the formula is trusted. That no fewer will do is the solver's search.</p>`;
     h += e.why.map(k => `<h4>${esc(plantLong(X[k]))}, whorl ${X[k].whorl}: ${esc(reads(X[k]))}</h4>` + quotes(X[k].src, 'QUOTED')).join('');
     h += `<p class="lab">Abstracts that claim it</p>`;
   } else if (e.repair) {
