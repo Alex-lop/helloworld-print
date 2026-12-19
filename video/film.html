@@ -888,7 +888,9 @@ function scene8(t, s) {
   if (page > 0) {
     const x = COL.a - 30, y = lerp(TRAY.y, STAGE.y + 40, page);
     const rows = [
-      ['proved', `${F.lap.proved_before.length} from the papers + 1 from this lap, every one Lean-checked`, C.red, 'lean-checked'],
+      // the tag says the lap's result is simulated here too: this row is read on its own
+      ['proved', `${F.lap.proved_before.length} from the papers + 1 from this lap, every one Lean-checked`,
+        C.red, 'lean-checked · lap 1 result simulated'],
       ['open', `${F.end.open} interactions the evidence does not settle`, C.soft, 'open'],
       ['next', F.next.label, C.blue, 'bench plan'],
       ['record', `AP1 off · plate 1, well A1 · ${F.lap.oracle_calls} oracle call`, C.blue, 'simulated'],
