@@ -404,7 +404,7 @@ function scene5(t, s) {
   const rank = seg(t, S5.t0 + 6, S5.t0 + 8);
   const lift = seg(t, S5.t0 + 8.4, S5.t0 + 9.6);
   if (rank > 0) {
-    ctx.save(); ctx.globalAlpha = rank * (1 - seg(t, S5.t0 + 17, S5.t0 + 19) * .5);
+    ctx.save(); ctx.globalAlpha = rank * (1 - seg(t, S5.t0 + 17, S5.t0 + 19) * .5) * (1 - seg(t, S5.t0 + 21, S5.t0 + 24));
     ranking(COL.a, STAGE.y + 90, { rows: 3, lift, show: rank });
     ctx.restore();
   }
@@ -463,6 +463,12 @@ function scene6(t, s) {
     txt('and answers one question about it', dx, dy + dh + 58, { font: `400 15px ${MONO}`, fill: C.dim, alpha: door });
 
     plateMap(t, { fill: 1, controls: 1, measured: seg(t, S6.t0 + 3.8, S6.t0 + 5) });
+    const hold = 1 - seg(t, S6.t0 + .6, S6.t0 + 2);   // scene 5's sheet, still printing, fades out
+    if (hold > 0) {
+      const lines = F.plate.sheet.split('\n'), sy2 = STAGE.y + 440;
+      spaced('labloop · printable bench plan', COL.b, sy2 - 20, { fill: C.blue, font: `600 15px ${MONO}`, alpha: hold });
+      lines.forEach((ln, i) => txt(ln, COL.b, sy2 + 10 + i * 17, { font: `400 12px ${MONO}`, fill: C.soft, alpha: hold }));
+    }
     const drop = seg(t, S6.t0 + 2.4, S6.t0 + 4, out);
     if (drop > 0 && drop < 1) {
       const [wx, wy] = wellXY('A1');
@@ -812,6 +818,7 @@ function scene7(t, s) {
   dot(lerp(sx + 335, sx + 351, flip), sy + 29, 7, mix(C.red, C.blue, flip));
   txt('which conditions are best', sx + 378, sy + 34, { font: `600 20px ${MONO}`, fill: mix(C.dim, C.blue, flip) });
 
+  tag('replayed · published dreher-doyle screen', sx, sy - 34, { fill: C.blue, alpha: seg(t, S7.t0 + 2, S7.t0 + 3.4) });
   const pool = seg(t, S7.t0 + 2.4, S7.t0 + 4.4);
   if (pool > 0) {
     txt(fmt(F.labloop.conditions), sx, sy + 118, { font: `600 54px ${MONO}`, fill: C.ink, alpha: pool });
