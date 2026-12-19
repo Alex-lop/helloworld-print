@@ -34,7 +34,8 @@ GAP = 0.28                      # silence between lines, as a real reader would 
 # the voice and to the picture from the same number, because when the two were worked out
 # separately the opening ran 0.92 s long and every line after it sat late.
 HOLD = {5: 1.0}                 # "No network fits … Zero."  Hold.
-PUSH = 0.035                    # how far a still pushes in over its own line
+PUSH = 0.045                    # how far a still pushes in over its own line
+XFADE = 0.42                    # seconds each picture takes to dissolve in from the last
 
 # Which lines they film and which we draw. Rows 0-3 and 26-31 are on camera.
 PART1, PART2, PART3 = range(0, 4), range(4, 26), range(26, 32)
@@ -177,14 +178,36 @@ def site_png(port, t, out):
         raise SystemExit(f"{out.name} is {out.stat().st_size} bytes — the site did not render")
 
 
-def clip(png, seconds, out, push=PUSH):
-    """A still held for one line, with a slow push in so the frame is never quite dead."""
+def clip(png, seconds, out, prev=None, push=PUSH):
+    """One line's picture: the still held, pushing in slowly, dissolving in from the last.
+
+    The dissolve is the cut's only real motion in the demo, and it is not decoration. The
+    site cannot be filmed playing: under &t= it renders one settled state per seek (frames
+    at t=74.0, 74.2 and 74.4 are pixel-identical, then it jumps), and under virtual time
+    every transition completes inside the budget, so no frame rate catches one mid-way.
+    Dissolving between the states the page does show puts that movement back.
+
+    Built per clip rather than with a chain of xfades so each piece keeps exactly the
+    length its line needs; an xfade chain shortens the timeline at every join, and the
+    voice would walk away from the picture.
+    """
     n = max(2, round(seconds * FPS))
-    subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-loop", "1",
-                    "-i", str(png), "-frames:v", str(n),
-                    "-vf", f"scale=3840:-2,zoompan=z='1+{push}*on/{n}':d=1:s=1920x1080:fps={FPS}"
-                           f",setsar=1,format=yuv420p",
-                    "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", str(out)], check=True)
+    zoom = (f"scale=3840:-2,zoompan=z='1+{push}*on/{n}':d=1:s=1920x1080:fps={FPS}"
+            f",setsar=1,format=yuv420p")
+    if prev is None:
+        subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-loop", "1",
+                        "-i", str(png), "-frames:v", str(n), "-vf", zoom,
+                        "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
+                        str(out)], check=True)
+        return
+    subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                    "-loop", "1", "-i", str(prev), "-loop", "1", "-i", str(png),
+                    "-filter_complex",
+                    f"[1:v]format=rgba,fade=in:st=0:d={XFADE}:alpha=1[top];"
+                    f"[0:v][top]overlay=shortest=0,{zoom}[v]",
+                    "-map", "[v]", "-frames:v", str(n),
+                    "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
+                    str(out)], check=True)
 
 
 def main():
@@ -229,7 +252,7 @@ def main():
                     "--from", "0", "--to", f"{open_len:.2f}",
                     "--out", str(OUT / "open.mp4")], check=True)
 
-    parts = []
+    parts, prev_png = [], None
     for i, (_, said) in enumerate(lines):
         if i in (4, 5):
             continue                                  # covered by the opening clip
@@ -240,7 +263,8 @@ def main():
                 slate_png(port, i, head, sub, said, png)
             else:
                 site_png(rport, at[i], png)
-        clip(png, durs[i] + gap_after(i), mp4)
+        clip(png, durs[i] + gap_after(i), mp4, prev=prev_png)
+        prev_png = png
         parts.append((i, mp4))
 
     if args.stills:
