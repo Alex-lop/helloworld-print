@@ -134,10 +134,13 @@ main.anim .edge.proved .ln { animation: draw 1s var(--ease) both; }
 .abstract { font-size: .8rem; line-height: 1.55; }
 mark { background: none; color: inherit; cursor: pointer; }
 mark.kept { color: var(--ink); background: var(--sage2); box-shadow: 0 1px var(--sage); }
+mark.kept:hover { box-shadow: 0 2px var(--forest); }
+mark.bad:hover { color: var(--soft); }
 mark.kept.sel { background: var(--forest); color: var(--paper); }
 mark.bad { color: var(--faint); text-decoration: line-through; }
 mark.bad.sel { color: var(--ink); }
 .row { cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .55rem; align-items: baseline; padding: .4rem .5rem; border: 1px solid transparent; border-top-color: var(--line2); border-radius: 6px; width: 100%; }
+.row:hover { border-color: var(--line2); background: var(--raised); }
 .row.sel { border-color: var(--line); background: var(--raised); }
 .row .line { font: .74rem var(--mono); color: var(--ink); }
 .row.bad .line { text-decoration: line-through; color: var(--dim); }
@@ -296,7 +299,7 @@ button.cell:hover { border-color: var(--forest); }
 .hero h1 { font: 300 clamp(2.8rem, 5.4vw, 5.2rem)/1 var(--display); letter-spacing: -.045em; }
 #site .hero p:not(.eyebrow):not(.cta) { color: rgba(250,250,245,.88); font-size: clamp(1.05rem, 1.25vw, 1.3rem); max-width: 46ch; }
 #site .hero .btn { border-color: rgba(250,250,245,.45); background: transparent; color: var(--paper); }
-.hero .btn:hover { border-color: var(--paper); }
+#site .hero .btn:hover { border-color: var(--paper); }
 #site .hero .btn.go { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 .dots circle { fill: var(--sage); opacity: .18; animation: land 14s var(--ease) infinite; }
 @keyframes land { 0%, 45% { opacity: .1; r: 2; } 60% { opacity: .55; r: 3.4; } 85%, 100% { opacity: .1; r: 2; } }
@@ -440,6 +443,12 @@ footer .tags { display: flex; gap: .4rem; flex: none; }
   .hero .veil, #site .dark .bg.right::after, #site .bg.soft::after {
     background: linear-gradient(180deg, rgba(20,24,17,.93), rgba(20,24,17,.88)); }
   .hero { padding-block: 5rem; }
+  #bench, #bench.big { grid-template-columns: 1fr; }
+  #bench.big .plate { font: 1rem/1.5 var(--mono); gap: 8px .7rem; }
+  #bench.big .well { width: 1.3rem; height: 1.3rem; }
+  #bench.big .sheet { font-size: .72rem; } .sheet { overflow-x: auto; }
+  .rank { grid-template-columns: 3.4rem minmax(0, 1fr); }
+  .rank .n { grid-column: 2; color: var(--dim); }
 }
 </style>
 </head>
@@ -1100,7 +1109,11 @@ function render() {
   $('mode').hidden = S.step < 6 || S.replay;
   for (const b of $('mode').children) b.classList?.toggle('on', b.dataset.id === S.mode);
   $('opt').hidden = S.mode !== 'optimization';
-  if (S.mode === 'optimization') return void drawOpt();
+  if (S.mode === 'optimization') {  // LabLoop's own figure, not the step's
+    $('cap-num').textContent = LL.median;
+    $('cap-why').textContent = `experiments to a yield within 5% of the best`;
+    return void drawOpt();
+  }
   $('replay').hidden = !S.replay;
   if (S.replay) {
     $('cap-num').textContent = RP.median;
