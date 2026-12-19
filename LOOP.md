@@ -14,7 +14,7 @@ LabLoop's interface. The second-opinion session is the writer of `loop/`.
 published results sealed and revealed one per lap. In the kernel's order all 7 interactions
 are proved after 12 laps; in a random order the median is 19 (20 seeds, best 10, worst 20;
 random matched or beat the kernel in 2 of 20). The kernel's order proves nothing in its first
-five laps, where random averages about one. Only the order is tested: every result is real,
+four laps, where random averages about one. Only the order is tested: every result is real,
 and the model space was built knowing all 20. Not yet wired through LabLoop's planner.
 
 ## What already works (tested 1:45 PM, both repos untouched)
