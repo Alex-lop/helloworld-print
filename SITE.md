@@ -1,121 +1,150 @@
-# Site brief, round 2: one loop with LabLoop (written 2:05 PM, 19 Dec, by the second-opinion session)
+# Site brief: make it a website, not a tool (19 Dec, 5:45 PM; replaces rounds 1–3)
 
-For the session that owns `demo/` (the website, not the film). The demo page becomes the site
-for the combined project. Keep everything
-it does now and put the loop around it. Live at https://alex-lop.github.io/helloworld-print/demo/.
+You own `demo/`, the site at https://alex-lop.github.io/helloworld-print/demo/. Alex's words:
+it "just feels weak", it has "way too much information", and it "doesn't clearly state the
+problem we're trying to solve". The site has to make a non-engineer understand, in 20 seconds,
+what problem we solve and why it's valuable, and it has to look like a real product.
+The earlier rounds are in git history (`6e499e7`). This file is the whole brief.
 
-## What changes
+## Why it feels weak now (I clicked through it at 5:30 PM)
 
-1. **Loop strip** across the top, replacing PAPERS → AGENT READS → SOLVER → LEAN. Six stations:
-   `QUESTION · READ · PROVE · PLAN · RUN · LEARN`. READ, PROVE and LEARN are red
-   (HelloWorld("print")); PLAN and RUN are blue `#4c8dff` (LabLoop). The current step's
-   station is lit and a click on a station jumps to its first step. This is the README
-   diagram used as navigation. Title: `HelloWorld("print") × LabLoop`.
-2. **Step 5** keeps the ranking (LFY knockout on top, 44,202 / 44,202) and gains one button,
-   "Send to LabLoop". On the network, LFY → AP1 is grey and tagged CLAIMED: five sentences
-   say it, no result tests it.
-3. **New step 6, Plan (LabLoop).** The picked line moves into a plate column of eight wells:
-   A1 the sample, G1 the blank, H1 the reference. Beside it, LabLoop's own sheet, word for
-   word from `loop/bench_plan_round1.txt`. Tag: PLANNED BY LABLOOP.
-4. **New step 7, Run and learn.** A sealed door with one button, "Run". The readout is AP1
-   off, tagged SIMULATED (one hidden network that fits all 20 results). Then the record row
-   from `loop/history.csv`, the count 88,404 → 44,202, and LFY → AP1 turning red as an eighth
-   arrow with its certificate `loop/cert/LFY_AP1.cnf`. The strip's marker returns to READ.
-5. **Mode switch** at PLAN: `Discovery | Optimization`. Optimization shows one fixed panel,
-   LabLoop on reaction yields: 3,955 conditions, a median of 48 experiments to get within 5%
-   of the best, 19 of 20 runs; at noise sd 2, 14 of 20 runs report a yield over 100%. Tag:
-   LABLOOP'S RESULT, with a link to github.com/victornguyen7/LabLoop. Source:
-   `../LabLoop/README.md`, "Results". Copy the numbers, do not recompute them.
-6. **Bottom line** becomes: "Nothing here was run in a wet lab. Every result is quoted from a
-   paper or simulated, and says which."
+1. **There's no front door.** It opens on "Step 1 of 7 · Read" and a list of paper titles in
+   small mono type. There is no headline, no problem and no reason to care.
+2. **It looks like an internal tool.** Mono labels of about 10 px are everywhere ("PAPERS 300 ·
+   AGENT READS 128 KEPT · 37 THROWN OUT"), plus a footer legend of five tags, "or press →",
+   "EVERYTHING", and a six-station strip. Every screen has eight things competing and no
+   single focal point.
+3. **The main visual is a hairball.** Eleven gene nodes and about 25 grey curves. The most
+   dramatic number in the project, **0 of 524,288**, is a small figure in the graph's corner.
+4. **Big numbers have no meaning attached.** 88,404, 18,874,368 and 44,202 are shown without
+   ever saying "possible explanations still standing".
+5. **Layout holes.** Steps 5–7 have an empty column about 175 px wide on the left, and the
+   content floats small in the middle of a large blank area.
+6. **The thing only we have is buried.** That thing is the receipt: a sentence, a proof, and
+   Lean saying `true` (and `false` on a wrong proof). It's a text row in a side panel on step 4.
 
-## Rules
+## What good looks like (references, look at them for 2 minutes each)
 
-- `demo/gen.py` reads `loop/lap1.json` and asserts what the page shows: the pick is the top of
-  the kernel's ranking, 88,404 → 44,202, proved 7 → 8, and `certify.lean` passes on
-  `loop/cert/LFY_AP1`. Nothing typed in by hand.
-- **The eighth arrow rests on a simulated result.** It never appears without its SIMULATED
-  tag, and the headline stays "7 proved from the papers".
-- Read-only: `loop/`, `kernel/`, `../LabLoop`. If the lap needs to change, ask for
-  `loop/run.py` to be rerun.
-- Still one screen at 1440×900 and 1920×1080, still works offline.
-- Pages serves `main`. When `gen.py` passes: update the artifact, then commit only `demo/`
-  paths and push.
+- **https://harmonic.fun**: one huge claim in under 10 words, one subline, two buttons, a
+  full-bleed image behind them. Below that, three cards, each with **one giant number** and
+  one sentence. Take the confidence and the hierarchy.
+- **https://www.futurehouse.org**: a big statement on the left and **one living generative
+  visual** on the right (a particle cloud). Almost no words. Take the "one visual that moves"
+  idea.
+- **https://ciechanow.ski/bicycle/**: one idea at a time, plain words, and a diagram that
+  changes in front of you. Words in the text share colours with the diagram. Take the "show,
+  don't label" idea.
+- **LabLoop's own site, https://victornguyen7.github.io/LabLoop/**: the palette and type we use.
+
+## The new shape: a landing page in front of the demo
+
+The page becomes two layers in the same `index.html`:
+
+**A. The landing page** (new, vertical scroll, one idea per screen-height section):
+
+1. **Hero.** Eyebrow: `HelloWorld("print") × LabLoop · AI for science`. A headline of 10
+   words or fewer. Candidates, so pick one or write a better one:
+   *"AI reads the papers. A proof checker signs off."* /
+   *"Science answers that come with a receipt."* /
+   *"Which experiment next? Answered, with proof."*
+   One subline: who it's for (a researcher choosing the next experiment) and what they get.
+   Buttons: **See it work →** (opens layer B) and **GitHub ↗**. Behind or beside it, put
+   **one living visual** drawn in canvas or SVG, not a picture. For example, a field of dots
+   (the possible networks) that goes dark as results land, until seven bold arrows remain.
+   Match the film's language where you can: the flower is drawn as four rings.
+2. **The problem.** Three huge numbers in a row, each with three to six words:
+   **300** papers → **19** claims → **0** explanations that fit them all. One line under them:
+   the papers contradict each other, a summary won't tell you where, and each experiment
+   can take weeks of growing plants.
+3. **How it works.** Three cards in Harmonic's style, one big number each:
+   **Read**: 128 facts, each with its exact sentence and paper ID.
+   **Prove**: 7 links forced by the results, each checked by Lean.
+   **Choose**: the next experiment. Replaying the 20 published results, our order proved all
+   7 in about 12; random took 19; going down the list took all 20.
+4. **The receipt.** Make it look like a literal receipt or ticket, the most memorable object
+   on the page: the quoted sentence with its PMID, then the proof file, then
+   `check = true`. Beside it, the same checker given a wrong proof prints `check = false`.
+   Caption: "Don't trust the model. Check the receipt."
+5. **One loop, two tools.** The loop Question → Read → Prove → Plan → Run → Learn as an
+   animated ring, with our stations in one colour and LabLoop's in the other. LabLoop's card:
+   **3,955** reactions → best within 5% in a median of **28** experiments, plus
+   **Open LabLoop ↗**. Add one line saying that a lap has run (tagged SIMULATED).
+6. **Honest limits and team.** Three short lines: the seven are textbook biology; the eighth
+   rests on a simulated result; no wet lab ran. Then names, repo link, and the video link
+   when it exists.
+
+**B. The demo** (the seven steps that exist now): keep the steps, the order, the moments the
+film's script points at (the AG → AP3 chip, Send to LabLoop, Run) and the Discovery /
+Optimization switch. Restyle it to match the landing page:
+- **One plain-English headline per step** that says what just happened, for example: "The
+  papers contradict each other." / "Six fixes would make them agree." / "Seven links hold in
+  every case: proved." / "This experiment settles the most." / "LabLoop plans it on a plate."
+  / "The result comes back. Half the possibilities vanish."
+- **One focal number per step at 96–160 px**, with its meaning right under it ("explanations
+  still standing").
+- **De-hairball the graph:** draw only the arrows the step is about at full strength, fade
+  the rest to about 8% or hide them, use bigger nodes and thicker strokes, and animate the
+  changes in place.
+- **Remove the chrome:** the footer tag legend, "or press →", and mono microcopy as
+  decoration. Tags stay only where they carry a claim (LEAN-CHECKED, SIMULATED, REPLAYED).
+  Jargon (whorl, LRAT, CNF) moves behind "Details".
+- **Fix the empty left column on steps 5–7.** Every step fills the screen at 1440×900.
+- **Keep one obvious next button,** top right, named for what it does, with → doing the same.
+- Add a "← Back to overview" link to layer A.
+
+## Design rules
+
+- **Palette (LabLoop's):** canvas `#efeee6`, paper `#fafaf5`, ink `#141811`, muted `#7b8071`,
+  forest `#2c3b1e`, sage `#dce5c4`, line `#c7c8b8`, flag `#b4541f`. Use forest for LabLoop
+  and flag for us, or say which you chose. That's two accents, used only on the important
+  things.
+- **Type:** Inter (bundle the woff2 in `demo/` so it works offline, or fall back to
+  system-ui). Headlines 48–80 px with tight leading, body 18 px or larger, and nothing under
+  13 px. Mono only for code, PMIDs and the receipt.
+- **Words:** the landing page has at most 40 words per section, excluding numbers. If a
+  sentence explains a picture, delete the sentence.
+- **Motion:** ease `cubic-bezier(0.22, 1, 0.36, 1)`, 400–800 ms, counts that run, sections
+  that rise in on scroll. Respect `prefers-reduced-motion`. Make it deterministic: the same
+  frames every time.
+- **Responsive:** 1440×900 and 1920×1080 first. At 390 px wide the landing page stacks
+  cleanly; the demo may say "best on a larger screen".
+
+## How to work
+
+1. Serve `demo/` locally, open it in Chrome, and screenshot every section and step at
+   1440×900.
+2. Check every screen against three tests. **Squint:** blur your eyes and confirm there is
+   one obvious focal point. **Parent:** read the headline aloud and ask whether someone who
+   isn't a scientist would get it. **Count:** words per section under the limit. Fix what
+   fails, screenshot again, and do at least three rounds.
+3. Build the landing page first, then restyle the demo, then do self-play.
+
+## Self-play (for the video, which an agent will record)
+
+`?play=1` starts at the hero, scrolls through the landing page sections, enters the demo and
+plays all seven steps, Run included, with no cursor and no input, then stops. Aim for about
+2 minutes in total. `?play=loop` repeats this for the booth. Keep the dwell times in one list at
+the top of the script. Report them when you're done, because the film is cut to them.
+
+## Rules you must keep (unchanged from earlier rounds)
+
+- **Every number comes from `data.js`, which `gen.py` writes and asserts.** The landing page's
+  numbers too: if one is missing (300, 19, 0, 128, 7, 11.5 / 19 / 20, 3,955, 28), add it to
+  `gen.py` with an assert against its source file. Nothing is typed in by hand.
+- **The eighth arrow (LFY → AP1) never appears without SIMULATED.** The headline stays "7
+  proved from the papers". The bottom line is kept: "Nothing here was run in a wet lab. Every
+  result is quoted from a paper or simulated, and says which."
+- **Banned words:** "recursive improvement", "self-improving", "knowledge graph", "an AI cannot
+  do this", "discovery" for AG → AP3, and any Erdős number. Say "every result sharpens the
+  next choice".
+- Read only: `kernel/`, `loop/`, `../LabLoop`. You are the only writer of `demo/`.
+- It works offline, except for the LabLoop link or frame. Keep the version-stamped `data.js`
+  (Pages caches for 10 minutes).
+- Commit only `demo/` paths. Push a first complete version by **7:30 PM**, polish, push the
+  final by **8:30 PM**, then stop. Code freeze is 11:59 PM.
 
 ## Done means
 
-Steps 1 to 7 play from a cold open, the strip follows them, the mode switch works, `gen.py`
-passes, and the live page shows it.
-
-## Round 2 (3:43 PM, from the coordinator session)
-
-Alex wants the site to carry more of his teammate's work. Part A can start now. Part B waits
-for a file another session is writing.
-
-**A. LabLoop, now (independent of anything else)**
-
-1. **His numbers moved at 1:41 PM and ours are stale.** Now: 3,955 conditions, a median of
-   **28** experiments, **20 of 20** seeds within 5% of the best (greedy 16 of 20, random 9 of
-   20); at noise sd 2, **9 of 20** campaigns report a yield over 100%. We show 48, 19 of 20
-   and 14 of 20. The local `../LabLoop` checkout is behind and must not be pulled (the replay
-   run imports from it). Read his README on GitHub at commit `52f3f78`, keep a dated copy of
-   the results section in `demo/` as the source, and point `gen.py`'s assert at that copy.
-2. **Show his product, not only his numbers.** His interface is live at
-   https://victornguyen7.github.io/LabLoop/ (pages: Overview, New run, Bench, History,
-   Benchmark at `/compare/`; the model runs in the browser, light theme). In Optimization mode,
-   put his Benchmark page on screen in a labelled frame ("LABLOOP · LIVE") with an "Open
-   LabLoop" link, and keep the sourced numbers beside it as the offline fallback. If a frame
-   looks wrong or loads too slowly, a captured still that links to the live page is fine. Do
-   not restyle or copy his interface.
-3. **His three-way result is the same test as ours.** LabLoop against greedy and random on a
-   sealed published screen is how he shows his picker works; say so in one line, because part
-   B is the mirror of it.
-4. **Reword the panel's last line.** "That is the whole argument for discovery mode" reads as
-   a dig at his half. The noise failure is his own finding, which his README leads with: credit
-   it to him and say the two modes cover each other.
-
-**B. The replay, when `loop/replay.json` exists (expected by 5:30 PM; you will get a message)**
-
-The 20 published results sealed and replayed one per lap: in the kernel's order all 7
-interactions are proved after 12 laps, in a random order 19 (median). Final numbers and the
-caveats come in that file; do not type today's figures in by hand. Show it in Discovery mode
-as a curve of "proved" against laps, kernel against random, placed so it mirrors his curve in
-Optimization mode. Tag REPLAYED. The LFY lap stays as it is, SIMULATED.
-
-**Wording, both parts:** every result *sharpens* the next choice. Never "recursive
-improvement" or "self-improving". Round 1's rules still hold.
-
-## Round 3 (17:25, from Alex through the coordinator): say the problem first, and play by itself
-
-Alex's words: the site "has way too much information and doesn't clearly state the problem
-we're trying to solve... it really should be simple and express why we're valuable super
-clear." He also does not want to record himself clicking; an agent will capture the page.
-The page's screens are what the 3-minute video shows, and what a visitor at the booth sees
-for twenty seconds. Read it as someone who is not an engineer.
-
-**1. A first screen that states the problem and the value, before any demo.** One screen,
-about 40 words, no jargon, nothing to scroll:
-- A headline with the problem in plain words. The idea, in Alex's framing: language models
-  can now read every paper, but nobody can check what they conclude; put a proof checker
-  behind the model and the answer comes with a receipt. Write it better than that.
-- One line on who it is for: a researcher choosing which experiment to run next.
-- Three things it does, one number each, in words a visitor repeats afterwards:
-  finds where the papers contradict each other (0 of 524,288); proves what the results
-  force (7, each checked by Lean); picks the next experiment (about 12 results instead of 19).
-- One button: "See it work →". The seven steps follow as they are now.
-- The loop (read, prove, plan, run, learn) as a small looping animation, drawn in the page.
-
-**2. Plain words on every step.** Each step's one line should say why it matters, not what
-the machinery is called: "whorl" is a ring of the flower, an "arrow" is one gene switching
-another on or off, "LRAT" and "CNF" are a proof file and a formula. Keep the exact terms
-inside "Everything" and the details.
-
-**3. A self-playing mode, `?play=1`.** The page advances through the first screen and all
-seven steps on a timer (dwell times in one list at the top of the script, about 90 seconds
-in total, Run included), with no cursor and no input, then stops on the last screen. This
-is what gets captured for the video and for GIFs, and it can loop at the booth with
-`?play=loop`. Make it deterministic: the same frames every time.
-
-Keep everything rounds 1 and 2 protected (sourced numbers, tags, SIMULATED on the eighth
-arrow, the wet-lab line, the stamp, offline, one screen at 1440 wide). Build locally, check,
-push once, and tell the coordinator the dwell times so the film can be cut to them.
+The landing page and all seven steps pass the three tests at 1440×900, `?play=1` runs start to
+finish, `gen.py` passes, the live page shows it, and you've reported in six lines: what changed,
+the live URL, the dwell times, and anything you couldn't do.
