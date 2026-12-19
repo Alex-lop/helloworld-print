@@ -1,5 +1,9 @@
 # Site brief: make it a website, not a tool (19 Dec, 5:45 PM; replaces rounds 1–3)
 
+**Start from your local round-3 work** (the first screen, plain step lines, `?play=1`, `?t=` seek): keep what
+fits this brief, replace what doesn't. Report to the session named **"Fable 5.2 agent history review"**
+(the Opus coordinator now; the Fable session has stopped). No deadlines: go as fast as quality allows.
+
 You own `demo/`, the site at https://alex-lop.github.io/helloworld-print/demo/. Alex's words:
 it "just feels weak", it has "way too much information", and it "doesn't clearly state the
 problem we're trying to solve". The site has to make a non-engineer understand, in 20 seconds,
@@ -48,10 +52,15 @@ The page becomes two layers in the same `index.html`:
    *"Science answers that come with a receipt."* /
    *"Which experiment next? Answered, with proof."*
    One subline: who it's for (a researcher choosing the next experiment) and what they get.
-   Buttons: **See it work →** (opens layer B) and **GitHub ↗**. Behind or beside it, put
-   **one living visual** drawn in canvas or SVG, not a picture. For example, a field of dots
-   (the possible networks) that goes dark as results land, until seven bold arrows remain.
-   Match the film's language where you can: the flower is drawn as four rings.
+   Buttons: **See it work →** (opens layer B) and **GitHub ↗**. **Alex loves high-quality
+   video playing in the background** (Harmonic and Lila style): make the hero a full-bleed,
+   muted, looping background video with a dark forest overlay and cream type on top.
+   The film session is rendering these loops in our palette into `../video/loops/`
+   (`*.mp4` plus a `*.jpg` poster each; you'll get a message). Until they land, use a poster
+   or a canvas field of dots that goes dark as results land. Use `<video autoplay muted loop
+   playsinline poster>`, never autoplay sound, and show the poster under
+   `prefers-reduced-motion`. Other sections can use a loop too (the receipt, the loop ring)
+   if it looks better than a still.
 2. **The problem.** Three huge numbers in a row, each with three to six words:
    **300** papers → **19** claims → **0** explanations that fit them all. One line under them:
    the papers contradict each other, a summary won't tell you where, and each experiment
@@ -117,14 +126,17 @@ Optimization switch. Restyle it to match the landing page:
    one obvious focal point. **Parent:** read the headline aloud and ask whether someone who
    isn't a scientist would get it. **Count:** words per section under the limit. Fix what
    fails, screenshot again, and do at least three rounds.
-3. Build the landing page first, then restyle the demo, then do self-play.
+3. Build the landing page first, then restyle the demo, then do self-play. Push as soon as a
+   complete version passes, so the film session can start capturing, then keep polishing and push again.
 
 ## Self-play (for the video, which an agent will record)
 
 `?play=1` starts at the hero, scrolls through the landing page sections, enters the demo and
 plays all seven steps, Run included, with no cursor and no input, then stops. Aim for about
 2 minutes in total. `?play=loop` repeats this for the booth. Keep the dwell times in one list at
-the top of the script. Report them when you're done, because the film is cut to them.
+the top of the script. **Keep the `&t=<seconds>` seek** from round 3: the film session renders
+the page frame by frame from it at 30 fps, so every animation must be driven by t or be at its end
+state when seeked. Report the dwell times when you push, because the film is cut to them.
 
 ## Rules you must keep (unchanged from earlier rounds)
 
@@ -140,8 +152,8 @@ the top of the script. Report them when you're done, because the film is cut to 
 - Read only: `kernel/`, `loop/`, `../LabLoop`. You are the only writer of `demo/`.
 - It works offline, except for the LabLoop link or frame. Keep the version-stamped `data.js`
   (Pages caches for 10 minutes).
-- Commit only `demo/` paths. Push a first complete version by **7:30 PM**, polish, push the
-  final by **8:30 PM**, then stop. Code freeze is 11:59 PM.
+- Commit only `demo/` paths (the background loops live in `video/loops/`, owned by the film
+  session; reference them, don't copy or edit them). Code freeze is 11:59 PM.
 
 ## Done means
 
