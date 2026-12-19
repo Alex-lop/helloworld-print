@@ -1,7 +1,50 @@
-20 published results sealed; 7 interactions are proved once all are revealed   [2 s]
-kernel picks: all 7 proved after 12 laps   [130 s]
-  order: WT w1 > lug w1 > WT w2 > ap2 w2 > 35S::AP3 35S::PI w1 > 35S::AP3 35S::PI w2 > WT w3 > ag w3 > WT w4 > 35S::AP3 w4 > 35S::AP3 35S::PI w3 > sup w4 > 35S::AP3 35S::PI w4 > ap3 w2 > ap3 w3 > lug w2 > pi w2 > pi w3 > sup w1 > sup w2
-  proved after each lap: [0, 0, 0, 0, 0, 1, 2, 4, 4, 4, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7]
-random order, 20 seeds: all 7 proved after 19 laps (median), best 10, worst 20   [147 s]
-  proved after each lap, mean: [0.0, 0.0, 0.6, 0.9, 1.3, 1.7, 2.0, 2.4, 2.8, 3.1, 3.4, 3.6, 4.0, 4.3, 4.6, 4.8, 5.3, 5.5, 5.8, 6.3, 7.0]
-  seeds where random was as fast as the kernel or faster: 2 of 20
+The replay: the 20 published results sealed and revealed one per lap through LabLoop's Campaign, the kernel's score() picking, against a random pick in the same loop.
+REPLAYED: every readout is a published result with its PMID. Nothing in the replay is simulated.
+
+Kernel's order (solver seed 0, the run shown lap by lap): all 7 interactions proved after 10 laps.
+  under 6 solver seeds: [10, 16, 10, 9, 14, 17] laps (median 12.0)
+  proved after each lap: [0, 0, 0, 1, 1, 1, 1, 4, 4, 4, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]
+  lap  1  plate 1 col  1  ap2 w2               AP3 ON (pred 0.5)  PI ON (pred 0.5)  AG ON (pred 0.538)  -> proved 0
+  lap  2  plate 1 col  2  WT w2                AP1 ON (pred 0.627)  AP3 ON (pred 0.971)  PI ON (pred 0.971)  -> proved 0
+  lap  3  plate 1 col  3  35S::AP3 35S::PI w2  AP1 ON (pred 1.0)  AG off (pred 0.683)  -> proved 1, new: AP2 -| AG
+  lap  4  plate 1 col  4  ag w3                AP1 ON (pred 1.0)  AP3 ON (pred 0.5)  PI ON (pred 0.5)  -> proved 1
+  lap  5  plate 1 col  5  lug w1               AG ON (pred 0.441)  -> proved 1
+  lap  6  plate 1 col  6  WT w1                AP1 ON (pred 0.647)  AP3 off (pred 0.529)  PI off (pred 0.513)  -> proved 1
+  lap  7  plate 1 col  7  WT w3                AP1 off (pred 0.658)  AP3 ON (pred 0.787)  PI ON (pred 0.787)  AG ON (pred 0.487)  -> proved 4, new: LUG -| AG, WUS -> AG, AG -| AP1
+  lap  8  plate 1 col  8  WT w4                AP1 off (pred 0.5)  AP3 off (pred 0.5)  PI off (pred 0.5)  AG ON (pred 0.5)  -> proved 4
+  lap  9  plate 1 col  9  sup w4               AP3 ON (pred 0.242)  PI ON (pred 0.509)  AG ON (pred 1.0)  -> proved 4
+  lap 10  plate 1 col 10  35S::AP3 w4          PI ON (pred 0.971)  AG ON (pred 1.0)  -> proved 7, new: SUP -| AP3, UFO -> AP3, AP3 -> PI
+  lap 11  plate 1 col 11  35S::AP3 35S::PI w1  AP1 ON (pred 1.0)  AG off (pred 0.0)  -> proved 7
+  lap 12  plate 1 col 12  35S::AP3 35S::PI w3  AG ON (pred 1.0)  -> proved 7
+  lap 13  plate 2 col  1  35S::AP3 35S::PI w4  AG ON (pred 1.0)  -> proved 7
+  lap 14  plate 2 col  2  ap3 w2               AP1 ON (pred 1.0)  AG off (pred 0.0)  [not both AP3 and PI on]  -> proved 7
+  lap 15  plate 2 col  3  ap3 w3               AG ON (pred 1.0)  [not both AP3 and PI on]  -> proved 7
+  lap 16  plate 2 col  4  lug w2               AG ON (pred 1.0)  -> proved 7
+  lap 17  plate 2 col  5  pi w2                AP1 ON (pred 1.0)  AG off (pred 0.0)  [not both AP3 and PI on]  -> proved 7
+  lap 18  plate 2 col  6  pi w3                AG ON (pred 1.0)  [not both AP3 and PI on]  -> proved 7
+  lap 19  plate 2 col  7  sup w1               AP1 ON (pred 1.0)  AG off (pred 0.0)  [not both AP3 and PI on]  -> proved 7
+  lap 20  plate 2 col  8  sup w2               AP1 ON (pred 1.0)  AP3 ON (pred 1.0)  PI ON (pred 1.0)  AG off (pred 0.0)  -> proved 7
+
+Certificates (Lean-checked, each from only the results revealed by its lap):
+  lap  3  AP2 -| AG     cert_replay/AP2_AG.cnf
+  lap  7  LUG -| AG     cert_replay/LUG_AG.cnf
+  lap  7  WUS -> AG     cert_replay/WUS_AG.cnf
+  lap  7  AG -| AP1     cert_replay/AG_AP1.cnf
+  lap 10  SUP -| AP3    cert_replay/SUP_AP3.cnf
+  lap 10  UFO -> AP3    cert_replay/UFO_AP3.cnf
+  lap 10  AP3 -> PI     cert_replay/AP3_PI.cnf
+
+Random order, 100 seeds, same loop: all 7 proved after 19.0 laps (median), best 9, worst 20; as fast as the kernel's run shown or faster in 2 of 100, as fast as its median or faster in 3.
+  mean proved after each lap: [0.0, 0.0, 0.51, 1.07, 1.45, 1.77, 2.11, 2.54, 2.75, 3.06, 3.31, 3.61, 3.89, 4.27, 4.56, 4.9, 5.27, 5.72, 6.02, 6.44, 7.0]
+
+Caveats:
+  - Only the order is tested: the model space was built knowing all 20 results.
+  - Early laps: after laps 1-4 the kernel's order has proved [0, 0, 1, 1], random [0.0, 0.51, 1.07, 1.45] on average. In the 3:20 PM run (12 laps) the kernel's order proved nothing in its first four laps, where random proved 1.3 on average.
+  - One case: 20 experiments on one flower network.
+  - The picker scores on the first 100 fitting networks the solver finds, not a uniform sample.
+  - The kernel's number moves with which 100 networks the solver lists first, and that moves with incidental process state: the 3:20 PM script gave 12 laps; the same file copied to another folder gives 10, and 12 again with LabLoop's libraries imported. Under 6 solver seeds the kernel's order needs [10, 16, 10, 9, 14, 17] laps (median 12.0). Quote the spread, not one run.
+  - In 13 of 20 laps of the run shown, every sealed experiment scored 0 on the sample and the pick fell to the spec's list order.
+  - Blank and reference are LabLoop's default wells; what they mean for a gene readout is not settled.
+  - The LFY knockout (loop/run.py, lap1.json) is SIMULATED and separate: the experiment the loop asks for after the replay, which none of these papers ran.
+
+Files: replay.json, replay_report.txt, replay_history.csv, replay_bench_plans.txt, cert_replay/, flower_campaign.json

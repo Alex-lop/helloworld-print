@@ -1,0 +1,934 @@
+{
+ "dataset": "flower_replay",
+ "title": "The replay: 20 published flower experiments in the kernel's order",
+ "objective": "interactions proved (of 7); each well reads one gene, on (1) or off (0)",
+ "unit": "proved",
+ "optimum": 7,
+ "poolSize": 45,
+ "batchSize": 4,
+ "policy": "kernel",
+ "variables": [
+  {
+   "name": "genotype",
+   "kind": "categorical",
+   "levels": [
+    "35S::AP3",
+    "35S::AP3+PI",
+    "WT",
+    "ag",
+    "ap2",
+    "ap3",
+    "lug",
+    "pi",
+    "sup"
+   ]
+  },
+  {
+   "name": "whorl",
+   "kind": "categorical",
+   "levels": [
+    "w1",
+    "w2",
+    "w3",
+    "w4"
+   ]
+  },
+  {
+   "name": "readout",
+   "kind": "categorical",
+   "levels": [
+    "AG",
+    "AP1",
+    "AP3",
+    "PI"
+   ]
+  }
+ ],
+ "slice": {
+  "rowVar": "genotype",
+  "colVar": "whorl",
+  "fixed": {
+   "readout": "AG"
+  },
+  "rows": [
+   "35S::AP3",
+   "35S::AP3+PI",
+   "WT",
+   "ag",
+   "ap2",
+   "ap3",
+   "lug",
+   "pi",
+   "sup"
+  ],
+  "cols": [
+   "w1",
+   "w2",
+   "w3",
+   "w4"
+  ],
+  "index": [
+   [
+    -1,
+    -1,
+    -1,
+    15
+   ],
+   [
+    17,
+    19,
+    20,
+    21
+   ],
+   [
+    -1,
+    -1,
+    9,
+    13
+   ],
+   [
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   [
+    -1,
+    27,
+    -1,
+    -1
+   ],
+   [
+    -1,
+    29,
+    30,
+    -1
+   ],
+   [
+    31,
+    32,
+    -1,
+    -1
+   ],
+   [
+    -1,
+    34,
+    35,
+    -1
+   ],
+   [
+    37,
+    41,
+    -1,
+    44
+   ]
+  ],
+  "truth": [
+   [
+    null,
+    null,
+    null,
+    1.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   [
+    null,
+    null,
+    1.0,
+    1.0
+   ],
+   [
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    1.0,
+    null,
+    null
+   ],
+   [
+    null,
+    0.0,
+    1.0,
+    null
+   ],
+   [
+    1.0,
+    1.0,
+    null,
+    null
+   ],
+   [
+    null,
+    0.0,
+    1.0,
+    null
+   ],
+   [
+    0.0,
+    0.0,
+    null,
+    1.0
+   ]
+  ]
+ },
+ "rounds": [
+  {
+   "number": 1,
+   "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.02, best of 20 sealed)",
+   "timestamp": "2026-12-19 16:18:06.563361",
+   "experimentsUsed": 3,
+   "bestSoFar": 0,
+   "surface": null,
+   "picks": [
+    {
+     "index": 25,
+     "well": "A1",
+     "condition": {
+      "genotype": "ap2",
+      "whorl": "w2",
+      "readout": "AP3"
+     },
+     "predicted": 0.5,
+     "predictedSd": 0.5,
+     "measured": 1
+    },
+    {
+     "index": 26,
+     "well": "B1",
+     "condition": {
+      "genotype": "ap2",
+      "whorl": "w2",
+      "readout": "PI"
+     },
+     "predicted": 0.5,
+     "predictedSd": 0.5,
+     "measured": 1
+    },
+    {
+     "index": 27,
+     "well": "C1",
+     "condition": {
+      "genotype": "ap2",
+      "whorl": "w2",
+      "readout": "AG"
+     },
+     "predicted": 0.538,
+     "predictedSd": 0.499,
+     "measured": 1
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.16, best of 19 sealed)",
+   "timestamp": "2026-12-19 16:18:17.934334",
+   "experimentsUsed": 6,
+   "bestSoFar": 0,
+   "surface": null,
+   "picks": [
+    {
+     "index": 3,
+     "well": "A2",
+     "condition": {
+      "genotype": "WT",
+      "whorl": "w2",
+      "readout": "AP1"
+     },
+     "predicted": 0.627,
+     "predictedSd": 0.484,
+     "measured": 1
+    },
+    {
+     "index": 4,
+     "well": "B2",
+     "condition": {
+      "genotype": "WT",
+      "whorl": "w2",
+      "readout": "AP3"
+     },
+     "predicted": 0.971,
+     "predictedSd": 0.168,
+     "measured": 1
+    },
+    {
+     "index": 5,
+     "well": "C2",
+     "condition": {
+      "genotype": "WT",
+      "whorl": "w2",
+      "readout": "PI"
+     },
+     "predicted": 0.971,
+     "predictedSd": 0.168,
+     "measured": 1
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.16, best of 18 sealed)",
+   "timestamp": "2026-12-19 16:18:30.812538",
+   "experimentsUsed": 8,
+   "bestSoFar": 1,
+   "surface": null,
+   "picks": [
+    {
+     "index": 18,
+     "well": "A3",
+     "condition": {
+      "genotype": "35S::AP3+PI",
+      "whorl": "w2",
+      "readout": "AP1"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    },
+    {
+     "index": 19,
+     "well": "B3",
+     "condition": {
+      "genotype": "35S::AP3+PI",
+      "whorl": "w2",
+      "readout": "AG"
+     },
+     "predicted": 0.683,
+     "predictedSd": 0.465,
+     "measured": 0
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.04, best of 17 sealed)",
+   "timestamp": "2026-12-19 16:18:41.292363",
+   "experimentsUsed": 11,
+   "bestSoFar": 1,
+   "surface": null,
+   "picks": [
+    {
+     "index": 22,
+     "well": "A4",
+     "condition": {
+      "genotype": "ag",
+      "whorl": "w3",
+      "readout": "AP1"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    },
+    {
+     "index": 23,
+     "well": "B4",
+     "condition": {
+      "genotype": "ag",
+      "whorl": "w3",
+      "readout": "AP3"
+     },
+     "predicted": 0.5,
+     "predictedSd": 0.5,
+     "measured": 1
+    },
+    {
+     "index": 24,
+     "well": "C4",
+     "condition": {
+      "genotype": "ag",
+      "whorl": "w3",
+      "readout": "PI"
+     },
+     "predicted": 0.5,
+     "predictedSd": 0.5,
+     "measured": 1
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.01, best of 16 sealed)",
+   "timestamp": "2026-12-19 16:18:50.761109",
+   "experimentsUsed": 12,
+   "bestSoFar": 1,
+   "surface": null,
+   "picks": [
+    {
+     "index": 31,
+     "well": "A5",
+     "condition": {
+      "genotype": "lug",
+      "whorl": "w1",
+      "readout": "AG"
+     },
+     "predicted": 0.441,
+     "predictedSd": 0.496,
+     "measured": 1
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.12, best of 15 sealed)",
+   "timestamp": "2026-12-19 16:19:00.382638",
+   "experimentsUsed": 15,
+   "bestSoFar": 1,
+   "surface": null,
+   "picks": [
+    {
+     "index": 0,
+     "well": "A6",
+     "condition": {
+      "genotype": "WT",
+      "whorl": "w1",
+      "readout": "AP1"
+     },
+     "predicted": 0.647,
+     "predictedSd": 0.478,
+     "measured": 1
+    },
+    {
+     "index": 1,
+     "well": "B6",
+     "condition": {
+      "genotype": "WT",
+      "whorl": "w1",
+      "readout": "AP3"
+     },
+     "predicted": 0.529,
+     "predictedSd": 0.499,
+     "measured": 0
+    },
+    {
+     "index": 2,
+     "well": "C6",
+     "condition": {
+      "genotype": "WT",
+      "whorl": "w1",
+      "readout": "PI"
+     },
+     "predicted": 0.513,
+     "predictedSd": 0.5,
+     "measured": 0
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+   "timestamp": "2026-12-19 16:19:08.629229",
+   "experimentsUsed": 19,
+   "bestSoFar": 4,
+   "surface": null,
+   "picks": [
+    {
+     "index": 6,
+     "well": "A7",
+     "condition": {
+      "genotype": "WT",
+      "whorl": "w3",
+      "readout": "AP1"
+     },
+     "predicted": 0.658,
+     "predictedSd": 0.474,
+     "measured": 0
+    },
+    {
+     "index": 7,
+     "well": "B7",
+     "condition": {
+      "genotype": "WT",
+      "whorl": "w3",
+      "readout": "AP3"
+     },
+     "predicted": 0.787,
+     "predictedSd": 0.409,
+     "measured": 1
+    },
+    {
+     "index": 8,
+     "well": "C7",
+     "condition": {
+      "genotype": "WT",
+      "whorl": "w3",
+      "readout": "PI"
+     },
+     "predicted": 0.787,
+     "predictedSd": 0.409,
+     "measured": 1
+    },
+    {
+     "index": 9,
+     "well": "D7",
+     "condition": {
+      "genotype": "WT",
+      "whorl": "w3",
+      "readout": "AG"
+     },
+     "predicted": 0.487,
+     "predictedSd": 0.5,
+     "measured": 1
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+   "timestamp": "2026-12-19 16:19:15.083694",
+   "experimentsUsed": 23,
+   "bestSoFar": 4,
+   "surface": null,
+   "picks": [
+    {
+     "index": 10,
+     "well": "A8",
+     "condition": {
+      "genotype": "WT",
+      "whorl": "w4",
+      "readout": "AP1"
+     },
+     "predicted": 0.5,
+     "predictedSd": 0.5,
+     "measured": 0
+    },
+    {
+     "index": 11,
+     "well": "B8",
+     "condition": {
+      "genotype": "WT",
+      "whorl": "w4",
+      "readout": "AP3"
+     },
+     "predicted": 0.5,
+     "predictedSd": 0.5,
+     "measured": 0
+    },
+    {
+     "index": 12,
+     "well": "C8",
+     "condition": {
+      "genotype": "WT",
+      "whorl": "w4",
+      "readout": "PI"
+     },
+     "predicted": 0.5,
+     "predictedSd": 0.5,
+     "measured": 0
+    },
+    {
+     "index": 13,
+     "well": "D8",
+     "condition": {
+      "genotype": "WT",
+      "whorl": "w4",
+      "readout": "AG"
+     },
+     "predicted": 0.5,
+     "predictedSd": 0.5,
+     "measured": 1
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "reason": "rules out the most of 100 sampled fitting networks whatever it shows (score 0.11, best of 12 sealed)",
+   "timestamp": "2026-12-19 16:19:19.561757",
+   "experimentsUsed": 26,
+   "bestSoFar": 4,
+   "surface": null,
+   "picks": [
+    {
+     "index": 42,
+     "well": "A9",
+     "condition": {
+      "genotype": "sup",
+      "whorl": "w4",
+      "readout": "AP3"
+     },
+     "predicted": 0.242,
+     "predictedSd": 0.429,
+     "measured": 1
+    },
+    {
+     "index": 43,
+     "well": "B9",
+     "condition": {
+      "genotype": "sup",
+      "whorl": "w4",
+      "readout": "PI"
+     },
+     "predicted": 0.509,
+     "predictedSd": 0.5,
+     "measured": 1
+    },
+    {
+     "index": 44,
+     "well": "C9",
+     "condition": {
+      "genotype": "sup",
+      "whorl": "w4",
+      "readout": "AG"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    }
+   ]
+  },
+  {
+   "number": 10,
+   "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+   "timestamp": "2026-12-19 16:19:23.193818",
+   "experimentsUsed": 28,
+   "bestSoFar": 7,
+   "surface": null,
+   "picks": [
+    {
+     "index": 14,
+     "well": "A10",
+     "condition": {
+      "genotype": "35S::AP3",
+      "whorl": "w4",
+      "readout": "PI"
+     },
+     "predicted": 0.971,
+     "predictedSd": 0.168,
+     "measured": 1
+    },
+    {
+     "index": 15,
+     "well": "B10",
+     "condition": {
+      "genotype": "35S::AP3",
+      "whorl": "w4",
+      "readout": "AG"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    }
+   ]
+  },
+  {
+   "number": 11,
+   "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+   "timestamp": "2026-12-19 16:19:26.487096",
+   "experimentsUsed": 30,
+   "bestSoFar": 7,
+   "surface": null,
+   "picks": [
+    {
+     "index": 16,
+     "well": "A11",
+     "condition": {
+      "genotype": "35S::AP3+PI",
+      "whorl": "w1",
+      "readout": "AP1"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    },
+    {
+     "index": 17,
+     "well": "B11",
+     "condition": {
+      "genotype": "35S::AP3+PI",
+      "whorl": "w1",
+      "readout": "AG"
+     },
+     "predicted": 0.0,
+     "predictedSd": 0.0,
+     "measured": 0
+    }
+   ]
+  },
+  {
+   "number": 12,
+   "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+   "timestamp": "2026-12-19 16:19:29.680040",
+   "experimentsUsed": 31,
+   "bestSoFar": 7,
+   "surface": null,
+   "picks": [
+    {
+     "index": 20,
+     "well": "A12",
+     "condition": {
+      "genotype": "35S::AP3+PI",
+      "whorl": "w3",
+      "readout": "AG"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    }
+   ]
+  },
+  {
+   "number": 13,
+   "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+   "timestamp": "2026-12-19 16:19:32.761379",
+   "experimentsUsed": 32,
+   "bestSoFar": 7,
+   "surface": null,
+   "picks": [
+    {
+     "index": 21,
+     "well": "A1",
+     "condition": {
+      "genotype": "35S::AP3+PI",
+      "whorl": "w4",
+      "readout": "AG"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    }
+   ]
+  },
+  {
+   "number": 14,
+   "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+   "timestamp": "2026-12-19 16:19:35.726148",
+   "experimentsUsed": 34,
+   "bestSoFar": 7,
+   "surface": null,
+   "picks": [
+    {
+     "index": 28,
+     "well": "A2",
+     "condition": {
+      "genotype": "ap3",
+      "whorl": "w2",
+      "readout": "AP1"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    },
+    {
+     "index": 29,
+     "well": "B2",
+     "condition": {
+      "genotype": "ap3",
+      "whorl": "w2",
+      "readout": "AG"
+     },
+     "predicted": 0.0,
+     "predictedSd": 0.0,
+     "measured": 0
+    }
+   ]
+  },
+  {
+   "number": 15,
+   "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+   "timestamp": "2026-12-19 16:19:38.399123",
+   "experimentsUsed": 35,
+   "bestSoFar": 7,
+   "surface": null,
+   "picks": [
+    {
+     "index": 30,
+     "well": "A3",
+     "condition": {
+      "genotype": "ap3",
+      "whorl": "w3",
+      "readout": "AG"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    }
+   ]
+  },
+  {
+   "number": 16,
+   "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+   "timestamp": "2026-12-19 16:19:40.902854",
+   "experimentsUsed": 36,
+   "bestSoFar": 7,
+   "surface": null,
+   "picks": [
+    {
+     "index": 32,
+     "well": "A4",
+     "condition": {
+      "genotype": "lug",
+      "whorl": "w2",
+      "readout": "AG"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    }
+   ]
+  },
+  {
+   "number": 17,
+   "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+   "timestamp": "2026-12-19 16:19:43.116626",
+   "experimentsUsed": 38,
+   "bestSoFar": 7,
+   "surface": null,
+   "picks": [
+    {
+     "index": 33,
+     "well": "A5",
+     "condition": {
+      "genotype": "pi",
+      "whorl": "w2",
+      "readout": "AP1"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    },
+    {
+     "index": 34,
+     "well": "B5",
+     "condition": {
+      "genotype": "pi",
+      "whorl": "w2",
+      "readout": "AG"
+     },
+     "predicted": 0.0,
+     "predictedSd": 0.0,
+     "measured": 0
+    }
+   ]
+  },
+  {
+   "number": 18,
+   "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+   "timestamp": "2026-12-19 16:19:44.957363",
+   "experimentsUsed": 39,
+   "bestSoFar": 7,
+   "surface": null,
+   "picks": [
+    {
+     "index": 35,
+     "well": "A6",
+     "condition": {
+      "genotype": "pi",
+      "whorl": "w3",
+      "readout": "AG"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    }
+   ]
+  },
+  {
+   "number": 19,
+   "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+   "timestamp": "2026-12-19 16:19:46.692876",
+   "experimentsUsed": 41,
+   "bestSoFar": 7,
+   "surface": null,
+   "picks": [
+    {
+     "index": 36,
+     "well": "A7",
+     "condition": {
+      "genotype": "sup",
+      "whorl": "w1",
+      "readout": "AP1"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    },
+    {
+     "index": 37,
+     "well": "B7",
+     "condition": {
+      "genotype": "sup",
+      "whorl": "w1",
+      "readout": "AG"
+     },
+     "predicted": 0.0,
+     "predictedSd": 0.0,
+     "measured": 0
+    }
+   ]
+  },
+  {
+   "number": 20,
+   "reason": "every sealed experiment scores 0 on the 100 sampled networks: first in list order",
+   "timestamp": "2026-12-19 16:19:47.915366",
+   "experimentsUsed": 45,
+   "bestSoFar": 7,
+   "surface": null,
+   "picks": [
+    {
+     "index": 38,
+     "well": "A8",
+     "condition": {
+      "genotype": "sup",
+      "whorl": "w2",
+      "readout": "AP1"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    },
+    {
+     "index": 39,
+     "well": "B8",
+     "condition": {
+      "genotype": "sup",
+      "whorl": "w2",
+      "readout": "AP3"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    },
+    {
+     "index": 40,
+     "well": "C8",
+     "condition": {
+      "genotype": "sup",
+      "whorl": "w2",
+      "readout": "PI"
+     },
+     "predicted": 1.0,
+     "predictedSd": 0.0,
+     "measured": 1
+    },
+    {
+     "index": 41,
+     "well": "D8",
+     "condition": {
+      "genotype": "sup",
+      "whorl": "w2",
+      "readout": "AG"
+     },
+     "predicted": 0.0,
+     "predictedSd": 0.0,
+     "measured": 0
+    }
+   ]
+  }
+ ],
+ "best": {
+  "condition": {
+   "genotype": "35S::AP3",
+   "whorl": "w4"
+  },
+  "value": 7,
+  "experiments": 28
+ },
+ "note": "A round is one lap: one published experiment, one plate column. bestSoFar is interactions proved, not a readout. Every measured value is REPLAYED from a paper (replay.json has the PMIDs)."
+}
