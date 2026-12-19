@@ -125,7 +125,7 @@ teammate's: copy them from his README, do not recompute them, and have him confi
 
 ## The join (scenes 5 and 6 need it; not built as of 1:30 PM)
 
-`AGENTS.md` describes the seam. The smallest version, in a new folder `loop/` whose builder
+`LOOP.md` is the full brief, with what was tested. In short, in a new folder `loop/` whose builder
 is its only writer (LabLoop's repo is read-only: import it from `../LabLoop/src`):
 
 - **Pool:** the kernel's unobserved experiments (the candidates of `kernel.next_experiments`)

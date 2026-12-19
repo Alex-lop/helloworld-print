@@ -141,6 +141,6 @@ experiments, one wiring left. The flower case is the same thing at 25 candidate 
 | `demo/` | Static five-step walk-through of the pipeline (`gen.py` → `data.js`) | demo agent |
 | `animation/` | The 4-gene warm-up animation for the deck (49,152 → 360) | demo agent |
 | `deck/` | Pitch deck source + `preview.py` layout check | deck agent |
-| `BUILD.md`, `DEMO.md`, `VIDEO.md` | The briefs these were built from | — |
+| `BUILD.md`, `DEMO.md`, `VIDEO.md`, `LOOP.md` | The briefs these were built from, or will be | — |
 
 One writer per folder. See `AGENTS.md` before pointing an agent at this.
