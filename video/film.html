@@ -255,11 +255,22 @@ function network(cx, cy, { show = () => .5, hi = null, scale = 1 } = {}) {
     const st = show(e);
     if (!st || st.alpha <= 0) continue;
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d;
+    let ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d;
     const x1 = a[0] + ux * 26, y1 = a[1] + uy * 26, x2 = b[0] - ux * 30, y2 = b[1] - uy * 30;
     ctx.save(); ctx.globalAlpha = st.alpha; ctx.strokeStyle = st.color; ctx.lineWidth = st.lw || 1.6;
     if (st.dash) ctx.setLineDash(st.dash);
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1, y1);
+    if (st.bend) {
+      // bow the edge aside, for a pair whose straight line would pass through a third
+      // gene's node and read as two links that nobody claims
+      const mx = (x1 + x2) / 2 - uy * st.bend, my = (y1 + y2) / 2 + ux * st.bend;
+      ctx.quadraticCurveTo(mx, my, x2, y2);
+      const tx = x2 - mx, ty = y2 - my, tl = Math.hypot(tx, ty) || 1;
+      ux = tx / tl; uy = ty / tl;                            // head follows the curve's end
+    } else {
+      ctx.lineTo(x2, y2);
+    }
+    ctx.stroke();
     ctx.setLineDash([]);
     if (e.sign === '+') {                                    // arrow head
       ctx.beginPath(); ctx.moveTo(x2, y2);
@@ -695,36 +706,45 @@ const PITCH_SCENES = [{ n: '1', title: 'the zero', t0: SP.t0, t1: SP.t1, draw: p
    every moving part is a function of the phase u, and anything that cannot return to its
    starting state is faded out before the seam. */
 const LOOP_PALETTE = {
-  ground: '#141811', raised: '#1b2017', dark: '#232a1d', line: '#2c3b1e',
-  ink: '#dce5c4', soft: '#97a683', dim: '#67745a', red: '#b4541f', blue: '#5c7a3f',
+  ground: '#141811', raised: '#1f271a', dark: '#36472a', line: '#4a6334',
+  ink: '#eef5dd', soft: '#cbdbaa', dim: '#9aab80', red: '#d4601f', blue: '#7aa34e',
 };
 const fade = u => Math.min(1, Math.sin(Math.PI * clamp(u)) * 3.2);   // 0 at both seams
+/** A slow push-in that is back where it started at the seam. */
+function camera(u, amount = .05, drift = 16) {
+  const k = (1 - Math.cos(2 * Math.PI * u)) / 2;             // 0 at u=0 and u=1, 1 midway
+  ctx.translate(W / 2, H / 2);
+  ctx.scale(1 + amount * k, 1 + amount * k);
+  ctx.translate(-W / 2, -H / 2 - drift * Math.sin(2 * Math.PI * u));
+}
 
 /** Paper titles falling into the flower's four rings. Periodic by construction. */
 function loopPapers(t, s) {
   const P = s.t1, u = t / P;
   ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
-  flower(W / 2, 540, 300, { grow: 1, labels: 0 });
-  for (let i = 0; i < 46; i++) {
+  ctx.save(); camera(u, .06, 18);
+  flower(W / 2, 540, 470, { grow: 1, labels: 0 });
+  for (let i = 0; i < 34; i++) {
     const r = rng(i * 7919 + 11), p = F.papers[(i * 61) % F.papers.length];
-    const x = 180 + r() * 1560, start = r();
+    const x = 60 + r() * 1700, start = r();
     const d = (u + start) % 1;                       // every title shares one period
-    const y = -60 + d * 1240;
-    const a = clamp(d * 8) * (1 - clamp((d - .82) / .18)) * .5;
-    txt(`${p.year}  ${p.title.slice(0, 46)}`, x, y,
-      { font: `400 15px ${MONO}`, fill: C.soft, alpha: a });
+    const y = -80 + d * 1280;
+    const a = clamp(d * 8) * (1 - clamp((d - .82) / .18)) * .78;
+    txt(`${p.year}  ${p.title.slice(0, 48)}`, x, y,
+      { font: `400 21px ${MONO}`, fill: C.soft, alpha: a });
   }
+  ctx.restore();
 }
 
 /** The field of possible networks going dark, then reopening. */
 function loopField(t, s) {
   const P = s.t1, u = t / P;
   ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
-  const cells = 540;
+  const cells = 620;
   const darken = seg(u, .06, .72, x => x), relight = seg(u, .82, .99);
   const lit = Math.round(cells * (1 - darken) + cells * relight * darken);
-  ctx.save(); ctx.globalAlpha = fade(u);
-  field(300, 250, 1320, 580, { count: 88404, cells, lit, scale: 164, seed: 5, color: C.red });
+  ctx.save(); camera(u, .05, 0);
+  field(90, 150, 1740, 790, { count: 88404, cells, lit, scale: 143, seed: 5, color: C.red, bloom: 1.25 });
   ctx.restore();
 }
 
@@ -734,28 +754,47 @@ function loopArrows(t, s) {
   ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
   const proved = F.fixed.proved || [];
   const lightUp = seg(u, .06, .66, x => x), release = seg(u, .84, .98);
-  ctx.save(); ctx.globalAlpha = fade(u);
-  network(W / 2, 540, {
-    scale: 1.9,
+  // AP2 ⊣ AG runs straight through PI's node, which reads as AP2 → PI and PI ⊣ AG — two
+  // links nobody claims. Bow it clear of PI so all seven say only what they mean.
+  const BEND = { 'AP2 ⊣ AG': -72 };
+  ctx.save(); camera(u, .045, 10); ctx.globalAlpha = fade(u);
+  network(W / 2, 536, {
+    scale: 2.45,
     show: e => {
-      const i = proved.indexOf(e.name);
-      if (i < 0) return { alpha: .1, color: C.line, lw: 1.2 };
+      const i = proved.indexOf(e.name), bend = BEND[e.name] || 0;
+      if (i < 0) return { alpha: .16, color: C.line, lw: 1.4, bend };
       const on = clamp(lightUp * proved.length - i) * (1 - release);
-      return { alpha: .1 + on * .9, color: mix(C.line, C.red, on), lw: 1.2 + on * 1.6 };
+      return { alpha: .2 + on * .8, color: mix(C.line, C.red, on), lw: 1.8 + on * 2.6, bend };
     },
   });
   ctx.restore();
 }
 
-/** The receipts, arriving one by one. */
+/** Two receipts, arriving large enough to read as objects rather than as a strip. */
 function loopReceipt(t, s) {
   const P = s.t1, u = t / P;
   ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
-  const n = clamp(seg(u, .08, .7, x => x)) * 3;
-  ctx.save();
-  ctx.translate(W / 2, 540); ctx.scale(1.3, 1.3); ctx.translate(-W / 2, -540);
-  ctx.translate(0, -324);
-  drawTray(t, n, fade(u));
+  const cards = [
+    ['receipt · read', 'quoted', C.red,
+     ['“Mutations in LEUNIG cause ectopic', 'AGAMOUS mRNA expression in the', 'outer two whorls…”', '', 'PMID 11058164']],
+    ['receipt · prove', 'lean-checked', C.blue,
+     ['LUG ⊣ AG   required', '', 'cert/LUG_AG.lrat', 'Std.Tactic.BVDecide.LRAT', 'check = true']],
+  ];
+  const w = 760, h = 460, gap = 80, x0 = (W - (2 * w + gap)) / 2, y = 300;
+  ctx.save(); camera(u, .05, 12);
+  cards.forEach(([title, tg, col, body], i) => {
+    const a = clamp(seg(u, .06 + i * .22, .36 + i * .22) * 1) * fade(u);
+    if (a <= .01) return;
+    const x = x0 + i * (w + gap);
+    ctx.save(); ctx.globalAlpha = 1;
+    ctx.translate(0, (1 - out(clamp(seg(u, .06 + i * .22, .36 + i * .22)))) * -26);
+    box(x, y, w, h, { stroke: C.line, fill: C.raised, alpha: a, lw: 1.5 });
+    spaced(title, x + 44, y + 60, { fill: C.soft, alpha: a, font: `400 20px ${MONO}`, track: 3 });
+    tag(tg, x + 44, y + 104, { fill: col, alpha: a });
+    body.forEach((ln, j) => txt(ln, x + 44, y + 182 + j * 44,
+      { font: `400 25px ${MONO}`, fill: C.ink, alpha: a * .92 }));
+    ctx.restore();
+  });
   ctx.restore();
 }
 
