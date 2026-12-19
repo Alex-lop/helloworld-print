@@ -72,6 +72,17 @@ main { display: grid; grid-template-columns: minmax(20rem, 28fr) minmax(30rem, 4
 /* One thing per step: only the step's own panels are in the grid, and a lone one is centred and larger. */
 main.one { font-size: 1.06rem; }
 main.one .col { width: 100%; max-width: 62rem; margin: 0 auto; padding: 1rem 2rem; }
+main.one .rank { font-size: 1.12rem; padding: .6rem .8rem; grid-template-columns: 5.5rem minmax(0, 1fr) auto; }
+main.one .two { gap: 1rem; margin-top: .4rem; }
+main.one .two .btn { padding: 1.3rem .6rem; font-size: .8rem; }
+main.one #lean .two .btn b { font-size: 2.8rem; margin-top: .3rem; }
+main.one .sec > p { font-size: 1.05rem; }
+/* the plan step: LabLoop's plate and sheet are the point of it, not the network */
+#bench.big { font-size: 1.1rem; }
+#bench.big .plate { font: .95rem/1.5 var(--mono); gap: 7px .8rem; }
+#bench.big .sheet { font-size: .7rem; }
+main.one.mid .col { justify-content: center; }
+#bench.big .well { width: .85rem; height: .85rem; }
 main.anim .col { animation: rise .4s var(--ease) both; }
 main.anim .edge.proved .ln { animation: draw 1s var(--ease) both; }
 @keyframes draw { from { stroke-dashoffset: 1; } }
@@ -478,12 +489,19 @@ function paperView(p) {
     text += esc(p.abstract.slice(pos, sn.at)) + `<mark class="${sn.kept.length ? 'kept' : 'bad'}${i === S.sent ? ' sel' : ''}" data-act="sent" data-id="${i}">${esc(sn.s)}</mark>`;
     pos = sn.at + sn.s.length;
   });
-  const rows = ss.map((sn, i) => [
-    ...sn.kept.map(f => `<div class="row${i === S.sent ? ' sel' : ''}" role="button" tabindex="0" data-act="sent" data-id="${i}">${tag(f.kind === 'claim' ? 'CLAIMED' : 'QUOTED')}
-      <span class="line">${esc(f.line)}</span><span class="to">${f.x ? 'becomes ' + f.x.map(xchip).join('') : f.e != null ? 'becomes ' + echip(f.e) : esc(f.note)}</span></div>`),
-    ...sn.bad.map(f => `<div class="row bad${i === S.sent ? ' sel' : ''}" role="button" tabindex="0" data-act="sent" data-id="${i}">${tag('REJECTED')}
-      <span class="line">${esc(f.line)}</span><span class="to">${esc(f.why)}</span></div>`)].join('')).join('');
-  return head + `<p class="abstract">${text + esc(p.abstract.slice(pos))}</p><p class="lab">What the agent took from it</p><div>${rows}</div>`;
+  const rows = [];
+  ss.forEach((sn, i) => {
+    sn.kept.forEach(f => rows.push({ i, html: `<div class="row${i === S.sent ? ' sel' : ''}" role="button" tabindex="0" data-act="sent" data-id="${i}">${tag(f.kind === 'claim' ? 'CLAIMED' : 'QUOTED')}
+      <span class="line">${esc(f.line)}</span><span class="to">${f.x ? 'becomes ' + f.x.map(xchip).join('') : f.e != null ? 'becomes ' + echip(f.e) : esc(f.note)}</span></div>` }));
+    sn.bad.forEach(f => rows.push({ i, bad: 1, html: `<div class="row bad${i === S.sent ? ' sel' : ''}" role="button" tabindex="0" data-act="sent" data-id="${i}">${tag('REJECTED')}
+      <span class="line">${esc(f.line)}</span><span class="to">${esc(f.why)}</span></div>` }));
+  });
+  // one kept and one thrown out say it; the rest fold away until someone wants them
+  const sel = r => r.i === S.sent, show = S.all ? rows
+    : [rows.find(r => sel(r) && !r.bad) || rows.find(r => !r.bad), rows.find(r => sel(r) && r.bad) || rows.find(r => r.bad)].filter(Boolean);
+  const rest = rows.filter(r => !show.includes(r));
+  return head + `<p class="abstract">${text + esc(p.abstract.slice(pos))}</p><p class="lab">What the agent took from it</p>
+    <div>${show.map(r => r.html).join('')}</div>${!rest.length ? '' : `<details><summary class="lab">the other ${rest.length} from this abstract</summary>${rest.map(r => r.html).join('')}</details>`}`;
 }
 
 function expView(k) {
@@ -701,7 +719,8 @@ function drawLean() {
     + (!at('next') ? '' : sec(S.step >= 6 ? 'Next experiment · lap 1' : 'Next experiment', 5, () => (S.step < 6 ? '' : `<p class="big">${NEXT.ko ? 'Knock out' : 'Force on'} ${nextGene}. Read ${NEXT.read} in whorl ${NEXT.whorl}.</p>`)
       + (S.step >= 6 ? '' : D.rank.map((r, i) => `<div class="rank${i ? '' : ' top'}"><b>${r.share.toFixed(1)}%</b><span>${esc(r.what)}</span>
           <span class="n">${fmt(r.off)} / ${fmt(r.on)}</span></div>`).join('')
-        + `<p class="lab">ruled out by the worse answer · top row exact, the rest from 400 survivors</p>`)
+        + `<details><summary class="lab">how the rows are scored</summary><p class="note">Each row is the share of the ${fmt(D.fixed.fit)} networks
+          the worse answer would rule out. The top row is exact; the rest are measured on 400 of them.</p></details>`)
       + (S.step >= 6 ? '' : `<div class="two">${['off', 'on'].map(v => `<button class="btn${S.outcome === v ? ' on' : ''}" data-act="out" data-id="${v}">${NEXT.read} ${v}<b>${fmt(NEXT[v].left)}</b>left</button>`).join('')}</div>
       <p>${S.outcome ? (o => [o.required.length && 'It would put ' + o.required.map(i => `<b>${ename(E[i])}</b>`).join(', ') + ' in every network.',
           o.forbidden.length && 'It would rule out ' + o.forbidden.map(i => `<b>${ename(E[i])}</b>`).join(', ') + '.'].filter(Boolean).join(' ') || 'No new arrow is forced.')(NEXT[S.outcome])
@@ -811,6 +830,7 @@ function render() {
   for (const c of ['read', 'solver', 'lean']) $('c-' + c).hidden = !cols.includes(c);
   $('main').style.gridTemplateColumns = cols.length === 1 ? 'minmax(0, 1fr)' : cols.map(c => `minmax(0, ${WIDE[c]})`).join(' ');
   $('main').classList.toggle('one', cols.length === 1);
+  $('main').classList.toggle('mid', cols.length === 1 && S.step >= 5);  // short screens sit in the middle
   if (onStep !== S.step) { $('main').classList.remove('anim'); void $('main').offsetWidth; $('main').classList.add('anim'); }
   onStep = S.step;
   const used = S.step < 3 ? D.hole.arrows : D.fixed.arrows;
@@ -831,6 +851,8 @@ function render() {
   $('grid').hidden = $('legend').hidden = !showGrid;
   $('bench').hidden = !bench;
   $('net').classList.toggle('half', bench);
+  $('net').hidden = !S.all && S.step === 6;  // the plate is the point of the plan step
+  $('bench').classList.toggle('big', !S.all && S.step === 6);
   drawCount(); drawNet(); drawLean();
   if (bench) drawBench();
   else if (showGrid) {
