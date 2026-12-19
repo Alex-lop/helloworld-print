@@ -1,0 +1,8 @@
+ROUND 1 — Plate 1, Column 1            Generated 13:57, Dec 19
+──────────────────────────────────────────────────────────────
+Well  perturbation    gene            whorl           readout              Predicted
+──────────────────────────────────────────────────────────────
+A1    knock out       LFY             w1              AP1              0.50 +/- 0.50
+
+Controls: G1 = negative control (blank)   H1 = positive control (reference)
+Objective: readout on (1) / off (0)    Samples: 1

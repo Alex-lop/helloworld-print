@@ -1,0 +1,16 @@
+pool: 12 open experiments from the kernel's ranking; 88,404 networks fit before the lap   [2 s]
+kernel picks: knock out LFY in w1, read AP1  (splits the 88,404 networks left into 44,202 / 44,202)   [2 s]
+
+ROUND 1 — Plate 1, Column 1            Generated 13:57, Dec 19
+──────────────────────────────────────────────────────────────
+Well  perturbation    gene            whorl           readout              Predicted
+──────────────────────────────────────────────────────────────
+A1    knock out       LFY             w1              AP1              0.50 +/- 0.50
+
+Controls: G1 = negative control (blank)   H1 = positive control (reference)
+Objective: readout on (1) / off (0)    Samples: 1
+
+oracle (hidden network, SIMULATED) returns: AP1 OFF;  oracle calls so far: 1   [2 s]
+networks left after the lap: 44,202 of 88,404   [85 s]
+proved before the lap: 7; after: 8   [85 s]
+Lean-checked  required   LFY -> AP1   (cert/LFY_AP1.cnf)   [86 s]

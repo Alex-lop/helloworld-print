@@ -84,12 +84,11 @@ line for the random picker.
 > The result comes back through one sealed door and becomes a new fact, with its well and its
 > time. Forty-four thousand two hundred and two networks go dark. Then around again.
 
-*Better, if the builder confirms it:* replay the published result instead of simulating one.
-An abstract the reader already read says "In lfy mutants, the onset of AP1 expression is
-delayed" (PMID 10368173, 1999). The reader filed that as a claim, because "delayed" is not
-on or off. If the builder agrees it is fair to code it as AP1 off at the early stage, tag
-the result REPLAYED with its PMID and open the scene with "That experiment was published
-in 1999." Then the loop closes on a real result. If not, it stays SIMULATED.
+This lap has really run (`loop/lap1.json`): the hidden network answered AP1 off, and
+LFY → AP1 became an eighth proved arrow with a Lean certificate (`loop/cert/LFY_AP1.cnf`).
+Show it turning red, and add: "A claim went in. A proof came out." The result stays tagged
+SIMULATED. It is not replayed from the literature: the published result is "the onset of
+AP1 expression is delayed" (PMID 10368173), which an on/off model cannot hold.
 
 **7. Same loop, other question · 1:58–2:20.** The ring stays. The objective switch from the
 diagram flips from discovery to optimization. The dots become LabLoop's 3,955 reaction
@@ -123,7 +122,7 @@ yield" rising on the right, the ring between them. The tray slides up into one p
 `demo/data.js` already carries the kernel's numbers; reuse it. The LabLoop numbers are the
 teammate's: copy them from his README, do not recompute them, and have him confirm scene 7.
 
-## The join (scenes 5 and 6 need it; not built as of 1:30 PM)
+## The join (scenes 5 and 6 need it; one lap built at 2:00 PM)
 
 `LOOP.md` is the full brief, with what was tested. In short, in a new folder `loop/` whose builder
 is its only writer (LabLoop's repo is read-only: import it from `../LabLoop/src`):
@@ -139,9 +138,8 @@ is its only writer (LabLoop's repo is read-only: import it from `../LabLoop/src`
   for random) and round 1 as a bench plan from `labloop.benchplan.bench_plan` and `printable`.
   Ask the teammate what the blank and the reference well should be called for a gene readout.
 
-If `loop/` does not exist when you reach scene 5, show the real ranking and LabLoop's real
-plate side by side with the handoff tagged DESIGN. Do not draw output that no program
-produced. With `loop/loop_report.txt` in hand, scene 6 gains one line: "After N experiments
+Lap 1 exists: use `loop/lap1.json`, `loop/bench_plan_round1.txt` and `loop/history.csv`.
+Several laps against random do not exist yet. Do not draw output that no program produced. With `loop/loop_report.txt` in hand, scene 6 gains one line: "After N experiments
 one network is left. Picking at random takes M." N and M come from that file or the line is cut.
 
 ## Rules

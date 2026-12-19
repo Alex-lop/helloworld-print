@@ -2,7 +2,13 @@
 
 This builds the two dashed arrows in the README diagram and the main shot of `VIDEO.md`:
 the kernel picks an experiment, LabLoop plans and records it, the result comes back, the
-kernel recounts. Not started. Whoever builds it is the only writer of `loop/`.
+kernel recounts.
+
+**Status, 2:00 PM: lap 1 is built and has run** (`loop/run.py`, about 2 minutes). Pick: LFY
+knockout, AP1 in whorl 1. LabLoop's sheet and record are in `loop/`. The hidden network said
+"off"; 44,202 of 88,404 networks are left; LFY → AP1 is newly proved and Lean-checked
+(`loop/cert/`). Not built: several laps against random, and `flower_campaign.json` for
+LabLoop's interface. The second-opinion session is the writer of `loop/`.
 
 ## What already works (tested 1:45 PM, both repos untouched)
 
@@ -33,8 +39,9 @@ Controls: G1 = negative control (blank)   H1 = positive control (reference)
    gene, whorl, readout.
 2. **The oracle.** A subclass of `labloop.oracle.Oracle`, so `run()` stays the only way to
    learn an outcome and `calls` stays the budget counter. Two kinds:
-   - *Replay:* published results by PMID. Lap 1 can use PMID 10368173 ("In lfy mutants, the
-     onset of AP1 expression is delayed") **if** it is fair to code that as AP1 off, early.
+   - *Replay:* published results by PMID. Not used for lap 1: the published result for this
+     experiment is "the onset of AP1 expression is delayed" (PMID 10368173), and an on/off
+     steady state cannot hold "delayed". Coding it as off would overstate it.
    - *Hidden network:* one full model of the survivors (its `table|…` and `in|…` values from
      `s.model()`), pinned as assumptions. A readout is ON if the ON guard is satisfiable, OFF
      if the OFF guard is, and "no stable readout" if neither. A wiring alone is not enough:

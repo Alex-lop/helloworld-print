@@ -1,0 +1,55 @@
+{
+ "pick": "knock out LFY in w1, read AP1",
+ "reason": "splits the 88,404 networks left into 44,202 / 44,202",
+ "pool": 12,
+ "well": "A1",
+ "controls": [
+  {
+   "well": "G1",
+   "note": "negative control (blank)"
+  },
+  {
+   "well": "H1",
+   "note": "positive control (reference)"
+  }
+ ],
+ "predicted_on": 0.5,
+ "measured": 0,
+ "status": "SIMULATED",
+ "oracle": "hidden network",
+ "oracle_calls": 1,
+ "timestamp": "2026-12-19 13:57:54.653134",
+ "left_before": 88404,
+ "left_after": 44202,
+ "proved_before": [
+  "LUG -| AG",
+  "SUP -| AP3",
+  "UFO -> AP3",
+  "AP2 -| AG",
+  "AP3 -> PI",
+  "WUS -> AG",
+  "AG -| AP1"
+ ],
+ "proved_after": [
+  "LUG -| AG",
+  "SUP -| AP3",
+  "UFO -> AP3",
+  "AP2 -| AG",
+  "AP3 -> PI",
+  "WUS -> AG",
+  "AG -| AP1",
+  "LFY -> AP1"
+ ],
+ "forbidden_after": [],
+ "new_proved": {
+  "LFY -> AP1": {
+   "kind": "required",
+   "lean_checked": true,
+   "files": [
+    "LFY_AP1.cnf",
+    "LFY_AP1.lrat"
+   ]
+  }
+ },
+ "sheet": "ROUND 1 \u2014 Plate 1, Column 1            Generated 13:57, Dec 19\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nWell  perturbation    gene            whorl           readout              Predicted\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nA1    knock out       LFY             w1              AP1              0.50 +/- 0.50\n\nControls: G1 = negative control (blank)   H1 = positive control (reference)\nObjective: readout on (1) / off (0)    Samples: 1"
+}

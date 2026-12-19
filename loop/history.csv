@@ -1,0 +1,2 @@
+round,timestamp,condition_index,perturbation,gene,whorl,readout,predicted,predicted_sd,readout on (1) / off (0),policy,selection
+1,2026-12-19 13:57:54.653134,0,knock out,LFY,w1,AP1,0.5,0.5,0.0,discovery,"splits the 88,404 networks left into 44,202 / 44,202"

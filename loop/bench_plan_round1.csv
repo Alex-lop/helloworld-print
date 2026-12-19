@@ -1,0 +1,4 @@
+well,plate,round,condition_index,perturbation,gene,whorl,readout,predicted,predicted_sd,measured,role,note
+A1,1,1,0,knock out,LFY,w1,AP1,0.5,0.5,0.0,sample,
+G1,1,1,-1,,,,,,,,neg,negative control (blank)
+H1,1,1,-1,,,,,,,,pos,positive control (reference)

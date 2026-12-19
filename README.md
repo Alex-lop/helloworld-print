@@ -77,10 +77,12 @@ flowchart TD
     class V,M,B,R,N labloop
 ```
 
-Red boxes are this repo, blue boxes are LabLoop. **Dashed arrows are designed, not yet
-running.** Today each half runs on its own test case (flower gene networks here, reaction
-yields in LabLoop) and no experiment has gone through both. There is no wet lab in either:
-every result is replayed from a dataset or simulated.
+Red boxes are this repo, blue boxes are LabLoop. **The dashed arrows have run for one lap**
+(`loop/run.py`, output in `loop/loop_report.txt`): the kernel picked "knock out LFY, read AP1
+in whorl 1", LabLoop planned and recorded it, a hidden network answered "off", and the count
+went from 88,404 to 44,202, with LFY → AP1 newly proved and Lean-checked. That result is
+simulated, not measured. Optimization mode runs on LabLoop's own test case, reaction yields.
+There is no wet lab in either half: every result is replayed from a dataset or simulated.
 
 What the two halves share is that each step leaves something a person can check:
 
@@ -141,6 +143,7 @@ experiments, one wiring left. The flower case is the same thing at 25 candidate 
 | `demo/` | Static five-step walk-through of the pipeline (`gen.py` → `data.js`) | demo agent |
 | `animation/` | The 4-gene warm-up animation for the deck (49,152 → 360) | demo agent |
 | `deck/` | Pitch deck source + `preview.py` layout check | deck agent |
-| `BUILD.md`, `DEMO.md`, `VIDEO.md`, `LOOP.md` | The briefs these were built from, or will be | — |
+| `loop/` | One lap of the joint loop: `run.py`, LabLoop's bench plan and record, the new certificate | second-opinion session |
+| `BUILD.md`, `DEMO.md`, `SITE.md`, `VIDEO.md`, `LOOP.md` | The briefs these were built from, or will be | — |
 
 One writer per folder. See `AGENTS.md` before pointing an agent at this.
