@@ -35,7 +35,8 @@ GAP = 0.28                      # silence between lines, as a real reader would 
 # separately the opening ran 0.92 s long and every line after it sat late.
 HOLD = {5: 1.0}                 # "No network fits … Zero."  Hold.
 PUSH = 0.045                    # how far a still pushes in over its own line
-XFADE = 0.42                    # seconds each picture takes to dissolve in from the last
+XFADE = 0.42
+XF = 0.5                        # the dissolve into and out of the voice-over                    # seconds each picture takes to dissolve in from the last
 
 # Which lines they film and which we draw. Rows 0-3 and 26-31 are on camera.
 PART1, PART2, PART3 = range(0, 4), range(4, 26), range(26, 32)
@@ -85,15 +86,38 @@ SITE = {
 # s-problem change, which the walk puts at t=8 and the recording caught at 8.3.
 REC_OFFSET = 0.3
 RECORDING = HERE / "site_play.mp4"
+# The site as it appears in the film, fixed. The page has since been rebuilt as one page
+# and the walkthrough moved, so the video stays pinned here rather than chasing it.
+SITE_COMMIT = "6bfac96"
 SLATE = {i: ("PART 1 · ON CAMERA", "Alex and teammate, to camera") for i in PART1}
 SLATE.update({i: ("PART 3 · ON CAMERA", "Alex and teammate, to camera")
               for i in PART3 if i not in SITE})
 
 
-def play_table():
-    """The site's own frame/dwell list, read from demo/index.html so the two cannot drift."""
-    src = (ROOT / "demo" / "index.html").read_text()
-    block = re.search(r"const PLAY = \[(.*?)\];", src, re.S).group(1)
+def pinned_root(commit=None):
+    """The site as published at one commit, exported once and reused.
+
+    The video is locked to SITE_COMMIT. The working tree is not a safe source: the demo
+    has already been rebuilt as one page there, and reading PLAY out of it now fails
+    outright -- which is the good failure. Reading a half-changed one silently would not.
+    """
+    commit = commit or SITE_COMMIT
+    root = OUT / f"site-{commit}"
+    if not root.exists():
+        root.mkdir(parents=True)
+        subprocess.run(f"git archive {commit} demo video/loops | tar -x -C {root}",
+                       shell=True, cwd=ROOT, check=True)
+    return root
+
+
+def play_table(root=None):
+    """The site's own frame/dwell list, read from the pinned demo so the two cannot drift."""
+    page = (root or pinned_root()) / "demo" / "index.html"
+    m = re.search(r"const PLAY = \[(.*?)\];", page.read_text(), re.S)
+    if not m:
+        raise SystemExit(f"{page} has no PLAY table — it is not the site the video was "
+                         f"cut against (pinned commit {SITE_COMMIT})")
+    block = m.group(1)
     out, t = {}, 0.0
     for m in re.finditer(r"\[\s*(?:'([^']+)'|(\d+))\s*,\s*([\d.]+)\s*\]", block):
         key = m.group(1) if m.group(1) else int(m.group(2))
@@ -103,9 +127,9 @@ def play_table():
     return out, t
 
 
-def site_seconds():
+def site_seconds(root=None):
     """line -> the second of the walk to seek to."""
-    play, total = play_table()
+    play, total = play_table(root)
     at = {}
     for i, (frame, frac) in SITE.items():
         if frame not in play:
@@ -114,6 +138,60 @@ def site_seconds():
         t0, hold = play[frame]
         at[i] = t0 + frac if frac < 0 else t0 + hold * frac
     return at, total
+
+
+TAKES = pathlib.Path.home() / "Desktop" / "pitch-takes"
+
+
+def newest_take(where=None):
+    """The most recent camera file Alex left in ~/Desktop/pitch-takes/."""
+    d = pathlib.Path(where) if where else TAKES
+    cand = [f for f in d.glob("*") if f.suffix.lower() in (".mov", ".mp4", ".m4v")]
+    if not cand:
+        raise SystemExit(f"no .mov or .mp4 in {d} yet")
+    return max(cand, key=lambda f: f.stat().st_mtime)
+
+
+def take_spans(lines, take):
+    """Where every script line sits in the recording: {line: (start, end)}.
+
+    Alex films continuously, so one file holds all three parts. The matcher in
+    assemble.py already knows how to find a line in a read: it groups the speech
+    segments by the script line each one reads, handles a line said twice, and handles a
+    line split by a pause in the middle.
+    """
+    wav = OUT / "take.wav"
+    subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(take),
+                    "-vn", "-ar", "16000", "-ac", "1", str(wav)], check=True)
+    segs, total = assemble.silences(wav)
+    texts = assemble.transcribe(wav, segs, OUT)
+    groups, unmatched = assemble.match(texts, lines)
+    missing = [i for i in range(len(lines)) if i not in groups]
+    if missing:
+        raise SystemExit("these script lines were not found in the take, so the cut would "
+                         "silently skip them:\n" +
+                         "\n".join(f"  {i:2d}  {lines[i][1][:70]}" for i in missing))
+    spans = {j: (segs[g[0]][0], segs[g[-1]][1]) for j, g in groups.items()}
+    print(f"take {take.name}: {total:.0f}s, all {len(lines)} lines found"
+          + (f", {len(unmatched)} segments unused" if unmatched else ""))
+    return spans
+
+
+def camera(take, a, b, out, lift=0.0):
+    """One continuous stretch of the camera, levelled and framed to 1920x1080.
+
+    Taken whole rather than cut line by line: the words have to stay on the lips, and a
+    gap inserted between two lines of a continuous read would freeze the picture mid
+    sentence.
+    """
+    subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                    "-ss", f"{max(0, a - lift):.3f}", "-to", f"{b:.3f}", "-i", str(take),
+                    "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,"
+                           "crop=1920:1080,fps=30,format=yuv420p",
+                    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000",
+                    "-c:v", "libx264", "-crf", "18", "-preset", "slow",
+                    "-c:a", "aac", "-b:a", "160k", str(out)], check=True)
+    return dur(out)
 
 
 def say(text, wav):
@@ -247,8 +325,12 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--selftest", action="store_true")
     p.add_argument("--stills", action="store_true", help="re-shoot the pictures only")
-    p.add_argument("--site", default=None, metavar="COMMIT",
-                   help="capture the site from this commit instead of the working tree")
+    p.add_argument("--takes", action="store_true",
+                   help="build the real video/pitch.mp4 from ~/Desktop/pitch-takes/")
+    p.add_argument("--takes-dir", default=None,
+                   help="read the camera file from here instead (for testing the path)")
+    p.add_argument("--site", default=SITE_COMMIT, metavar="COMMIT",
+                   help=f"the commit of the site to capture (default {SITE_COMMIT})")
     args = p.parse_args()
 
     lines = assemble.script_lines()
@@ -259,24 +341,29 @@ def main():
     print(f"{len(lines)} lines: {len(PART1)} on camera, {len(PART2)} voice-over, "
           f"{len(PART3)} on camera")
 
-    durs = [say(s, OUT / f"v{i:02d}.wav") for i, (_, s) in enumerate(lines)]
+    if args.takes:
+        take = newest_take(args.takes_dir)
+        spans = take_spans(lines, take)
+        durs = [spans[i][1] - spans[i][0] for i in range(len(lines))]
+        for i in range(len(lines)):              # each line's own audio, from his read
+            a, b = spans[i]
+            subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                            "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", str(take), "-vn",
+                            "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+                            "-ar", "48000", "-ac", "1", str(OUT / f"v{i:02d}.wav")],
+                           check=True)
+    else:
+        durs = [say(s, OUT / f"v{i:02d}.wav") for i, (_, s) in enumerate(lines)]
     starts, total = times(lines, durs)
     write_times(lines, starts, durs)
-    print(f"scratch voice: {total / 60:.0f}:{total % 60:04.1f}")
+    print(f"{'read' if args.takes else 'scratch voice'}: "
+          f"{total / 60:.0f}:{total % 60:04.1f}")
 
     srv, port = render.serve()
-    root = ROOT
-    if args.site:
-        # Pin the capture to a commit: the working tree holds another session's
-        # in-progress edits, and the cut should show the site as it was published.
-        root = OUT / f"site-{args.site}"
-        if not root.exists():
-            root.mkdir(parents=True)
-            subprocess.run(f"git archive {args.site} demo video/loops | tar -x -C {root}",
-                           shell=True, cwd=ROOT, check=True)
-        print(f"site pinned to {args.site}")
+    root = pinned_root(args.site)
+    print(f"site pinned to {args.site}")
     rsrv, rport = serve_root(root)
-    at, total_walk = site_seconds()
+    at, total_walk = site_seconds(root)
     print(f"site walk is {total_walk:.0f}s; capturing {len(at)} frames of it")
 
     # the film's opening, rendered to the two lines it now carries
@@ -292,6 +379,8 @@ def main():
     for i, (_, said) in enumerate(lines):
         if i in (4, 5):
             continue                                  # covered by the opening clip
+        if args.takes and i not in PART2:
+            continue                                  # Alex's own footage covers these
         png, mp4 = OUT / f"p{i:02d}.png", OUT / f"c{i:02d}.mp4"
         if i in SITE and use_rec:
             rec_clip(at[i], durs[i] + gap_after(i), mp4)
@@ -319,14 +408,16 @@ def main():
     listing = OUT / "parts.txt"
     listing.write_text("".join(f"file '{m}'\n" for m in order))
 
-    # the voice: every line in order, each followed by its own gap of silence
+    # the voice: every line in order, each followed by its own gap of silence.
+    # With --takes only Part 2 is voice over pictures; Parts 1 and 3 carry their own.
+    want = [i for i in range(len(lines)) if not args.takes or i in PART2]
     voice = OUT / "voice.wav"
-    for g in sorted({gap_after(i) for i in range(len(lines))}):
+    for g in sorted({gap_after(i) for i in want}):
         subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi",
                         "-i", "anullsrc=r=48000:cl=mono", "-t", f"{g:.3f}",
                         str(OUT / f"sil{g:.2f}.wav")], check=True)
     vlist, rows = OUT / "voice.txt", []
-    for i in range(len(lines)):
+    for i in want:
         rows.append(f"file '{OUT}/v{i:02d}.wav'\n")
         rows.append(f"file '{OUT}/sil{gap_after(i):.2f}.wav'\n")
     vlist.write_text("".join(rows))
@@ -340,16 +431,45 @@ def main():
         raise SystemExit(f"picture is {pic:.2f}s but the voice is {dur(voice):.2f}s — "
                          f"the cut would drift; check HOLD and gap_after")
 
-    out = HERE / "pitch_scratch.mp4"
+    body = OUT / "body.mp4" if args.takes else HERE / "pitch_scratch.mp4"
     subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
                     "-f", "concat", "-safe", "0", "-i", str(listing), "-i", str(voice),
                     "-c:v", "libx264", "-crf", "19", "-preset", "slow", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "160k", "-shortest",
-                    "-movflags", "+faststart", str(out)], check=True)
+                    "-movflags", "+faststart", str(body)], check=True)
+
+    out = body
+    if args.takes:
+        # His footage either side of the voice-over, each taken as one continuous stretch
+        # so the words stay on the lips, joined with a short dissolve.
+        one = camera(take, spans[0][0] - .4, spans[3][1] + .4, OUT / "cam1.mp4")
+        three = camera(take, spans[26][0] - .4, spans[31][1] + .8, OUT / "cam3.mp4")
+        mid = dur(body)
+        # A trial of this path must never land on the shipping name: package/build.py
+        # copies video/pitch.mp4 into docs/pitch.mp4, and the first run of --takes against
+        # a stand-in file produced a complete, plausible 2:30 video of a blank card read
+        # by a synthetic voice, sitting exactly where the judges' copy is taken from.
+        out = HERE / ("pitch_trial.mp4" if args.takes_dir else "pitch.mp4")
+        subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                        "-i", str(OUT / "cam1.mp4"), "-i", str(body), "-i", str(OUT / "cam3.mp4"),
+                        "-filter_complex",
+                        f"[0:v][1:v]xfade=transition=fade:duration={XF}:"
+                        f"offset={one - XF:.3f}[a];"
+                        f"[a][2:v]xfade=transition=fade:duration={XF}:"
+                        f"offset={one + mid - 2 * XF:.3f}[v];"
+                        f"[0:a][1:a]acrossfade=d={XF}[b];[b][2:a]acrossfade=d={XF}[aout]",
+                        "-map", "[v]", "-map", "[aout]",
+                        "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-pix_fmt", "yuv420p",
+                        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+                        str(out)], check=True)
+        print(f"camera {one:.1f}s + voice-over {mid:.1f}s + camera {three:.1f}s")
+
     d = dur(out)
     print(f"{out}  {int(d // 60)}:{d % 60:04.1f}  ({out.stat().st_size / 1e6:.1f} MB)")
     if d > 180:
         print(f"OVER THREE MINUTES by {d - 180:.1f}s — the judges stop watching at 3:00")
+    elif args.takes:
+        print(f"{180 - d:.0f}s under the three-minute limit")
 
 
 def selftest(lines):

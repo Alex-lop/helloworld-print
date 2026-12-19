@@ -183,7 +183,8 @@ def report(frames, seconds):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--site", default=None, metavar="COMMIT")
+    p.add_argument("--site", default="6bfac96", metavar="COMMIT",
+                   help="the commit of the site to record (the film is pinned to it)")
     p.add_argument("--seconds", type=float, default=135.0)
     p.add_argument("--out", default="site_play.mp4")
     p.add_argument("--selftest", action="store_true")
@@ -195,7 +196,7 @@ def main():
         for f in OUT.glob("f*.jpg"):
             f.unlink()
     OUT.mkdir(exist_ok=True)
-    root = pinned(args.site) if args.site else ROOT
+    root = pinned(args.site)
     srv, port = serve(root)
     url = f"http://127.0.0.1:{port}/demo/index.html?play=1"
     print(f"recording {args.seconds:.0f}s of {url}")

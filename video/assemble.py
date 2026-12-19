@@ -153,11 +153,20 @@ def match(texts, lines):
         # supplies none is the start of the next line read too quietly to clear THRESH —
         # "Zero." is one word of a three-word line, and scored 0.33 against a 0.34 bar.
         if got and not (got - acc) & want[cur]:
-            nxt, over = None, 0
-            for j in range(cur + 1, min(len(lines), cur + 4)):
-                n = len(got & want[j])
-                if n > over:
-                    nxt, over = j, n
+            # The next line is where a fragment that adds nothing to the line in progress
+            # almost always belongs, so one shared word is enough to move there. Skipping
+            # a line needs a real match: picking the best raw overlap within the next few
+            # lines instead sent "Half say off" (heard as "Half payoff") from line 19 to
+            # line 22 on the strength of the single word "half", and because the cursor
+            # only moves forward, lines 20 and 21 could never match anything again.
+            nxt = None
+            if cur + 1 < len(lines) and got & want[cur + 1]:
+                nxt = cur + 1
+            else:
+                for j in range(cur + 2, min(len(lines), cur + 4)):
+                    if want[j] and len(got & want[j]) / len(want[j]) >= THRESH:
+                        nxt = j
+                        break
             if nxt is not None:
                 groups[nxt] = [i]
                 cur, acc, cursor = nxt, got, nxt + 1
@@ -269,7 +278,24 @@ def selftest():
     assert g[split] == [1, 2], f"line {split} read with a pause was not grouped: {g}"
     assert not u, u
 
-    # 3. a retake replaces the earlier read rather than doubling the line
+    # 3. a fragment that shares one ordinary word with a line further ahead must not
+    #    jump the cursor there: the lines it skipped could never match again, because the
+    #    cursor only moves forward. Taken from a real read, where "Half say off" came
+    #    back as "Half payoff" and the single word "half" sent it three lines on.
+    here = next((i for i, (_, t) in enumerate(lines)
+                 if t.startswith("Half the networks say on")), None)
+    if here is not None and here + 3 < len(lines):
+        # fed from the top, because the matcher only looks a few lines either side of
+        # where it has got to, which is exactly why a wrong jump is unrecoverable
+        feed = [say(i) for i in range(here)] + ["Half the network, say on.", "Half payoff."]
+        feed += [say(j) for j in range(here + 1, here + 4)]
+        g, u = match(feed, lines)
+        assert g[here] == [here, here + 1], f"the split line lost its second half: {g}"
+        for j in (here + 1, here + 2, here + 3):
+            assert j in g, f"line {j} was skipped over and can never be matched: {g}"
+        assert not u, u
+
+    # 4. a retake replaces the earlier read rather than doubling the line
     g, u = match([say(0), say(1), say(1), say(2)], lines)
     assert g[1] == [2], f"retake did not replace the first read: {g}"
     assert not u, u
@@ -282,7 +308,7 @@ def selftest():
     kw = [keywords(s) for _, s in lines]
     thin = [i for i, k in enumerate(kw) if len(k) < 2]
     assert not thin, f"lines with too few matchable words: {thin}"
-    print(f"selftest ok — {len(lines)} script lines, 5 cases")
+    print(f"selftest ok — {len(lines)} script lines, 6 cases")
 
 
 def main():
