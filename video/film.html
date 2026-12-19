@@ -616,80 +616,56 @@ function scene1(t, s) {
 /* The seven spoken lines of the opening, by the second each one starts. The script's nominal
    marks are only the fallback: once Alex has recorded, assemble.py writes pitch_times.json
    from where his lines actually fall and every beat below moves with them. */
-const OPEN_NOMINAL = [0, 4, 7, 9, 14, 17, 22], OPEN_END_NOMINAL = 26;
+/* Two spoken lines, script rows 4 and 5, by the second each one starts within this clip.
+   Alex's names, the problem and the receipt are on camera now, so the opening carries only
+   the flower and the zero. The nominal marks are the fallback: once he has recorded,
+   pitch.py writes pitch_times.js from where his lines actually fall and both beats move. */
+const OPEN_NOMINAL = { 4: 0, 5: 8 }, OPEN_END_NOMINAL = 13;
 // keyed by script line, not by position: a line missing from the take would otherwise
 // silently shift every beat after it onto the wrong line's time
 const PT = window.PITCH_TIMES
   ? Object.fromEntries(window.PITCH_TIMES.lines.map(l => [l.i, l])) : null;
-const L = i => (PT && PT[i]) ? PT[i].t : OPEN_NOMINAL[i];
-const OPEN_END = (PT && PT[6]) ? PT[6].t + PT[6].d + .6 : OPEN_END_NOMINAL;
+// the clip starts at line 4, so its times are relative to that line's start
+const BASE = (PT && PT[4]) ? PT[4].t : 0;
+const L = i => (PT && PT[i]) ? PT[i].t - BASE : OPEN_NOMINAL[i];
+const END5 = (PT && PT[5]) ? PT[5].t + PT[5].d - BASE : OPEN_END_NOMINAL - 1.2;
+const OPEN_END = END5 + 1.2;
 const SP = { t0: 0, t1: OPEN_END };
-/** The title card: the lockup centred, with whoever is presenting under it. */
-function pitchTitle(a) {
-  if (a <= 0.01) return;
-  const names = F.team || '';                               // set in data.js once Alex gives them
-  ctx.font = `600 64px ${MONO}`;
-  const w1 = ctx.measureText('HelloWorld("print")').width;
-  ctx.font = `400 48px ${MONO}`;
-  const wx = ctx.measureText(' × ').width;
-  ctx.font = `600 64px ${MONO}`;
-  const w2 = ctx.measureText('LabLoop').width;
-  const x = (W - (w1 + wx + w2)) / 2, y = 480;
-  txt('HelloWorld("print")', x, y, { font: `600 64px ${MONO}`, fill: C.red, alpha: a });
-  txt('×', x + w1 + wx / 2, y, { font: `400 48px ${MONO}`, fill: C.dim, align: 'center', alpha: a });
-  txt('LabLoop', x + w1 + wx, y, { font: `600 64px ${MONO}`, fill: C.blue, alpha: a });
-  line(x, y + 42, x + w1 + wx + w2, y + 42, { stroke: C.dark, alpha: a });
-  if (names) txt(names, W / 2, y + 96,
-    { font: `400 28px ${MONO}`, fill: C.soft, align: 'center', alpha: a });
-}
 
 function pitchOpen(t) {
   ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
-  pitchTitle(seg(t, L(0) + .3, L(0) + 1.3) * (1 - seg(t, L(1) - .9, L(1) + .1)));
-  // The flower is up from the moment the titles start falling into it, dimmed under the
-  // receipt row, and back with its whorls labelled when the geneticist is introduced.
-  const fl = seg(t, L(1) - .3, L(1) + 2.2);
-  const hide = clamp(seg(t, L(3) - .3, L(3) + .7) - seg(t, L(4) - .7, L(4) + .3));
-  ctx.save(); ctx.globalAlpha = 1 - hide * .82;
-  flower(560, 470, 230, { grow: fl, labels: seg(t, L(4), L(4) + 1.3) });
-  ctx.restore();
-  // the three receipts the film ends on, lifted to the middle of the frame for this beat
-  const rec = seg(t, L(3) - .2, L(3) + .9) * (1 - seg(t, L(4) - .9, L(4) + .1));
-  if (rec > 0.01) {
-    ctx.save();
-    ctx.translate(W / 2, 560); ctx.scale(1.12, 1.12); ctx.translate(-W / 2, -560);
-    ctx.translate(0, -330);
-    drawTray(t, 3, rec);
-    ctx.restore();
+  // the flower, with its four whorls named, under the titles falling into it
+  flower(560, 470, 250, { grow: seg(t, .1, 2.4), labels: seg(t, 1.2, 2.6) });
+  // The fade multiplies into each title's own alpha: txt() assigns globalAlpha rather than
+  // multiplying it, so wrapping the loop in ctx.globalAlpha would do nothing.
+  const dim = clamp(t / 1.0) * (1 - seg(t, L(5) - 1.0, L(5) + .6) * .88);
+  for (let i = 0; i < 34; i++) {
+    const r = rng(i * 7919 + 3), p = F.papers[(i * 97) % F.papers.length];
+    const x0 = 1030 + Math.floor(r() * 5) * 24, speed = .55 + r() * .5, start = r() * .8;
+    const d = (t * speed * .105 + start) % 1.12;
+    if (d > 1) continue;
+    txt(`${p.year}  ${p.title.slice(0, 42)}`, x0, 120 + d * 700,
+      { font: `400 14px ${MONO}`, fill: C.dim,
+        alpha: dim * clamp(d * 5) * (1 - clamp((d - .72) / .28)) * .8 });
   }
-  const rain = clamp((t - (L(1) - .6)) / 1.2);              // titles start falling
-  if (rain > 0) {
-    // They fall while the models are read, and thin out as the receipts take the frame.
-    // The fade multiplies into each title's own alpha: txt() assigns globalAlpha rather than
-    // multiplying it, so wrapping the loop in ctx.globalAlpha would do nothing.
-    const dim = rain * (1 - seg(t, L(3) - .6, L(3) + .6) * .92) * (1 - seg(t, L(5) - 1.4, L(5) + .2));
-    for (let i = 0; i < 34; i++) {
-      const r = rng(i * 7919 + 3), p = F.papers[(i * 97) % F.papers.length];
-      const x0 = 1030 + Math.floor(r() * 5) * 24, speed = .55 + r() * .5, start = r() * .8;
-      const d = ((t - L(1)) * speed * .105 + start) % 1.12;
-      if (d > 1) continue;
-      txt(`${p.year}  ${p.title.slice(0, 42)}`, x0, 120 + d * 700,
-        { font: `400 14px ${MONO}`, fill: C.dim,
-          alpha: dim * clamp(d * 5) * (1 - clamp((d - .72) / .28)) * .8 });
-    }
+  // "300 abstracts … 19 gene interactions", counted up while he says the numbers
+  const counted = seg(t, .6, Math.max(2.2, L(5) - 2.6));
+  if (counted > 0) {
+    txt(`${Math.round(lerp(0, 300, counted))} abstracts`, 1030, 846,
+      { font: `600 32px ${MONO}`, fill: C.soft, alpha: counted });
+    txt(`${Math.round(lerp(0, 19, counted))} claimed interactions`, 1030, 892,
+      { font: `400 26px ${MONO}`, fill: C.dim, alpha: counted });
   }
-  const counted = seg(t, L(3) - 4.5, L(3) - .5);            // "we read 300 abstracts"
-  if (counted > 0) txt(`${Math.round(lerp(0, 300, counted))} abstracts`, 1030, 880,
-    { font: `600 32px ${MONO}`, fill: C.soft, alpha: counted * (1 - seg(t, L(4) + .5, L(4) + 1.5)) });
-  const appear = seg(t, L(3) - .4, L(3) + .8);              // the count of possible networks
+  // the count of possible networks, running down to 0 as he reaches the word
+  const appear = seg(t, 1.4, 2.6);
   if (appear > 0) {
-    const run = seg(t, L(4) - .2, L(6) - .2, x => x);       // it runs down, in red, hitting 0 on "zero"
+    const run = seg(t, L(5) - .3, END5 - .35, x => x);
     const e = Math.pow(run, .42);
     const v = Math.max(0, Math.round(lerp(524288, 0, e)));
     spaced('possible gene networks', 1030, 300,
-      { fill: C.dim, alpha: appear * (1 - seg(t, L(4) - .6, L(4) + .4)) });
-    spaced('of those, the number that fits every claim', 1030, 300,
-      { fill: C.dim, alpha: seg(t, L(4), L(4) + 1) });
+      { fill: C.dim, alpha: appear * (1 - seg(t, L(5) - .9, L(5) + .1)) });
+    spaced('of those, the number that fits the claims and the results', 1030, 300,
+      { fill: C.dim, alpha: seg(t, L(5) - .3, L(5) + .7) });
     // capped at 214px, not the film's 230: a six-digit value at full size came within 42px
     // of the right edge, and the frame's margin everywhere else is 60
     txt(fmt(v), 1030, lerp(420, 560, e),

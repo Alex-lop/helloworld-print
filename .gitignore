@@ -34,9 +34,10 @@ PITCH.md
 pitch/
 JUDGING.md
 
-# Pitch build outputs, rebuilt by video/cards.py and video/assemble.py
-video/cards/
+# Pitch build outputs, rebuilt by video/pitch.py and video/assemble.py
+video/.pitch/
 video/pitch_open.mp4
+video/pitch_scratch.mp4
 video/pitch_voice.wav
 video/pitch_times.js
 video/pitch.ass
