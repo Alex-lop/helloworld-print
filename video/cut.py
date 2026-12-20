@@ -28,9 +28,17 @@ SCRIPT = pathlib.Path.home() / "Desktop/pitch-takes/SCRIPT_V3.txt"
 MODEL = pathlib.Path.home() / ".cache/whisper.cpp/ggml-base.en.bin"
 FFMPEG, FFPROBE = "/opt/homebrew/bin/ffmpeg", "/opt/homebrew/bin/ffprobe"
 ANIM = HERE / "anim"                       # the site session's clips; it alone writes here
+SHOTS = HERE / "shots"                     # the ones built here, from film.html
+MINE = {11: "s11.mp4", 13: "s13.mp4", 15: "s15.mp4", 17: "s17.mp4",
+        19: "s19.mp4", 21: "s21.mp4", 22: "s22.mp4"}
+# Measured, not guessed: with the picture and the sound both compared against the
+# recording, the sound came out about 1.8 frames behind the picture -- a quarter of it
+# the latency of afftdn and loudnorm, the rest the segment cutting. A control proved
+# both measurements read exactly 0 on the recording itself before this was applied.
+SOUND_LEAD = 0.060
 
-CEILING = 180.0                            # the judges stop at three minutes
-TARGET = 177.0                             # what we aim the submission at
+CEILING = 300.0                            # the organisers lifted the cap to five minutes
+TARGET = 290.0
 GAP = 0.22                                 # between lines, inside a turn
 TURN_GAP = 0.34                            # between speakers, where a breath reads right
 LEAD, TAIL = 0.14, 0.18                    # kept either side of a line's own words
@@ -326,22 +334,170 @@ def selftest():
         print(f"  lines to listen to: {weak}")
 
 
+def src_at(t, ranges):
+    """cut seconds -> the instant of the recording they came from."""
+    acc = 0.0
+    for a, b, _ in ranges:
+        if t < acc + (b - a):
+            return a + (t - acc)
+        acc += b - a
+    return ranges[-1][1]
+
+
+def _grey(path, box=None):
+    from PIL import Image
+    import numpy as np
+    im = Image.open(path).convert("L")
+    if box:
+        im = im.crop(box)
+    return np.asarray(im, dtype=float)
+
+
+def _ssim(a, b):
+    """Global SSIM of two same-size greyscale arrays."""
+    import numpy as np
+    mu_a, mu_b = a.mean(), b.mean()
+    va, vb = a.var(), b.var()
+    cov = ((a - mu_a) * (b - mu_b)).mean()
+    c1, c2 = (0.01 * 255) ** 2, (0.03 * 255) ** 2
+    return ((2 * mu_a * mu_b + c1) * (2 * cov + c2) /
+            ((mu_a ** 2 + mu_b ** 2 + c1) * (va + vb + c2)))
+
+
+def sync_check(out_path, at_lines=None, window=10, control=5):
+    """Prove the picture sits on its own sound, span by span.
+
+    A total duration cannot catch a per-cut offset, and neither can a frame count: both
+    were in agreement while the cut was still wrong. This takes a frame from the middle
+    of each span, scans the recording ten frames either side of where that frame should
+    have come from, and insists the best match is the frame we asked for. The control
+    repeats one span with a deliberate five-frame error, so a pass means something.
+    """
+    import tempfile
+    lines = script_lines()
+    ws = words()
+    spans = choose(lines, ws)
+    ranges = keep_ranges(lines, spans, [])
+    wins = line_windows(ranges)
+    if at_lines is None:
+        # Only lines still on camera: over a cutaway the picture is an animation, and
+        # comparing that with the recording measures nothing. The first run of this
+        # check sampled four lines that had become cutaways and called the cut broken.
+        # Long lines only, and only ones still on camera. A short line gives the sound
+        # correlation less than a second of speech and a window that crosses a join,
+        # and a line where nobody moves gives the picture scan nothing to lock onto;
+        # both produced nonsense readings before this.
+        covered = set(clips_by_line(lines))
+        cand = [i for i in sorted(wins)
+                if i not in covered and wins[i][1] - wins[i][0] >= 4.0]
+        at_lines = cand[::max(1, len(cand) // 6)][:6]
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    # the speakers' faces, in source pixels; the picture is this upscaled
+    BOX = (180, 120, 1120, 700)
+
+    def frame(src, t, out, size):
+        run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{t:.4f}",
+             "-i", str(src), "-frames:v", "1", "-vf", f"scale={size}", str(out)])
+        return _grey(out, BOX)
+
+    def audio_lag(t, want, half=1.6):
+        """Where the cut's sound sits in the recording, to the nearest few samples.
+
+        This is the half the picture test cannot see. The picture can be a few frames
+        from where the arithmetic says and still be in perfect sync with its own sound;
+        what would look wrong to Alex is the picture and the sound disagreeing with
+        EACH OTHER, so both are measured against the same source and compared.
+        """
+        import numpy as np, wave
+        sr = 16000
+        for src, at, out, dur_ in ((out_path, t, "a.wav", 1.4),
+                                   (TAKE, want - half, "b.wav", 1.4 + 2 * half)):
+            run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{at:.4f}",
+                 "-i", str(src), "-t", f"{dur_:.3f}", "-vn", "-ar", str(sr), "-ac", "1",
+                 "-c:a", "pcm_s16le", str(tmp / out)])
+        def rd(f):
+            with wave.open(str(tmp / f), "rb") as w:
+                return np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(float)
+        a_, b_ = rd("a.wav"), rd("b.wav")
+        if len(a_) < sr // 4 or len(b_) <= len(a_):
+            return None
+        a_ -= a_.mean()
+        best, bl = -2, 0
+        for off in range(0, len(b_) - len(a_), 16):
+            seg = b_[off:off + len(a_)]
+            den = np.linalg.norm(a_) * np.linalg.norm(seg - seg.mean())
+            if den:
+                c = float(np.dot(a_, seg - seg.mean()) / den)
+                if c > best:
+                    best, bl = c, off
+        return (bl / sr - half) * FPS, best      # frames; + means the sound is late
+
+    rows, worst = [], 0.0
+    for li in at_lines:
+        if li not in wins:
+            continue
+        a, b = wins[li]
+        t = min((a + b) / 2, b - 1.6)                # keep the sound window inside
+        want = src_at(t, ranges)
+        got = frame(out_path, t, tmp / "o.png", "1280:720")
+        best, scores = None, {}
+        for k in range(-window, window + 1):
+            ref = frame(TAKE, want + k / FPS, tmp / "r.png", "1280:720")
+            scores[k] = _ssim(got, ref)
+        best = max(scores, key=scores.get)
+        lag, conf = audio_lag(t, want)
+        if conf < .35:               # loudnorm and afftdn reshape the waveform, so the
+            # peak is never 1.0; below this it is not a peak worth reading
+            lag = None
+        rows.append((li, t, want, best, scores[best], lag))
+        if lag is not None and scores[best] < .99:
+            worst = max(worst, abs(best - lag))
+    print(f"\n  line   cut t    source t   picture   sound    lip sync   SSIM")
+    for li, t, want, best, sb, lag in rows:
+        if lag is None:          # say so, rather than print a zero we did not measure
+            print(f"  {li:4d} {mmss(t):>8}  {want:8.2f}s   {best:+3d}f      —         —"
+                  f"      {sb:.4f}   (sound not measurable here)")
+            continue
+        drift = best - lag
+        # An SSIM this high means neighbouring frames are indistinguishable: nobody
+        # moved, so the picture scan has nothing to lock onto and its answer is noise.
+        note = "(picture too still to read)" if sb > .99 else \
+            ("ok" if abs(drift) <= 1.5 else "OFF")
+        print(f"  {li:4d} {mmss(t):>8}  {want:8.2f}s   {best:+3d}f    {lag:+5.1f}f   "
+              f"{drift:+5.1f}f    {sb:.4f}   {note}")
+    li, t, want, _, _, _ = rows[0]
+    got = frame(out_path, t, tmp / "o.png", "1280:720")
+    scores = {k: _ssim(got, frame(TAKE, want + control / FPS + k / FPS,
+                                  tmp / "r.png", "1280:720"))
+              for k in range(-window, window + 1)}
+    cbest = max(scores, key=scores.get)
+    base = rows[0][3]
+    ok = cbest == base - control
+    print(f"  control: that line's frame, sought {control} frames late -> "
+          f"{cbest:+d} (expected {base - control:+d}) "
+          f"{'— the check can fail, as it should' if ok else '— CHECK IS BLIND'}")
+    return worst <= 1.5 and ok
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--full", action="store_true", help="every line, for YouTube")
     p.add_argument("--selftest", action="store_true")
     p.add_argument("--retranscribe", action="store_true")
+    p.add_argument("--sync", action="store_true", help="prove the cut is in sync")
     args = p.parse_args()
     if args.retranscribe:
         words(force=True)
     if args.selftest:
         return selftest()
+    if args.sync:
+        ok = sync_check(HERE / ("pitch_full.mp4" if args.full else "pitch.mp4"))
+        return None if ok else sys.exit("the cut is not in sync")
     lines = script_lines()
     ws = words()
     spans = choose(lines, ws)
+    # Nothing is dropped now: the cap is five minutes, and every line earns its place.
     dropped = []
-    if not args.full:
-        dropped, spans, _ = fit(lines, spans)
     out = HERE / ("pitch_full.mp4" if args.full else "pitch.mp4")
     total = build(lines, spans, dropped, out, "full" if args.full else "submission")
     if not args.full and total > CEILING:
@@ -353,12 +509,19 @@ def main():
 # ================================================================= the render
 # Everything below turns the 30 chosen spans into a film.
 
-PAUSE = 0.22          # what a pause inside a line is tightened to
+# Only dead air comes out. Tightening every pause to 0.22s cut 144 times, most of them
+# mid-sentence on a face, and Alex read the result as bad lip sync -- which is what a
+# jump cut on a talking mouth looks like. A pause has to be long enough to be a gap in
+# the delivery, not part of it, before it is touched.
+PAUSE_MIN, PAUSE_TO = 1.0, 0.55
 SIL_DB, SIL_MIN = "-34dB", 0.30
 CAP_FONT = "Helvetica Neue"   # Inter and SF Pro are not on this machine
 CAP_SIZE, CAP_CHARS, CAP_LINES = 46, 42, 2
 BLUE, WHITE = "&H00F6823B&", "&H00FFFFFF&"     # #3b82f6 and white, ASS is BGR
 LOWER = {"ALEX": 'Alex Lopez · HelloWorld("print")', "TEAMMATE": "Victor Nguyen · LabLoop"}
+# Alex is the one on the right of frame, holding the mic on the hook; Victor is on the
+# left. The first cut put Alex's name under Victor's face.
+SIDE = {"ALEX": "right", "TEAMMATE": "left"}
 
 
 def src_fps():
@@ -409,9 +572,9 @@ def keep_ranges(lines, spans, dropped=()):
         t = a
         for x, y in sil:
             x, y = max(x, a), min(y, b)
-            if y - x > PAUSE:
-                out.append((t, x + PAUSE / 2, i))
-                t = y - PAUSE / 2
+            if y - x > PAUSE_MIN and x > t:
+                out.append((t, x + PAUSE_TO / 2, i))
+                t = y - PAUSE_TO / 2
         out.append((t, b, i))
     # Snap to whole frames. The segments are cut from an H.264 file, so each one is
     # rounded to a frame anyway; doing it here means the audio is cut at the same
@@ -450,19 +613,27 @@ def cut_audio(ranges, path):
     return sum(len(p) for p in parts) / frame / rate
 
 
-def out_time(ranges):
-    """src seconds -> cut seconds, and the cut's length."""
+def out_time(ranges, real=None):
+    """src seconds -> cut seconds, and the cut's length.
+
+    `real` is each piece's measured length once cut. ffmpeg does not hand back exactly
+    the window you asked for -- rounding at both ends leaves a frame here and there --
+    and over 59 pieces that put the captions about four frames out. Measuring beats
+    assuming.
+    """
     marks, t = [], 0.0
-    for a, b, _ in ranges:
+    for k, (a, b, _) in enumerate(ranges):
+        d = (b - a) if real is None else real[k]
         marks.append((a, b, t))
-        t += b - a
+        t += d
 
     def f(s):
-        for a, b, o in marks:
+        for k, (a, b, o) in enumerate(marks):
             if s < a:
                 return o
             if s <= b:
-                return o + (s - a)
+                d = (b - a) if real is None else real[k]
+                return o + (s - a) * (d / max(1e-6, b - a))
         return t
     return f, t
 
@@ -505,7 +676,10 @@ def align(said, toks):
         out.append([a + step * (i - lo), a + step * (i - lo + 1), w])
     for i in range(len(out) - 1):                      # never overlap
         out[i][1] = min(out[i][1], out[i + 1][0])
-    return [(a, max(b, a + .08), w) for a, b, w in out]
+    # A word cannot be held across a pause. Interpolated words used to stretch to fill
+    # whatever gap they sat in, which is how one caption came to stand for 18 seconds
+    # and another flashed for 80 milliseconds.
+    return [(a, min(max(b, a + .12), a + .9), w) for a, b, w in out]
 
 
 def caption_groups(timed):
@@ -524,7 +698,17 @@ def caption_groups(timed):
         rows.append(row)
     if cur:
         groups.append((cur, rows))
-    return groups
+    # Each block stands for as long as its words last and then goes: never under 0.7s,
+    # never over 5s, and never into the next block.
+    out = []
+    for k, (ws_, rows_) in enumerate(groups):
+        a, b = ws_[0][0], ws_[-1][1]
+        b = min(max(b + .12, a + .7), a + 5.0)
+        if k + 1 < len(groups):
+            b = min(b, groups[k + 1][0][0][0] - .04)
+        if b > a + .25:
+            out.append((ws_, rows_, a, b))
+    return [(w, r) for w, r, _, _ in out], [(a, b) for _, _, a, b in out]
 
 
 def _ass_time_unused(t):
@@ -541,7 +725,7 @@ def _font(size, bold=True):
     return ImageFont.truetype(FONT, size, index=1 if bold else 0)
 
 
-def strip_png(rows, lit, third, path):
+def strip_png(rows, lit, third, path, side="left", badge=None):
     """One caption state, drawn as a transparent band to lay over the picture.
 
     This ffmpeg has neither libass nor drawtext -- only overlay -- so the captions are
@@ -553,8 +737,15 @@ def strip_png(rows, lit, third, path):
     f, ft = _font(CAP_SIZE), _font(34)
     if third:
         tw = d.textlength(third, font=ft)
-        d.rounded_rectangle([96, 6, 96 + tw + 52, 6 + 58], 10, fill=(15, 23, 42, 220))
-        d.text((122, 35), third, font=ft, fill=(255, 255, 255, 255), anchor="lm")
+        x0 = 96 if side == "left" else W - 96 - tw - 52
+        d.rounded_rectangle([x0, 6, x0 + tw + 52, 6 + 58], 10, fill=(15, 23, 42, 220))
+        d.text((x0 + 26, 35), third, font=ft, fill=(255, 255, 255, 255), anchor="lm")
+    if badge:
+        bw = d.textlength(badge, font=ft)
+        d.rounded_rectangle([W - 96 - bw - 52, 76, W - 96, 76 + 58], 10,
+                            fill=(180, 35, 24, 235))
+        d.text((W - 96 - bw - 26, 105), badge, font=ft, fill=(255, 255, 255, 255),
+               anchor="lm")
     y = STRIP_H - 34 - len(rows) * (CAP_SIZE + 22)
     for row in rows:
         rw = d.textlength(row, font=f)
@@ -571,33 +762,40 @@ def strip_png(rows, lit, third, path):
     im.save(path)
 
 
-def strip_track(groups, thirds, where):
+BADGE = []        # windows where the SIMULATED badge must be on screen
+
+
+def strip_track(groups, gtimes, thirds, where):
     """[(start, end, png)] for every caption state, blanks included."""
     where.mkdir(parents=True, exist_ok=True)
     for f in where.glob("*.png"):
         f.unlink()
     states, n = [], 0
-    for words_, rows in groups:
-        for a, b, w in words_:
-            states.append((a, b, rows, w))
+    for (words_, rows), (ga, gb) in zip(groups, gtimes):
+        for k, (a, b, w) in enumerate(words_):
+            a = max(a, ga)
+            b = gb if k == len(words_) - 1 else min(b, gb)
+            if b > a:
+                states.append((a, b, rows, w))
     out, t, blank = [], 0.0, where / "blank.png"
     strip_png([], None, None, blank)
     for a, b, rows, w in states:
         if a > t + .04:
             out.append((t, a, blank))
         third = next((who for ta, tb, who in thirds if ta <= a < tb), None)
+        badge = "SIMULATED" if any(ba <= a < bb for ba, bb in BADGE) else None
         png = where / f"s{n:05d}.png"
         n += 1
-        strip_png(rows, w, LOWER[third] if third else None, png)
+        strip_png(rows, w, LOWER[third] if third else None, png,
+                  SIDE.get(third, "left"), badge)
         out.append((max(a, t), b, png))
         t = b
     return out
 
 
-def srt(groups):
+def srt(groups, times):
     out = []
-    for n, (words_, rows) in enumerate(groups, 1):
-        a, b = words_[0][0], words_[-1][1]
+    for n, ((words_, rows), (a, b)) in enumerate(zip(groups, times), 1):
         def t(x):
             return f"{int(x // 3600):02d}:{int(x // 60) % 60:02d}:{x % 60:06.3f}".replace(".", ",")
         out.append(f"{n}\n{t(a)} --> {t(b)}\n" + "\n".join(rows) + "\n")
@@ -609,10 +807,59 @@ def srt(groups):
 def build(lines, spans, dropped, out_path, label):
     """One pass: keep the chosen pieces, upscale, clean the sound, burn the captions."""
     ranges = keep_ranges(lines, spans, dropped)
-    to_out, total = out_time(ranges)
     ws = words()
 
-    groups, thirds, seen = [], [], set()
+    # Every piece is cut with its own picture AND its own sound, in one ffmpeg call
+    # from one source window, re-encoded. Nothing is stream-copied: a copy snaps the
+    # picture to the nearest keyframe while the sound is cut where asked, which puts
+    # the two a few frames apart at every join. The sound is never rebuilt separately
+    # afterwards, so there is nothing left to drift.
+    segs = OUT / f"seg_{out_path.stem}"
+    segs.mkdir(exist_ok=True)
+    stamp = segs / "ranges.txt"
+    want_stamp = "".join(f"{a:.3f}-{b:.3f}\n" for a, b, _ in ranges)
+    reuse = (stamp.exists() and stamp.read_text() == want_stamp
+             and len(list(segs.glob("[0-9]*.mp4"))) == len(ranges))
+    if not reuse:
+        for f in segs.glob("*.mp4"):
+            f.unlink()
+    print(f"{label}: {len(ranges)} pieces — {'reusing' if reuse else 'cutting'}")
+    files, real = [], []
+    for k, (a0, b0, _) in enumerate(ranges):
+        f = segs / f"{k:04d}.mp4"
+        if reuse:
+            files.append(f)
+            real.append(dur(f))
+            continue
+        # Fast seek to a few seconds early, then an accurate seek the rest of the way.
+        # -ss before -i alone starts the picture at the next whole frame while the
+        # sound starts exactly where asked, so the picture ran about two frames ahead
+        # of its own sound in every segment. After -i, both are cut at the same instant.
+        pre = max(0.0, a0 - 4.0)
+        run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+             "-ss", f"{pre:.3f}", "-i", str(TAKE),
+             "-ss", f"{a0 - pre:.3f}", "-t", f"{b0 - a0:.3f}",
+             "-vf", f"scale={W}:{H}:flags=lanczos,unsharp=5:5:0.7:5:5:0.0,"
+                    f"fps={FPS},format=yuv420p",
+             "-af", "aresample=async=1:first_pts=0",
+             "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
+             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+             "-video_track_timescale", "30000", str(f)])
+        files.append(f)
+        real.append(dur(f))
+    stamp.write_text(want_stamp)
+    to_out, total = out_time(ranges, real)
+    print(f"  asked for {mmss(sum(b - a for a, b, _ in ranges))}, "
+          f"cut gives {mmss(total)}")
+
+    # The SIMULATED badge is on screen for the whole line that discloses it, not just
+    # the word: the robot cutaway carries its own stamp, but only from 4.4s in, and a
+    # shorter window than that would show the result without ever saying it is made up.
+    wins = line_windows(ranges)
+    BADGE[:] = [wins[i] for i, (_, _, t, _) in enumerate(lines)
+                if "simulate the result" in t and i in wins]
+
+    groups, gtimes, thirds, seen = [], [], [], set()
     for i, (_, speaker, said, _) in enumerate(lines):
         if i in dropped and i not in HALF_DROP:
             continue
@@ -624,62 +871,57 @@ def build(lines, spans, dropped, out_path, label):
         if i in dropped and i in HALF_DROP:                 # the half kept
             text = said[said.index(HALF_DROP[i]):]
         timed = [(to_out(x), to_out(y), w) for x, y, w in align(text, toks)]
-        groups += caption_groups(timed)
+        g, tms = caption_groups(timed)
+        groups += g
+        gtimes += tms
         if speaker not in seen:
             seen.add(speaker)
             thirds.append((timed[0][0] + .25, timed[0][0] + 4.6, speaker))
 
-    (HERE / f"{out_path.stem}.srt").write_text(srt(groups))
-    track = strip_track(groups, thirds, OUT / f"caps_{out_path.stem}")
-
-    # The pieces go in through the concat demuxer rather than a select expression:
-    # with ~145 of them the filtergraph parser refuses the expression outright, and
-    # inpoint/outpoint is what concat is for. It also keeps picture and sound together,
-    # which two parallel select chains do not guarantee.
-    lst = OUT / f"{out_path.stem}.concat"
-    lst.write_text("".join(f"file '{TAKE}'\ninpoint {a:.3f}\noutpoint {b:.3f}\n"
-                           for a, b, _ in ranges))
+    # Blocks from different lines meet at a join, where neither line knows about the
+    # other: without this pass one caption could still start before the last had gone.
+    for k in range(len(gtimes) - 1):
+        (ga, gb), (na, _) = gtimes[k], gtimes[k + 1]
+        if gb > na - .05:
+            gtimes[k] = (ga, na - .05)       # a short block beats an overlapping one
+    for k in range(len(gtimes) - 1):         # and a block too brief to read borrows
+        ga, gb = gtimes[k]                   # a moment from the one after it
+        na, nb = gtimes[k + 1]
+        if gb - ga < .4 and nb - na > .6:
+            take = min(.4 - (gb - ga), nb - na - .6)
+            gtimes[k] = (ga, gb + take)
+            gtimes[k + 1] = (na + take, nb)
+    (HERE / f"{out_path.stem}.srt").write_text(srt(groups, gtimes))
+    track = strip_track(groups, gtimes, thirds, OUT / f"caps_{out_path.stem}")
     caps = OUT / f"{out_path.stem}.caps"
     caps.write_text("".join(f"file '{png}'\nduration {b - a:.3f}\n"
                             for a, b, png in track)
                     + f"file '{track[-1][2]}'\n")
-    print(f"{label}: {len(ranges)} pieces, {len(track)} caption states, "
-          f"{mmss(total)}")
 
-    # Three stages. The camera is upscaled once into a 1080p intermediate; the cutaways
-    # are spliced into that by stream copy, which is why they have to match its format;
-    # then the captions and the sound go on. Done in one pass the cutaways would have to
-    # be twelve more overlay inputs, each needing frames at times it does not have.
-    base = OUT / f"{out_path.stem}_base.mp4"
-    run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
-         "-f", "concat", "-safe", "0", "-i", str(lst),
-         "-vf", f"scale={W}:{H}:flags=lanczos,unsharp=5:5:0.7:5:5:0.0,format=yuv420p",
-         "-an", "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "16",
-         str(base)])
-    print(f"  camera upscaled: {mmss(dur(base))}")
+    av = OUT / f"{out_path.stem}_av.mp4"
+    lst = OUT / f"{out_path.stem}.concat"
+    lst.write_text("".join(f"file '{f}'\n" for f in files))
+    run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0",
+         "-i", str(lst), "-c", "copy", str(av)])
+    print(f"  camera cut: {mmss(dur(av))}")
 
-    pic, used = splice(base, ranges, lines, dropped, OUT / f"{out_path.stem}_cut.mp4")
+    pic, used = splice(av, ranges, lines, dropped, OUT / f"{out_path.stem}_pic.mp4")
     if used:
         print(f"  {len(used)} cutaways on lines {used}")
 
-    wav = OUT / f"{out_path.stem}.wav"
-    asec = cut_audio(ranges, wav)
-    # The picture comes out a frame or two short of the sound over 144 joins. Rather
-    # than let that drift to a fifth of a second by the last line, the sound is pulled
-    # to the picture's own length: a tenth of a percent, which is not audible.
-    rate = asec / dur(pic)
-    af = "highpass=f=80,afftdn=nf=-24"
-    if abs(rate - 1) > 1e-4:
-        af += f",atempo={rate:.6f}"
-        print(f"  sound stretched {(rate - 1) * 100:+.3f}% to match the picture")
-    af += ",loudnorm=I=-14:TP=-1.5:LRA=11"
+    # The SOUND is held back, not the picture. The measurement says the picture shows
+    # an earlier instant than the sound does -- the mouth trails the voice -- so the
+    # sound has to wait for it. Offsetting the picture instead doubled the error, which
+    # is how the sign was settled. It is done at the muxer: an atrim ahead of loudnorm
+    # left the track two seconds long.
     run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
-         "-i", str(pic), "-i", str(wav),
+         "-i", str(pic), "-itsoffset", f"{SOUND_LEAD}", "-i", str(av),
          "-f", "concat", "-safe", "0", "-i", str(caps),
          "-filter_complex",
          f"[2:v]fps={FPS},format=rgba[cap];"
          f"[0:v][cap]overlay=0:{STRIP_Y}:eof_action=pass,format=yuv420p[v]",
-         "-map", "[v]", "-map", "1:a", "-af", af,
+         "-map", "[v]", "-map", "1:a",
+         "-af", "highpass=f=80,afftdn=nf=-24,loudnorm=I=-14:TP=-1.5:LRA=11",
          "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "20",
          "-movflags", "+faststart", "-c:a", "aac", "-b:a", "192k", str(out_path)])
     v = float(subprocess.run([FFPROBE, "-v", "error", "-select_streams", "v:0",
@@ -717,6 +959,9 @@ def clips_by_line(lines):
             print(f"  cutaway {c['file']} matches no script line; skipped")
             continue
         out[i] = (ANIM / c["file"], float(c["duration"]))
+    for i, f in MINE.items():                       # the ones built here win a tie
+        if (SHOTS / f).exists():
+            out[i] = (SHOTS / f, dur(SHOTS / f))
     return out
 
 
@@ -753,8 +998,8 @@ def splice(base, ranges, lines, dropped, out_path):
         run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(src),
              "-vf", f"tpad=stop_mode=clone:stop_duration={max(0.1, b - a):.3f},"
                     f"trim=0:{b - a:.3f},setpts=PTS-STARTPTS,fps={FPS}",
-             "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-             "-pix_fmt", "yuv420p", str(held)])
+             "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
+             "-pix_fmt", "yuv420p", "-video_track_timescale", "30000", str(held)])
         if a > t + .04:
             pieces.append((base, t, a))
         pieces.append((held, 0.0, b - a))
@@ -766,7 +1011,7 @@ def splice(base, ranges, lines, dropped, out_path):
     lst.write_text("".join(f"file '{f}'\ninpoint {s:.3f}\noutpoint {e:.3f}\n"
                            for f, s, e in pieces))
     run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0",
-         "-i", str(lst), "-c:v", "copy", str(out_path)])
+         "-i", str(lst), "-map", "0:v", "-c:v", "copy", str(out_path)])
     return out_path, sorted(use)
 
 

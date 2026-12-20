@@ -177,6 +177,7 @@ def main():
                    help="draw the pitch's opening instead of the film")
     p.add_argument("--loop", default=None,
                    help="render one hero loop (papers, field, arrows, receipt)")
+    p.add_argument("--shot", default=None, help="render one pitch cutaway into shots/")
     p.add_argument("--light", action="store_true",
                    help="the light-theme loop of that name, into loops/light/")
     p.add_argument("--checkloops", action="store_true", help="check every loop wraps cleanly")
@@ -190,7 +191,8 @@ def main():
     srv, port = serve()
     if args.checkloops:
         return checkloops(port)
-    mode = (f"&loop={args.loop}" + ("&light=1" if args.light else "")) if args.loop \
+    mode = f"&shot={args.shot}" if args.shot \
+        else (f"&loop={args.loop}" + ("&light=1" if args.light else "")) if args.loop \
         else "&pitch=1" if args.pitch else ""
 
     if args.still is not None:
@@ -221,7 +223,8 @@ def main():
     n = len(list(FRAMES.glob("*.png")))
     print(f"{n} frames ({count[0]} reported)")
     assert n == count[0], "frames went missing"
-    out = HERE / ((f"loops/light/{args.loop}.mp4" if args.light else f"loops/{args.loop}.mp4")
+    out = HERE / (f"shots/{args.shot}.mp4" if args.shot else
+                  (f"loops/light/{args.loop}.mp4" if args.light else f"loops/{args.loop}.mp4")
                   if args.loop else args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     # crf 20 for the hero loops: they sit under a dark overlay behind type, and the budget

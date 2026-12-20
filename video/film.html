@@ -914,6 +914,184 @@ function fieldLight(t, s) {
   ctx.restore();
 }
 
+/* =============================================== pitch shots (?shot=NAME) =====
+   One-shot cutaways for the lines the site session did not cover. Not loops: they run
+   once, under the line, and the cut holds their last frame. Every number is read from
+   data.js, never typed in. */
+const GOOD = '#16a34a', BAD = '#dc2626';
+
+/* The caption band owns everything below y=880, and its lower third sits at 726-784,
+   so a shot's own content lives between 240 and 880 and the source line goes at the
+   top with the heading rather than at the foot, where the captions would cover it. */
+function shotHead(t, title, sub, src) {
+  const a = clamp(t / .5);
+  txt(title, W / 2, 104, { font: `600 54px ${DISP}`, fill: C.ink, align: 'center', alpha: a });
+  if (sub) txt(sub, W / 2, 154, { font: `400 29px ${MONO}`, fill: C.soft, align: 'center', alpha: a });
+  if (src) txt(src, W / 2, 198, { font: `400 20px ${MONO}`, fill: C.dim, align: 'center', alpha: a * .9 });
+}
+
+function check(x, y, r, a, colour = GOOD) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a;
+  dot(x, y, r, colour, .12);
+  ctx.strokeStyle = colour; ctx.lineWidth = r * .17; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x - r * .42, y + r * .04);
+  ctx.lineTo(x - r * .12, y + r * .34);
+  ctx.lineTo(x + r * .45, y - r * .34);
+  ctx.stroke(); ctx.restore();
+}
+
+function cross(x, y, r, a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a;
+  dot(x, y, r, BAD, .12);
+  ctx.strokeStyle = BAD; ctx.lineWidth = r * .17; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x - r * .34, y - r * .34); ctx.lineTo(x + r * .34, y + r * .34);
+  ctx.moveTo(x + r * .34, y - r * .34); ctx.lineTo(x - r * .34, y + r * .34);
+  ctx.stroke(); ctx.restore();
+}
+
+/** line 11: the verdict is zero, then the six smallest fixes. */
+function shotZero(t) {
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  const rep = F.edges.filter(e => e.repair);
+  if (t < 3.0) {
+    shotHead(t, 'The solver tries every wiring', `${F.hole.possible.toLocaleString()} of them`);
+    const g = ease(clamp((t - .3) / .8));
+    txt(String(F.hole.fit), W / 2, 620, { font: `600 ${300 * g}px ${DISP}`, fill: BAD, align: 'center', alpha: g });
+    txt('fit all 19 arrows', W / 2, 740, { font: `400 34px ${MONO}`, fill: C.soft, align: 'center', alpha: clamp((t - 1.2) / .6) });
+  } else {
+    const u = t - 3.0, lit = clamp(u / 3.2) * rep.length;
+    shotHead(u, `${rep.length} missing connections`, 'add any one and the clash goes');
+    network(W / 2, 572, {
+      scale: 1.85,
+      show: e => {
+        if (!e.repair) return { alpha: .4, color: '#e2e8f0', lw: 1.3 };
+        const on = clamp(lit - rep.indexOf(e));
+        return { alpha: .3 + on * .7, color: mix('#e2e8f0', C.red, on), lw: 1.4 + on * 2.4 };
+      },
+    });
+  }
+}
+
+/** line 13: 88,404 diagrams left, and the seven links every one of them shares. */
+function shot88k(t) {
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  const proved = F.fixed.proved, N = F.fixed.fit;
+  if (t < 4.0) {
+    shotHead(t, 'With the fixes in', 'wiring diagrams that explain the data');
+    const g = ease(clamp((t - .25) / 2.6));
+    const n = Math.round(N * g);
+    txt(n.toLocaleString(), W / 2, 580, { font: `600 180px ${DISP}`, fill: C.red, align: 'center', alpha: clamp(t / .4) });
+    txt('still possible', W / 2, 670, { font: `400 34px ${MONO}`, fill: C.soft, align: 'center', alpha: clamp((t - 2.6) / .6) });
+  } else {
+    const u = t - 4.0, lit = clamp(u / 2.8) * proved.length;
+    shotHead(u, `${proved.length} links in every single one`, `whichever of the ${N.toLocaleString()} is right`);
+    network(W / 2, 572, {
+      scale: 1.85,
+      show: e => {
+        const i = proved.indexOf(e.name);
+        if (i < 0) return { alpha: .4, color: '#e2e8f0', lw: 1.3 };
+        const on = clamp(lit - i);
+        return { alpha: .3 + on * .7, color: mix('#e2e8f0', C.red, on), lw: 1.4 + on * 2.6,
+                 bend: e.name === 'AP2 ⊣ AG' ? -72 : 0 };
+      },
+    });
+  }
+}
+
+/** line 15: feed Lean a wrong answer and it says false. */
+function shotFalse(t) {
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  shotHead(t, 'Feed it a wrong answer', 'Lean checks the proof, not the claim');
+  cross(W / 2, 520, 170, ease(clamp((t - .3) / .7)));
+  txt('false', W / 2, 800, { font: `600 72px ${DISP}`, fill: BAD, align: 'center', alpha: clamp((t - 1.0) / .5) });
+}
+
+/** line 17: half the diagrams say on, half say off. */
+function shotHalf(t) {
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  const N = F.next, split = ease(clamp((t - .6) / 1.6));
+  shotHead(t, N.label, `the one question that splits them ${N.share}/${(100 - N.share).toFixed(1)}`);
+  const cols = 44, rows = 16, cell = 28;
+  const x0 = W / 2 - cols * cell / 2, y0 = 300;
+  for (let i = 0; i < cols * rows; i++) {
+    const cx = x0 + (i % cols) * cell + cell / 2, cy = y0 + Math.floor(i / cols) * cell + cell / 2;
+    const left = (i % cols) < cols / 2;
+    const push = split * (left ? -54 : 54);
+    dot(cx + push, cy, 8.5, left ? C.red : '#94a3b8', .9);
+  }
+  const a = clamp((t - 2.0) / .6);
+  txt(`ON   ${N.on.left.toLocaleString()}`, W / 2 - 300, 840, { font: `600 40px ${MONO}`, fill: C.red, align: 'center', alpha: a });
+  txt(`OFF  ${N.off.left.toLocaleString()}`, W / 2 + 300, 840, { font: `600 40px ${MONO}`, fill: '#64748b', align: 'center', alpha: a });
+}
+
+/** line 19: half vanish, an eighth link is proved, Lean checks it. */
+function shotEighth(t) {
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  const N = F.next, before = F.fixed.fit, after = N.off.left;
+  const gone = ease(clamp((t - .4) / 1.4));
+  shotHead(t, 'The result comes back: off', 'half the possibilities vanish');
+  const n = Math.round(before + (after - before) * gone);
+  txt(n.toLocaleString(), W / 2, 460, { font: `600 150px ${DISP}`, fill: C.red, align: 'center', alpha: 1 });
+  txt('wiring diagrams left', W / 2, 520, { font: `400 30px ${MONO}`, fill: C.soft, align: 'center', alpha: .95 });
+  const e = clamp((t - 2.6) / .9);
+  if (e > 0) {
+    txt('an eighth link, proved', W / 2, 640, { font: `600 46px ${DISP}`, fill: C.ink, align: 'center', alpha: e });
+    check(W / 2, 770, 72, clamp((t - 4.0) / .8));
+  }
+}
+
+/** line 21: the replay, 11.5 experiments against 19. */
+function shotBars(t) {
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  const R = F.replay;
+  shotHead(t, `${R.results} published experiments, replayed`,
+    `experiments needed to prove all ${R.proved} links`, R.src);
+  const g = ease(clamp((t - .5) / 1.8)), top = 300, bot = 780, max = 22;
+  [[R.median, 'HelloWorld("print") × LabLoop', C.red, -270],
+   [R.random_median, 'picking at random', '#94a3b8', 270]].forEach(([v, lab, col, dx]) => {
+    const h = (bot - top) * (v / max) * g;
+    const x = W / 2 + dx;
+    ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = col;
+    ctx.fillRect(x - 110, bot - h, 220, h); ctx.restore();
+    txt(String(v), x, bot - h - 26, { font: `600 64px ${DISP}`, fill: col, align: 'center', alpha: clamp((t - 1.6) / .6) });
+    txt(lab, x, bot + 44, { font: `400 25px ${MONO}`, fill: C.soft, align: 'center', alpha: clamp((t - 1.0) / .6) });
+  });
+  txt(`median of ${R.runs} runs`, W / 2, bot + 86, { font: `400 22px ${MONO}`, fill: C.dim, align: 'center', alpha: clamp((t - 2.2) / .6) });
+}
+
+/** line 22: LabLoop in chemistry, 3,955 recipes, 28 tries. */
+function shotGrid(t) {
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  const P = F.pub, n = P.conditions, tries = P.median;
+  shotHead(t, `${n.toLocaleString()} possible recipes`,
+    `within 5% of the best in ${tries} tries`, P.src);
+  const cols = 113, cell = 14.0, x0 = W / 2 - cols * cell / 2, y0 = 270;
+  const lit = Math.round(ease(clamp((t - .8) / 3.4)) * tries);
+  const r = rng(99), order = [];
+  for (let i = 0; i < n; i++) order.push(i);
+  for (let i = 0; i < tries; i++) {                 // the lit ones, scattered but fixed
+    const j = i + Math.floor(r() * (n - i));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const on = new Set(order.slice(0, lit));
+  for (let i = 0; i < n; i++) {
+    const cx = x0 + (i % cols) * cell + cell / 2, cy = y0 + Math.floor(i / cols) * cell + cell / 2;
+    dot(cx, cy, on.has(i) ? 5.6 : 3.2, on.has(i) ? C.red : '#cbd5e1', on.has(i) ? 1 : .55);
+  }
+  txt(`${lit} tried`, W / 2, 840, { font: `600 38px ${MONO}`, fill: C.red, align: 'center', alpha: clamp((t - 1.0) / .6) });
+}
+
+const SHOTS = {
+  s11: { dur: 8.0, draw: shotZero }, s13: { dur: 9.7, draw: shot88k },
+  s15: { dur: 3.0, draw: shotFalse }, s17: { dur: 6.5, draw: shotHalf },
+  s19: { dur: 7.6, draw: shotEighth }, s21: { dur: 13.2, draw: shotBars },
+  s22: { dur: 13.6, draw: shotGrid },
+};
+
 const LIGHT = {
   hero: { dur: 28, draw: heroLight },
   papers: { dur: 14, draw: papersLight },
@@ -1294,10 +1472,11 @@ const FILM_SCENES = [
 ];
 // ?pitch=1 draws only the pitch's opening, ?loop=NAME one hero loop in LabLoop's palette;
 // without either the film is unchanged.
-const LIGHT_ON = q.has('light');
-const LOOP = (LIGHT_ON ? LIGHT : LOOPS)[q.get('loop')] || null;
+const SHOT = SHOTS[q.get('shot')] || null;
+const LIGHT_ON = q.has('light') || !!SHOT;
+const LOOP = SHOT || (LIGHT_ON ? LIGHT : LOOPS)[q.get('loop')] || null;
 if (LOOP) Object.assign(C, LIGHT_ON ? LIGHT_PALETTE : LOOP_PALETTE);
-const SCENES = LOOP ? [{ n: 'loop', title: q.get('loop'), t0: 0, t1: LOOP.dur, draw: LOOP.draw }]
+const SCENES = LOOP ? [{ n: 'loop', title: q.get('shot') || q.get('loop'), t0: 0, t1: LOOP.dur, draw: LOOP.draw }]
   : PITCH ? PITCH_SCENES : FILM_SCENES;
 const T0 = SCENES[0].t0, T1 = SCENES[SCENES.length - 1].t1;
 
