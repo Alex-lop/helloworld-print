@@ -10,8 +10,8 @@ Christmas Final Hack 2026 · Theme: AI for Science · Alex Lopez and Victor Nguy
 | In plain words | |
 | --- | --- |
 | **The problem** | One experiment can cost a lab thousands of dollars and months. Published papers contradict each other, and nobody gets warned before building on them. |
-| **What we built** | An AI reads 300 papers and keeps only facts it can quote word for word (128). A solver tries every possible gene wiring, finds that the papers contradict each other, finds the 6 fixes, and proves 7 facts true in every wiring that's left. Lean, a proof checker, double-checks every proof. LabLoop picks the next experiment. |
-| **Does it work** | Replaying 20 published experiments, our order proved all 7 facts after about 12 (median 11.5); random order took 19. LabLoop got within 5% of the best of 3,955 chemistry recipes in a median of 28 tries. |
+| **What we built** | An AI reads 300 paper abstracts and keeps only facts it can quote word for word (128). A solver accounts for all 18.9 million possible gene wirings, finds that the papers contradict each other, finds the 6 fixes, and proves 7 facts true in every wiring that's left. Lean, a proof checker, double-checks every proof. LabLoop picks the next experiment. |
+| **Does it work** | Replaying 20 published experiments (same sealed results for every method; only the order differs), our order proved all 7 facts after about 12 (median 11.5, 9 to 17 over 12 runs); random order took 19. LabLoop got within 5% of the best of 3,955 chemistry recipes in a median of 28 tries. |
 | **Limits** | The 7 facts were already known, no lab experiment was run, and one result in the demo is simulated. |
 
 ## How it works
