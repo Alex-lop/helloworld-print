@@ -259,6 +259,13 @@ function network(cx, cy, { show = () => .5, hi = null, scale = 1 } = {}) {
     const x1 = a[0] + ux * 26, y1 = a[1] + uy * 26, x2 = b[0] - ux * 30, y2 = b[1] - uy * 30;
     ctx.save(); ctx.globalAlpha = st.alpha; ctx.strokeStyle = st.color; ctx.lineWidth = st.lw || 1.6;
     if (st.dash) ctx.setLineDash(st.dash);
+    // grow draws the edge in from its own start, as a dash long enough to be the whole
+    // line: it works the same on the bowed edge, where interpolating a point would not
+    const grown = st.grow === undefined ? 1 : st.grow;
+    if (grown < 1) {
+      const len = Math.hypot(x2 - x1, y2 - y1) * (st.bend ? 1.3 : 1);
+      ctx.setLineDash([Math.max(0, len * grown), len * 2]);
+    }
     ctx.beginPath(); ctx.moveTo(x1, y1);
     if (st.bend) {
       // bow the edge aside, for a pair whose straight line would pass through a third
@@ -272,6 +279,7 @@ function network(cx, cy, { show = () => .5, hi = null, scale = 1 } = {}) {
     }
     ctx.stroke();
     ctx.setLineDash([]);
+    if (grown < .97) { ctx.restore(); continue; }            // the head lands last
     if (e.sign === '+') {                                    // arrow head
       ctx.beginPath(); ctx.moveTo(x2, y2);
       ctx.lineTo(x2 - ux * 11 - uy * 5, y2 - uy * 11 + ux * 5);
@@ -786,8 +794,12 @@ const LOOPS = {
    than a recolour: walkthrough.html and the film still use the dark ones.
    No flower here — the circle reads as decoration on a page that is otherwise all type. */
 const LIGHT_PALETTE = {
-  ground: '#ffffff', raised: '#f8fafc', dark: '#e2e8f0', line: '#dbe3ec',
+  // line is slate, not a hairline: it is what network() outlines the gene nodes with,
+  // and at tile size a #dbe3ec outline on white is not there at all. The faint unproved
+  // edges pass their own colour, so they are unaffected.
+  ground: '#ffffff', raised: '#f8fafc', dark: '#cbd5e1', line: '#94a3b8',
   ink: '#334155', soft: '#94a3b8', dim: '#b9c3d0', red: '#1d4ed8', blue: '#1d4ed8',
+  wash: '#dbeafe', faint: '#e2e8f0',
 };
 
 /** The hero: three layers of drifting paper titles, quotes lit, phrases joined. */
@@ -842,18 +854,27 @@ function heroLight(t, s) {
   ctx.restore();
 }
 
-/** Papers, falling, on white. No circle for them to fall into. */
+/** Papers, falling, on white. No circle for them to fall into.
+    Sized for a tile about 450px wide, where the first version was too faint to read. */
 function papersLight(t, s) {
   const P = s.t1, u = t / P;
   ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
   ctx.save(); camera(u, .04, 10);
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 18; i++) {
     const r = rng(i * 7919 + 11), p = F.papers[(i * 61) % F.papers.length];
-    const x = 70 + r() * 1680, start = r(), d = (u + start) % 1;
-    const lit = i % 7 === 0;                  // a few are the quoted ones
-    txt(`${p.year}  ${p.title.slice(0, 46)}`, x, -70 + d * 1270,
-      { font: `400 20px ${MONO}`, fill: lit ? C.red : C.soft,
-        alpha: clamp(d * 8) * (1 - clamp((d - .84) / .16)) * (lit ? .7 : .5) });
+    const x = 60 + r() * 1500, start = r(), d = (u + start) % 1;
+    const y = -70 + d * 1280;
+    const lit = i % 5 === 0;                  // the quoted ones
+    const text = `${p.year}  ${p.title.slice(0, 38)}`;
+    const a = clamp(d * 8) * (1 - clamp((d - .84) / .16));
+    if (lit) {
+      ctx.font = `500 32px ${MONO}`;
+      const w = ctx.measureText(text).width;
+      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = C.wash;
+      ctx.fillRect(x - 8, y - 27, w + 16, 38); ctx.restore();
+    }
+    txt(text, x, y, { font: `${lit ? 500 : 400} 32px ${MONO}`,
+      fill: lit ? C.red : C.soft, alpha: a * (lit ? 1 : .78) });
   }
   ctx.restore();
 }
@@ -867,12 +888,13 @@ function arrowsLight(t, s) {
   const BEND = { 'AP2 ⊣ AG': -72 };           // still bowed clear of PI
   ctx.save(); camera(u, .04, 8); ctx.globalAlpha = fade(u);
   network(W / 2, 536, {
-    scale: 1.75,                              // smaller than the dark tile: the page avoids
-    show: e => {                              // jargon, so the gene names stay small
+    scale: 2.45,                              // fills the tile; at 1.75 it read as blank
+    show: e => {
       const i = proved.indexOf(e.name), bend = BEND[e.name] || 0;
-      if (i < 0) return { alpha: .5, color: C.line, lw: 1.2, bend };
+      if (i < 0) return { alpha: .55, color: C.faint, lw: 1.4, bend };
+      // each proved link draws itself in, one after another, in solid blue
       const on = clamp(lightUp * proved.length - i) * (1 - release);
-      return { alpha: .25 + on * .75, color: mix(C.line, C.red, on), lw: 1.4 + on * 2.2, bend };
+      return { alpha: 1, color: C.red, lw: 3.4, bend, grow: on };
     },
   });
   ctx.restore();
