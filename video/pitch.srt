@@ -1,0 +1,253 @@
+1
+00:00:00,100 --> 00:00:03,394
+What if AI could read hundreds of
+scientific papers, catch exactly where
+
+2
+00:00:03,394 --> 00:00:06,766
+they contradict each other, and then
+prove, with math, what's actually true?
+
+3
+00:00:06,950 --> 00:00:07,410
+That's what we built this weekend.
+
+4
+00:00:07,600 --> 00:00:11,099
+Here's why it matters. A single experiment
+can cost a scientist thousands of dollars
+
+5
+00:00:11,099 --> 00:00:11,099
+and months of work.
+
+6
+00:00:11,202 --> 00:00:15,162
+And in the US alone, about $28 billion a
+year goes to research that other
+
+7
+00:00:15,162 --> 00:00:16,798
+scientists can't reproduce.
+
+8
+00:00:17,049 --> 00:00:22,726
+We read 300 papers on how a flower grows.
+Together, they describe 19 ways genes
+
+9
+00:00:22,764 --> 00:00:26,597
+switch each other on and off. Think of it
+as the flower's wiring diagram.
+
+10
+00:00:26,823 --> 00:00:32,117
+Put all 19 together, and the wiring
+doesn't work. It can't explain what
+
+11
+00:00:32,117 --> 00:00:32,530
+scientists actually saw.
+
+12
+00:00:32,794 --> 00:00:33,797
+The research contradicts itself. And
+nobody gets warned.
+
+13
+00:00:34,038 --> 00:00:39,063
+So we built the warning system. Step one:
+an AI reads all 300 papers and pulls out
+
+14
+00:00:39,063 --> 00:00:39,398
+the facts.
+
+15
+00:00:39,696 --> 00:00:45,098
+But AI can make things up. So if a fact
+isn't written in the paper, word for word,
+
+16
+00:00:45,098 --> 00:00:47,595
+it's thrown out. 128 facts survive.
+
+17
+00:00:47,906 --> 00:00:48,836
+Step two is the heart of it: our solver.
+Think of it as a detective that tries
+
+18
+00:00:48,756 --> 00:00:56,661
+every possible way to wire those facts
+together. Not some. Every single one.
+
+19
+00:00:56,800 --> 00:01:00,593
+The solver's verdict: zero work. So it
+hunts for the smallest fix, and finds six
+
+20
+00:01:00,593 --> 00:01:04,494
+missing connections. Add any one of them,
+and the contradiction disappears.
+
+21
+00:01:04,786 --> 00:01:07,266
+With those fixes, 88,404 wiring diagrams
+could explain the data. But the solver
+
+22
+00:01:07,266 --> 00:01:12,693
+finds seven connections in every single
+one. So those seven are real, no matter
+
+23
+00:01:12,693 --> 00:01:14,209
+which diagram is right.
+
+24
+00:01:14,526 --> 00:01:18,578
+Step three: don't take our word for it.
+Every answer the solver gives is checked
+
+25
+00:01:18,710 --> 00:01:22,192
+by Lean, the proof checker mathematicians
+use to guarantee a proof has zero
+
+26
+00:01:22,192 --> 00:01:23,025
+mistakes. Lean says: true.
+
+27
+00:01:23,261 --> 00:01:25,925
+Feed Lean a wrong answer, and it says
+false. It can't be fooled.
+
+28
+00:01:26,182 --> 00:01:29,548
+So which experiment should you run next?
+LabLoop picks the one that cuts the
+
+29
+00:01:29,538 --> 00:01:33,291
+possibilities in half, whatever the
+result. Like the perfect question in 20
+
+30
+00:01:33,291 --> 00:01:33,391
+Questions.
+
+31
+00:01:33,491 --> 00:01:37,990
+Here, it says: switch off one specific
+gene, and check whether another one turns
+
+32
+00:01:37,990 --> 00:01:39,923
+on. Half the diagrams say on. Half say
+off.
+
+33
+00:01:40,075 --> 00:01:42,181
+For the demo, we simulate the result: off.
+
+34
+00:01:42,456 --> 00:01:49,122
+Half the possibilities vanish. The solver
+runs again, proves an eighth connection,
+
+35
+00:01:49,122 --> 00:01:49,889
+and Lean checks that one too.
+
+36
+00:01:50,131 --> 00:01:53,155
+Most AI tools give you a guess and ask you
+to trust it. Ours runs the whole loop:
+
+37
+00:01:53,155 --> 00:01:53,155
+pick the experiment, see the result, prove
+what it means, repeat. And every step
+
+38
+00:01:53,155 --> 00:02:00,821
+leaves a receipt anyone can check.
+
+39
+00:02:00,949 --> 00:02:04,652
+Does it save time? We replayed 20 real
+published experiments. Our system proved
+
+40
+00:02:04,652 --> 00:02:08,803
+all seven connections in about 12. Picking
+at random took 19. That's seven fewer
+
+41
+00:02:08,803 --> 00:02:11,753
+experiments, and at thousands of dollars
+each, that's real money and months of work
+
+42
+00:02:11,753 --> 00:02:13,953
+saved.
+
+43
+00:02:14,087 --> 00:02:14,087
+And it's not just flowers. LabLoop already
+works in chemistry. Out of 3,955 possible
+
+44
+00:02:14,087 --> 00:02:14,520
+recipes, it got within 5% of the best in
+about 28 tries. That's less than 1% of the
+
+45
+00:02:14,520 --> 00:02:27,619
+options.
+
+46
+00:02:27,630 --> 00:02:31,360
+To be honest: the seven connections were
+already known, and no real lab has run
+
+47
+00:02:31,518 --> 00:02:32,385
+this yet. That's our next step.
+
+48
+00:02:32,636 --> 00:02:35,426
+But here's the bigger idea. AI models are
+incredibly good at imagining. They can
+
+49
+00:02:35,426 --> 00:02:41,284
+read every paper ever written and dream up
+new experiments in seconds.
+
+50
+00:02:41,420 --> 00:02:44,084
+Put them together, and you get a new way
+to do science. The AI imagines. The solver
+
+51
+00:02:44,084 --> 00:02:44,084
+reasons. Lean proves. And labs only spend
+their time and money on experiments that
+
+52
+00:02:44,084 --> 00:02:51,150
+actually move us forward.
+
+53
+00:02:51,250 --> 00:02:54,383
+That's the leap: from AI that guesses, to
+AI that discovers, and can prove it.
+
+54
+00:02:54,527 --> 00:02:56,116
+And we built the first version this
+weekend.
