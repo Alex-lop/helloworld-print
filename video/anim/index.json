@@ -46,5 +46,41 @@
     "time": "1:17",
     "line": "One of those six isn't in any paper we read. But scientists published it back in 2004. The solver pointed to a real finding, just because something didn't add up.",
     "duration": 8.0
+  },
+  {
+    "file": "1-49_20q.mp4",
+    "time": "1:49",
+    "line": "So which experiment should you run next? LabLoop picks the one that cuts the possibilities in half, whatever the result. Like the perfect question in 20 Questions.",
+    "duration": 8.0
+  },
+  {
+    "file": "2-04_robot.mp4",
+    "time": "2:04",
+    "line": "LabLoop writes the lab instructions, ready for a robot. For the demo, we simulate the result: off.",
+    "duration": 6.0
+  },
+  {
+    "file": "3-05_brain.mp4",
+    "time": "3:05",
+    "line": "But here's the bigger idea. AI models are incredibly good at imagining. They can read every paper ever written and dream up new experiments in seconds.",
+    "duration": 8.0
+  },
+  {
+    "file": "3-13_lean.mp4",
+    "time": "3:13",
+    "line": "Lean is incredibly good at proving. It's a special kind of programming language, called a functional programming language, built to show with total certainty that something is true.",
+    "duration": 8.0
+  },
+  {
+    "file": "3-22_flow.mp4",
+    "time": "3:22",
+    "line": "Put them together, and you get a new way to do science. The AI imagines. The solver reasons. Lean proves. And labs only spend their time and money on experiments that actually move us forward.",
+    "duration": 8.0
+  },
+  {
+    "file": "3-22_flow_endtitle.mp4",
+    "time": "end",
+    "line": "End title: AI imagines, solver reasons, Lean proves, labs discover. (That's the leap: from AI that guesses, to AI that discovers, and can prove it.)",
+    "duration": 2.0
   }
 ]
