@@ -60,6 +60,12 @@
     "duration": 6.0
   },
   {
+    "file": "2-17_loop.mp4",
+    "time": "2:17",
+    "line": "Most AI tools give you a guess and ask you to trust it. Ours runs the whole loop: pick the experiment, see the result, prove what it means, repeat. And every step leaves a receipt anyone can check.",
+    "duration": 10.5
+  },
+  {
     "file": "3-05_brain.mp4",
     "time": "3:05",
     "line": "But here's the bigger idea. AI models are incredibly good at imagining. They can read every paper ever written and dream up new experiments in seconds.",

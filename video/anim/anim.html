@@ -751,6 +751,69 @@ SCENES['3-22_flow_endtitle'] = { time: 'end', dur: 2,
     text(ctx, 'HelloWorld("print") × LabLoop', 960, 860, { size: 32, weight: 600, font: MONO, color: C.muted, alpha: seg(t, .6, 1.0) });
   } };
 
+// ---------- middle section (batch 4) ----------
+const fmt = n => Math.round(n).toLocaleString('en-US');
+function receipt(ctx, x, y, s, alpha = 1) {
+  if (alpha <= 0 || s <= 0) return;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.moveTo(-30, -42); ctx.lineTo(30, -42); ctx.lineTo(30, 38);
+  for (let i = 0; i < 6; i++) ctx.lineTo(30 - (i + .5) * 10, i % 2 ? 38 : 46);
+  ctx.lineTo(-30, 38); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = C.slate; ctx.lineJoin = 'round'; ctx.stroke();
+  [-26, -12, 2].forEach((v, i) => box(ctx, -18, v, i === 2 ? 22 : 36, 6, 3, C.bar));
+  checkBadge(ctx, 10, 22, 11, 1);
+  ctx.restore();
+}
+
+SCENES['2-17_loop'] = { time: '2:17', dur: 10.5,
+  line: 'Most AI tools give you a guess and ask you to trust it. Ours runs the whole loop: pick the experiment, see the result, prove what it means, repeat. And every step leaves a receipt anyone can check.',
+  draw(ctx, t) {
+    const CX = 960, CY = 500, RX = 430, RY = 230, NR = 78, P = th => [CX + RX * Math.cos(th), CY + RY * Math.sin(th)];
+    const TH = [-Math.PI / 2, 0, Math.PI / 2, Math.PI], GAP = .3;
+    const L = [3.7, 4.9, 6.0, 7.2];               // each step lights as it is said
+    const ghost = seg(t, 0, .8);
+    const arcPts = i => { const a = TH[i] + GAP, b = TH[i] + Math.PI / 2 - GAP, pts = []; for (let s = 0; s <= 40; s++) pts.push(P(lerp(a, b, s / 40))); return [a, b, pts]; };
+    TH.forEach((th, i) => {
+      const [a, b, pts] = arcPts(i);
+      ctx.save(); ctx.globalAlpha = ghost; ctx.setLineDash([14, 14]); polyPartial(ctx, pts, 1, C.line, 6); ctx.restore();
+      const p = eio(seg(t, L[i] + .35, i < 3 ? L[i + 1] : 8.3)); if (p <= 0) return;
+      const e = lerp(a, b, p), end = P(e), pre = P(e - .02), ang = Math.atan2(end[1] - pre[1], end[0] - pre[0]);
+      polyPartial(ctx, pts, p * .97, C.blue, 8);
+      ctx.save(); ctx.translate(...end); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-20, -15); ctx.lineTo(-20, 15); ctx.closePath(); ctx.fillStyle = C.blue; ctx.fill(); ctx.restore();
+    });
+    // a dot runs the loop step by step, then comes round to the start
+    const K = [[3.8, 0], [4.9, 1], [6.0, 2], [7.2, 3], [8.3, 4]];
+    let q = 0; for (let i = 1; i < K.length; i++) if (t >= K[i - 1][0]) q = lerp(K[i - 1][1], K[i][1], eio(seg(t, K[i - 1][0], K[i][0])));
+    const da = seg(t, 3.6, 3.8) * (1 - seg(t, 8.3, 8.6));
+    if (da > 0) { const [x, y] = P(-Math.PI / 2 + q * Math.PI / 2); ctx.save(); ctx.globalAlpha = da;
+      ctx.beginPath(); ctx.arc(x, y, 26, 0, 7); ctx.fillStyle = C.wash; ctx.fill(); ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.fillStyle = C.blue; ctx.fill(); ctx.restore(); }
+    const rg = seg(t, 8.3, 9.0);                  // back at the start: one ring out
+    if (rg > 0 && rg < 1) { const [x, y] = P(TH[0]); ctx.save(); ctx.globalAlpha = 1 - rg; ctx.beginPath(); ctx.arc(x, y, NR + 40 * eo(rg), 0, 7); ctx.lineWidth = 6; ctx.strokeStyle = C.blue; ctx.stroke(); ctx.restore(); }
+    const LABELS = [['Pick the experiment', 0, -NR - 52, 'center'], ['See the result', NR + 28, 0, 'left'], ['Prove what it means', 0, NR + 52, 'center'], ['Repeat', -NR - 28, 0, 'right']];
+    TH.forEach((th, i) => {
+      const [x, y] = P(th), lit = seg(t, L[i], L[i] + .45), s = lit > 0 ? lerp(.85, 1, back(lit)) : .85;
+      ctx.save(); ctx.globalAlpha = ghost * lerp(.35, 1, lit); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.beginPath(); ctx.arc(0, 0, NR, 0, 7); ctx.fillStyle = lit > 0 ? (i === 2 ? C.greenWash : C.wash) : C.panel; ctx.fill();
+      if (lit <= 0) { ctx.lineWidth = 3; ctx.strokeStyle = C.line; ctx.stroke(); }
+      ctx.lineCap = 'round';
+      const ic = lit > 0 ? C.blue : C.bar;
+      if (i === 0) { [40, 20].forEach(r => { ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.lineWidth = 7; ctx.strokeStyle = ic; ctx.stroke(); });
+        ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.fillStyle = ic; ctx.fill();
+        [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([u, v]) => polyPartial(ctx, [[u * 46, v * 46], [u * 60, v * 60]], 1, ic, 7)); }
+      if (i === 1) flask(ctx, 0, 2, .55, { color: ic, fill: lit > 0 ? C.wash : C.panel });
+      if (i === 2) checkBadge(ctx, 0, 0, 48, 1, { color: lit > 0 ? C.green : C.bar });
+      if (i === 3) { ctx.beginPath(); ctx.arc(0, 0, 34, Math.PI * .25, Math.PI * 1.8); ctx.lineWidth = 8; ctx.strokeStyle = ic; ctx.stroke();
+        const e = Math.PI * 1.8; ctx.translate(34 * Math.cos(e), 34 * Math.sin(e)); ctx.rotate(e + Math.PI / 2);
+        ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-8, -12); ctx.lineTo(-8, 12); ctx.closePath(); ctx.fillStyle = ic; ctx.fill(); }
+      ctx.restore();
+      const [str, dx, dy, al] = LABELS[i];
+      text(ctx, str, x + dx, y + dy, { size: 42, weight: 800, align: al, color: lit > 0 ? C.ink : C.muted, alpha: ghost * lerp(.35, 1, lit) });
+      const RO = [[64, -64], [64, -64], [64, 64], [-64, -64]][i];                      // receipts sit on the outside
+      receipt(ctx, x + RO[0], y + RO[1], .75 * back(seg(t, L[i] + .3, L[i] + .7)));
+    });
+    text(ctx, 'Every step leaves a receipt', CX, CY - 26, { size: 40, weight: 800, alpha: seg(t, 8.4, 8.8) });
+    text(ctx, 'anyone can check', CX, CY + 28, { size: 40, weight: 800, color: C.blue, alpha: seg(t, 8.6, 9.0) });
+  } };
+
 async function main() {
   const P = new URLSearchParams(location.search), name = P.get('scene'), S = SCENES[name];
   await Promise.all([400, 500, 600, 700, 800, 900].map(w => document.fonts.load(`${w} 40px Inter`))
