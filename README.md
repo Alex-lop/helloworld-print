@@ -140,7 +140,7 @@ experiments, one wiring left. The flower case is the same thing at 25 candidate 
 Two people, one project, Track T02 AI for Science.
 
 - Alex Lopez: HelloWorld("print"), the reading and proving half (this repository).
-- The author of [LabLoop](https://github.com/victornguyen7/LabLoop): the planning and running half.
+- Victor Nguyen, author of [LabLoop](https://github.com/victornguyen7/LabLoop): the planning and running half.
 
 ## Built before the event
 
