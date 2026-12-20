@@ -781,6 +781,124 @@ const LOOPS = {
   receipt: { dur: 9, draw: loopReceipt },
 };
 
+/* ================================================ light loops (?loop=NAME&light=1) =====
+   The website moved to blue on white. These are separate files under loops/light/ rather
+   than a recolour: walkthrough.html and the film still use the dark ones.
+   No flower here — the circle reads as decoration on a page that is otherwise all type. */
+const LIGHT_PALETTE = {
+  ground: '#ffffff', raised: '#f8fafc', dark: '#e2e8f0', line: '#dbe3ec',
+  ink: '#334155', soft: '#94a3b8', dim: '#b9c3d0', red: '#1d4ed8', blue: '#1d4ed8',
+};
+
+/** The hero: three layers of drifting paper titles, quotes lit, phrases joined. */
+function heroLight(t, s) {
+  const P = s.t1, u = t / P;
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  ctx.save(); camera(u, .03, 12);
+  // Each layer makes a whole number of passes in one loop, so t=P lands exactly on t=0.
+  // Far is small, slow and blurred; near is large and quick, which is the parallax.
+  const LAYERS = [
+    { n: 15, size: 15, cycles: 1, alpha: .34, blur: 2.4, seed: 11 },
+    { n: 12, size: 20, cycles: 2, alpha: .46, blur: .9, seed: 29 },
+    { n: 9, size: 27, cycles: 3, alpha: .58, blur: 0, seed: 47 },
+  ];
+  const near = [];                            // the near titles, for the web and the sweep
+  LAYERS.forEach((L, li) => {
+    ctx.filter = L.blur ? `blur(${L.blur}px)` : 'none';
+    for (let i = 0; i < L.n; i++) {
+      const r = rng(L.seed * 7919 + i * 131), p = F.papers[(i * 37 + li * 11) % F.papers.length];
+      const text = `${p.year}  ${p.title.slice(0, 52)}`;
+      ctx.font = `400 ${L.size}px ${MONO}`;
+      const w = ctx.measureText(text).width;
+      const y = 110 + r() * (H - 230);
+      const x = W + 80 - ((r() + u * L.cycles) % 1) * (W + w + 160);
+      txt(text, x, y, { font: `400 ${L.size}px ${MONO}`, fill: C.soft, alpha: L.alpha });
+      if (li === 2 && near.length < 5) near.push([x, y, w]);
+    }
+  });
+  ctx.filter = 'none';
+  // one quoted sentence lit at a time: seven sweeps a loop, so the count returns to 0
+  const SWEEPS = 7, span = P / SWEEPS;
+  const k = Math.floor(t / span) % SWEEPS, prog = (t % span) / span;
+  if (near.length) {
+    const [hx, hy, hw] = near[k % near.length];
+    const a = .25 * (1 - clamp((prog - .72) / .28));
+    if (a > .01) {
+      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = C.red;
+      ctx.fillRect(hx - 7, hy - 23, (hw + 14) * ease(clamp(prog / .34)), 32);
+      ctx.restore();
+    }
+  }
+  // thin lines joining a few phrases, forming and releasing four times a loop
+  const web = Math.sin(Math.PI * ((t % (P / 4)) / (P / 4)));
+  if (web > .01 && near.length >= 4) {
+    for (let i = 0; i < 4; i++) {
+      const a = near[i], b = near[(i + 1) % 4];
+      line(a[0] + a[2] / 2, a[1] - 9, b[0] + b[2] / 2, b[1] - 9,
+        { stroke: C.red, alpha: .26 * web });
+      dot(a[0] + a[2] / 2, a[1] - 9, 2.5, C.red, .4 * web);
+    }
+  }
+  ctx.restore();
+}
+
+/** Papers, falling, on white. No circle for them to fall into. */
+function papersLight(t, s) {
+  const P = s.t1, u = t / P;
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  ctx.save(); camera(u, .04, 10);
+  for (let i = 0; i < 30; i++) {
+    const r = rng(i * 7919 + 11), p = F.papers[(i * 61) % F.papers.length];
+    const x = 70 + r() * 1680, start = r(), d = (u + start) % 1;
+    const lit = i % 7 === 0;                  // a few are the quoted ones
+    txt(`${p.year}  ${p.title.slice(0, 46)}`, x, -70 + d * 1270,
+      { font: `400 20px ${MONO}`, fill: lit ? C.red : C.soft,
+        alpha: clamp(d * 8) * (1 - clamp((d - .84) / .16)) * (lit ? .7 : .5) });
+  }
+  ctx.restore();
+}
+
+/** The seven proved links, in blue, with the gene names kept quiet. */
+function arrowsLight(t, s) {
+  const P = s.t1, u = t / P;
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  const proved = F.fixed.proved || [];
+  const lightUp = seg(u, .06, .66, x => x), release = seg(u, .84, .98);
+  const BEND = { 'AP2 ⊣ AG': -72 };           // still bowed clear of PI
+  ctx.save(); camera(u, .04, 8); ctx.globalAlpha = fade(u);
+  network(W / 2, 536, {
+    scale: 1.75,                              // smaller than the dark tile: the page avoids
+    show: e => {                              // jargon, so the gene names stay small
+      const i = proved.indexOf(e.name), bend = BEND[e.name] || 0;
+      if (i < 0) return { alpha: .5, color: C.line, lw: 1.2, bend };
+      const on = clamp(lightUp * proved.length - i) * (1 - release);
+      return { alpha: .25 + on * .75, color: mix(C.line, C.red, on), lw: 1.4 + on * 2.2, bend };
+    },
+  });
+  ctx.restore();
+}
+
+/** The field of possible networks, in blue, going pale. */
+function fieldLight(t, s) {
+  const P = s.t1, u = t / P;
+  ctx.fillStyle = C.ground; ctx.fillRect(0, 0, W, H);
+  const cells = 620;
+  const darken = seg(u, .06, .72, x => x), relight = seg(u, .82, .99);
+  ctx.save(); camera(u, .04, 0);
+  field(90, 150, 1740, 790, {
+    count: 88404, cells, scale: 143, seed: 5, color: C.red, bloom: 1.2,
+    lit: Math.round(cells * (1 - darken) + cells * relight * darken),
+  });
+  ctx.restore();
+}
+
+const LIGHT = {
+  hero: { dur: 28, draw: heroLight },
+  papers: { dur: 14, draw: papersLight },
+  arrows: { dur: 14, draw: arrowsLight },
+  field: { dur: 14, draw: fieldLight },
+};
+
 const S2 = { t0: 13, t1: 26 };
 function scene2(t, s) {
   const u = t - S2.t0;
@@ -1154,8 +1272,9 @@ const FILM_SCENES = [
 ];
 // ?pitch=1 draws only the pitch's opening, ?loop=NAME one hero loop in LabLoop's palette;
 // without either the film is unchanged.
-const LOOP = LOOPS[q.get('loop')] || null;
-if (LOOP) Object.assign(C, LOOP_PALETTE);
+const LIGHT_ON = q.has('light');
+const LOOP = (LIGHT_ON ? LIGHT : LOOPS)[q.get('loop')] || null;
+if (LOOP) Object.assign(C, LIGHT_ON ? LIGHT_PALETTE : LOOP_PALETTE);
 const SCENES = LOOP ? [{ n: 'loop', title: q.get('loop'), t0: 0, t1: LOOP.dur, draw: LOOP.draw }]
   : PITCH ? PITCH_SCENES : FILM_SCENES;
 const T0 = SCENES[0].t0, T1 = SCENES[SCENES.length - 1].t1;

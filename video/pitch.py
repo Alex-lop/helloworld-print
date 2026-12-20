@@ -151,12 +151,27 @@ TAKES = pathlib.Path.home() / "Desktop" / "pitch-takes"
 
 
 def newest_take(where=None):
-    """The most recent camera file Alex left in ~/Desktop/pitch-takes/."""
+    """Alex's camera file, chosen out loud rather than silently.
+
+    Not just "the newest": the folder already holds TEST_RUN_edit.mp4, an edit of an
+    older script from another session, and a take copied off a phone keeps the phone's
+    timestamp and can be older than anything beside it. So test material is excluded by
+    name, what was chosen is printed with its length, and take_spans refuses a file whose
+    first line is not the first line of the script we are cutting to.
+    """
     d = pathlib.Path(where) if where else TAKES
-    cand = [f for f in d.glob("*") if f.suffix.lower() in (".mov", ".mp4", ".m4v")]
+    cand = [f for f in d.glob("*")
+            if f.suffix.lower() in (".mov", ".mp4", ".m4v")
+            and not f.name.upper().startswith(("TEST_RUN", "TRIAL"))]
     if not cand:
-        raise SystemExit(f"no .mov or .mp4 in {d} yet")
-    return max(cand, key=lambda f: f.stat().st_mtime)
+        raise SystemExit(f"no camera file in {d} yet (test material is ignored)")
+    pick = max(cand, key=lambda f: f.stat().st_mtime)
+    if len(cand) > 1:
+        print(f"{len(cand)} camera files; taking the newest:")
+        for f in sorted(cand, key=lambda f: -f.stat().st_mtime):
+            print(f"  {'->' if f == pick else '  '} {f.name}  {dur(f) / 60:.0f}m"
+                  f"{dur(f) % 60:04.1f}s")
+    return pick
 
 
 def take_spans(lines, take):
@@ -170,8 +185,20 @@ def take_spans(lines, take):
     wav = OUT / "take.wav"
     subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(take),
                     "-vn", "-ar", "16000", "-ac", "1", str(wav)], check=True)
+    print(f"take: {take.name}  {mmss(dur(take))}")
     segs, total = assemble.silences(wav)
     texts = assemble.transcribe(wav, segs, OUT)
+    # Check the opening before anything else: a file of the wrong script matches almost
+    # nothing, and the useful message is "this is the wrong recording", not a list of
+    # thirty missing lines.
+    first = assemble.keywords(lines[0][1])
+    opening = assemble.keywords(" ".join(texts[:3]))
+    if first and len(first & opening) / len(first) < 0.4:
+        raise SystemExit(
+            f"{take.name} does not open with the script's first line.\n"
+            f"  script: {lines[0][1]}\n"
+            f"  take:   {' '.join(texts[:3])[:90]}\n"
+            f"This is probably not the take -- an older edit, or a different script.")
     groups, unmatched = assemble.match(texts, lines)
     missing = [i for i in range(len(lines)) if i not in groups]
     if missing:

@@ -65,9 +65,9 @@ def chrome(url, extra=(), capture=False):
         stdout=subprocess.PIPE if capture else subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def loop_durations():
-    """name -> seconds, from film.html's LOOPS table, so the two cannot drift apart."""
-    block = re.search(r"const LOOPS = \{(.*?)\n\};", (HERE / "film.html").read_text(), re.S)
+def loop_durations(table="LOOPS"):
+    """name -> seconds, from film.html's own table, so the two cannot drift apart."""
+    block = re.search(rf"const {table} = \{{(.*?)\n\}};", (HERE / "film.html").read_text(), re.S)
     return {m[1]: float(m[2]) for m in re.finditer(r"(\w+): \{ dur: ([\d.]+)", block.group(1))}
 
 
@@ -85,11 +85,13 @@ def checkloops(port):
     """
     from PIL import Image, ImageChops
     bad = 0
-    for name, dur in loop_durations().items():
+    jobs = [(n, d, "", "loops") for n, d in loop_durations("LOOPS").items()]
+    jobs += [(n, d, "&light=1", "loops/light") for n, d in loop_durations("LIGHT").items()]
+    for name, dur, flag, where in jobs:
         shots = []
         for i, t in enumerate((0.0, dur)):
             out = HERE / f".chrome/seam{i}.png"
-            chrome(f"http://127.0.0.1:{port}/film.html?t={t}&loop={name}&render=1",
+            chrome(f"http://127.0.0.1:{port}/film.html?t={t}&loop={name}{flag}&render=1",
                    extra=[f"--screenshot={out}", "--virtual-time-budget=4000"]).wait()
             shots.append(out)
         # crop the bottom strip: the page's #hud is a DOM div, so it lands in a Chrome
@@ -98,15 +100,37 @@ def checkloops(port):
         h = ImageChops.difference(A, B).histogram()
         d = sum(i * c for i, c in enumerate(h)) / (A.size[0] * A.size[1])
         bad += d > 0.002
-        print(f"{name:9s} {dur:5.2f}s  draw(0) vs draw(P): {d:.4f}  "
+        print(f"{where.split('/')[-1]:6s} {name:9s} {dur:5.2f}s  draw(0) vs draw(P): {d:.4f}  "
               f"{'seamless' if d <= 0.002 else 'DOES NOT RETURN TO ITS START'}")
-    for mp4 in sorted((HERE / "loops").glob("*.mp4")):
+    for mp4 in sorted((HERE / "loops").glob("**/*.mp4")):
         mb = mp4.stat().st_size / 1e6
         if mb > 4:
             bad += 1
             print(f"{mp4.name} is {mb:.1f} MB, over the 4 MB budget")
     if bad:
         raise SystemExit(f"{bad} loop problem(s)")
+
+
+def poster(mp4):
+    """The still a <video> shows before it plays, taken 40% in rather than at frame 0.
+
+    Frame 0 is the dullest moment of every one of these: the arrows have not lit, the
+    receipts have not arrived, the hero's quote is not yet swept. The first thing anyone
+    sees of the loop should not be the one frame with nothing in it.
+    """
+    jpg = mp4.with_suffix(".jpg")
+    d = float(subprocess.run(["/opt/homebrew/bin/ffprobe", "-v", "error", "-show_entries",
+                              "format=duration", "-of", "csv=p=0", str(mp4)],
+                             capture_output=True, text=True).stdout)
+    subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                    "-ss", f"{d * .4:.2f}", "-i", str(mp4), "-frames:v", "1", "-q:v", "4",
+                    str(jpg)], check=True)
+    return f"{jpg.name:14s} {jpg.stat().st_size / 1e3:4.0f} kB  (at {d * .4:.1f}s)"
+
+
+def posters():
+    for mp4 in sorted((HERE / "loops").glob("**/*.mp4")):
+        print(poster(mp4))
 
 
 def gifs(budget=5.0):
@@ -153,15 +177,21 @@ def main():
                    help="draw the pitch's opening instead of the film")
     p.add_argument("--loop", default=None,
                    help="render one hero loop (papers, field, arrows, receipt)")
+    p.add_argument("--light", action="store_true",
+                   help="the light-theme loop of that name, into loops/light/")
     p.add_argument("--checkloops", action="store_true", help="check every loop wraps cleanly")
     p.add_argument("--gifs", action="store_true", help="a GIF of each loop, for the README")
+    p.add_argument("--posters", action="store_true", help="re-make every loop poster")
     args = p.parse_args()
     if args.gifs:
         return gifs()
+    if args.posters:
+        return posters()
     srv, port = serve()
     if args.checkloops:
         return checkloops(port)
-    mode = f"&loop={args.loop}" if args.loop else "&pitch=1" if args.pitch else ""
+    mode = (f"&loop={args.loop}" + ("&light=1" if args.light else "")) if args.loop \
+        else "&pitch=1" if args.pitch else ""
 
     if args.still is not None:
         stills = HERE / "stills"
@@ -191,7 +221,8 @@ def main():
     n = len(list(FRAMES.glob("*.png")))
     print(f"{n} frames ({count[0]} reported)")
     assert n == count[0], "frames went missing"
-    out = HERE / (f"loops/{args.loop}.mp4" if args.loop else args.out)
+    out = HERE / ((f"loops/light/{args.loop}.mp4" if args.light else f"loops/{args.loop}.mp4")
+                  if args.loop else args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     # crf 20 for the hero loops: they sit under a dark overlay behind type, and the budget
     # is 4 MB each. faststart so the site can start playing before the file has arrived.
@@ -201,11 +232,8 @@ def main():
                     "-movflags", "+faststart", "-an", str(out)], check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print(f"{out}  ({out.stat().st_size / 1e6:.1f} MB, {n / FPS:.1f}s)")
-    if args.loop:                       # a poster for the <video> tag, from the first frame
-        poster = out.with_suffix(".jpg")
-        subprocess.run([FFMPEG, "-y", "-i", str(out), "-frames:v", "1", "-q:v", "4", str(poster)],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        print(f"{poster}  ({poster.stat().st_size / 1e3:.0f} kB)")
+    if args.loop:
+        print(f"{poster(out)}")
 
 
 if __name__ == "__main__":
