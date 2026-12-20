@@ -22,5 +22,29 @@
     "time": "0:38",
     "line": "Put all 19 together, and the wiring doesn't work. It can't explain what scientists actually saw.",
     "duration": 6.0
+  },
+  {
+    "file": "0-47_factcards.mp4",
+    "time": "0:47",
+    "line": "So we built the warning system. Step one: an AI reads all 300 papers and pulls out the facts.",
+    "duration": 6.0
+  },
+  {
+    "file": "0-53_shatter.mp4",
+    "time": "0:53",
+    "line": "But AI can make things up. So if a fact isn't written in the paper, word for word, it's thrown out. 128 facts survive.",
+    "duration": 8.0
+  },
+  {
+    "file": "1-01_solver.mp4",
+    "time": "1:01",
+    "line": "Step two is the heart of it: our solver. Think of it as a detective that tries every possible way to wire those facts together. Not some. Every single one.",
+    "duration": 8.0
+  },
+  {
+    "file": "1-17_2004.mp4",
+    "time": "1:17",
+    "line": "One of those six isn't in any paper we read. But scientists published it back in 2004. The solver pointed to a real finding, just because something didn't add up.",
+    "duration": 8.0
   }
 ]

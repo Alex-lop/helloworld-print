@@ -434,7 +434,7 @@ const SCENES = {
           crossBadge(ctx, x + cw / 2 - 6, y - ch / 2 + 6, 30, seg(t, b, b + .3), { draw: seg(t, b + .1, b + .4) });
           const st = seg(t, 3.1, 3.35);
           if (st > 0) { ctx.save(); ctx.globalAlpha = st; ctx.translate(x, y); ctx.rotate(-.1); ctx.scale(lerp(1.8, 1, eo(st)), lerp(1.8, 1, eo(st)));
-            box(ctx, -230, -38, 460, 76, 10, 'rgba(255,255,255,.9)', C.red, 6);
+            box(ctx, -230, -38, 460, 76, 10, '#fff', C.red, 6);
             text(ctx, 'NOT IN THE PAPER', 0, 2, { size: 40, weight: 900, color: C.red, ls: 3 }); ctx.restore(); }
           const cr = seg(t, 3.55, 3.75);             // cracks
           if (cr > 0) { const R = rng(9); for (let j = 0; j < 7; j++) { const ang = j / 7 * 6.28 + R(); polyPartial(ctx,
@@ -529,7 +529,7 @@ const SCENES = {
         polyPartial(ctx, pts, cp, C.blue, 6); ctx.restore();
       }
       checkBadge(ctx, 1460 + 190, 580 - 115, 42, seg(t, 5.0, 5.35), { draw: seg(t, 5.2, 5.6) });
-      text(ctx, 'The solver found it anyway', 1460, 905 - 20, { size: 38, weight: 800, alpha: seg(t, 5.4, 5.8) });
+      text(ctx, 'The solver pointed to a real finding', 1460, 905 - 20, { size: 38, weight: 800, alpha: seg(t, 5.4, 5.8) });
     } },
 
   '1-49_20q': { time: '1:49', dur: 8,
