@@ -148,7 +148,8 @@ experiments, one wiring left. The flower case is the same thing at 25 candidate 
 
 ## Team
 
-Two people, one project, Track T02 AI for Science.
+Two people, one project, Track T02 AI for Science. We started Saturday morning building separately,
+each on our own half, and teamed up at midday to join the two into one loop (`loop/`).
 
 - Alex Lopez: HelloWorld("print"), the reading and proving half (this repository).
 - Victor Nguyen, author of [LabLoop](https://github.com/victornguyen7/LabLoop): the planning and running half.
