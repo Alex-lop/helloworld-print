@@ -4,7 +4,7 @@
 
 Christmas Final Hack 2026 · Theme: AI for Science · Alex Lopez and Victor Nguyen
 
-**Judges, start here:** the 3-minute pitch is `docs/pitch.mp4` and the slides are
+**Judges, start here:** the video pitch is `docs/pitch.mp4` and the slides are
 `docs/slides.pptx`. Live site: [alex-lop.github.io/helloworld-print/demo](https://alex-lop.github.io/helloworld-print/demo/).
 
 | In plain words | |
@@ -106,7 +106,7 @@ What the two halves share is that each step leaves something a person can check:
 
 ## See it
 
-- **The 3-minute pitch and the slides** are in `docs/` of the submitted zip (`pitch.mp4`, `slides.pptx`).
+- **The video pitch and the slides** are in `docs/` of the submitted zip (`pitch.mp4`, `slides.pptx`).
 - **Demo:** [alex-lop.github.io/helloworld-print/demo](https://alex-lop.github.io/helloworld-print/demo/), or open `demo/index.html` in a browser: the whole idea on one screen. The seven-step technical walk-through is [`demo/walkthrough.html`](https://alex-lop.github.io/helloworld-print/demo/walkthrough.html). No server, works offline.
 - **The replay:** `loop/replay_report.txt`. The 20 published results, sealed and revealed one at a time: the loop's order proves all 7 interactions after a median of 11.5 results (9 to 17 over 12 runs), a random order after 19, and the list as written after all 20.
 
@@ -126,18 +126,18 @@ What the two halves share is that each step leaves something a person can check:
 
 ## Run it
 
-Needs Python 3.11+, `z3-solver`, and CaDiCaL for certification (`brew install cadical`, or
+Needs Python 3.12+, `z3-solver`, and CaDiCaL for certification (`brew install cadical`, or
 any Lean 4 toolchain ships one). `kernel/leancheck` is a native build of `LeanCheck.lean`
 for macOS arm64; rebuild it from source for other platforms.
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install z3-solver
 cd kernel
+python3 -m venv .venv && .venv/bin/pip install z3-solver
 
 .venv/bin/python kernel.py                        # self-check: the 2-gene toy, seconds
-.venv/bin/python kernel.py flower_repaired.json    # the 11-gene result
+.venv/bin/python kernel.py flower_repaired.json    # the 11-gene result, ~4 min
 .venv/bin/python kernel.py flower_read.json        # the contradiction: claims only
-.venv/bin/python kernel.py flower_repaired.json --why --next
+.venv/bin/python kernel.py flower_repaired.json --why --next   # 10+ min
 .venv/bin/python certify.py flower_repaired.json --out cert   # ~2 min, writes CNF + LRAT
 ./leancheck cert/LUG_AG.cnf cert/LUG_AG.lrat       # check = true
 ./leancheck cert/LUG_AG.cnf cert/AP2_AG.lrat       # check = false, wrong proof
@@ -163,7 +163,7 @@ published data listed under Credits.
 ## AI tools used
 
 - **Claude Code** (Anthropic's coding agent) wrote most of the code and the briefs in this
-  repository, under our direction; the `*.md` briefs at the top level are what we gave it.
+  repository, under our direction; the `*.md` briefs are what we gave it.
 - **Inside the product,** the paper reader calls Claude models through the `claude` command
   line: one model extracts each finding from an abstract and a second checks it against the
   abstract's own sentence (`kernel/reader.py`). The no-tools comparison in
@@ -183,7 +183,7 @@ published data listed under Credits.
   Alvarez-Buylla, *Plant Cell* 2004, PMID 15486106 (`kernel/published_2004.json`).
 - [LabLoop](https://github.com/victornguyen7/LabLoop) and the reaction datasets it replays
   are credited in its own README.
-- Python libraries: `z3-solver`, `numpy`, `pandas`, `scikit-learn`, `scipy` (see `requirements.txt`).
+- Python libraries: see `requirements.txt` (LabLoop brings its own: `numpy`, `pandas`, `scikit-learn`, `scipy`).
 
 ## Layout
 
