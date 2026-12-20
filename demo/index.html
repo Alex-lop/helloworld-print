@@ -4,69 +4,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HelloWorld("print") × LabLoop</title>
-<meta name="claude:search" content="One dark screen for the hackathon: AI reads 300 papers, finds where they contradict each other, proves 7 facts with a proof checker and picks the most useful next test. Three tiles with looping videos, a proof receipt, the LabLoop partner line, and a link to the seven-step technical walk-through.">
+<meta name="claude:search" content="One white-and-blue screen for the hackathon: AI reads 300 papers, finds where they contradict each other, proves 7 facts with a proof checker and picks the most useful next test. Three tiles with looping videos, a proof receipt, the LabLoop partner line, and a link to the seven-step technical walk-through.">
 <!-- One screen. Every figure comes from data.js (written by gen.py). The seven-step demo is walkthrough.html. No web fonts. -->
 <style>
 :root {
-  --ink: #141811; --forest: #2c3b1e; --paper: #fafaf5; --cream: rgba(250,250,245,.84); --dim: rgba(250,250,245,.56);
-  --sage: #dce5c4; --flag: #d9733a; --line: rgba(250,250,245,.16);
+  --ground: #ffffff; --panel: #f8fafc; --ink: #0b1220; --text: #334155; --muted: #64748b; --line: #e2e8f0;
+  --blue: #1d4ed8; --blue2: #1e40af; --wash: #dbeafe;
   --mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
   --body: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
-  color-scheme: dark;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
-html { font-size: clamp(13px, .95vw, 18px); }
-body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--body); line-height: 1.4; }
+html, body { overscroll-behavior: none; }
+html { font-size: clamp(13px, min(.95vw, 1.7vh), 18px); }
+body { margin: 0; background: var(--ground); color: var(--text); font-family: var(--body); line-height: 1.4; }
 p, h1 { margin: 0; }
-a { color: inherit; }
-:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; border-radius: 2px; }
-.mono, .eyebrow, .lab, .chip, .btn { font-family: var(--mono); }
+img, video, .tile { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.eyebrow, .lab, .chip, .btn { font-family: var(--mono); }
 
-/* the hero, now the whole page: loop behind, veil over it, cream type */
-main { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: var(--forest);
-  display: flex; flex-direction: column; justify-content: center; gap: clamp(1.2rem, 3.2vh, 2.6rem);
-  padding: clamp(1.5rem, 4.5vh, 3.5rem) max(4vw, 1.25rem); }
+/* the whole page is one viewport: header, tiles (they take what is left), receipt row, footer */
+main { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--ground);
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: clamp(.9rem, 3vh, 2.4rem);
+  padding: clamp(1.1rem, 4.5vh, 3.5rem) max(4vw, 1.25rem) clamp(.9rem, 3vh, 2rem); }
 .bg { position: absolute; inset: 0; z-index: 0; }
-.bg video { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(1.05) blur(1.6px); opacity: .6; }
-.veil { background: linear-gradient(94deg, rgba(20,24,17,.98) 0 34%, rgba(20,24,17,.9) 56%, rgba(44,59,30,.74) 80%, rgba(44,59,30,.6)); }
+.bg video { width: 100%; height: 100%; object-fit: cover; display: block; filter: blur(1.2px); opacity: .9; }
+.veil { background: linear-gradient(180deg, rgba(255,255,255,0) 50%, #fff 86%), linear-gradient(94deg, #fff 0 36%, rgba(255,255,255,.9) 54%, rgba(255,255,255,.45) 80%, rgba(255,255,255,.2)); }
 main > :not(.bg) { position: relative; z-index: 1; }
+/* ponytail: until video/loops/light/ lands, the dark loop plays inverted (dark ground -> white, orange -> blue).
+   Delete .dark and the second <source> once the light loops are in. */
+video.dark { filter: invert(1) brightness(1.06) saturate(.8); }
+.bg video.dark { filter: invert(1) brightness(1.06) blur(1.2px); opacity: .4; }
 
-.eyebrow { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--sage); }
-h1 { font: 300 clamp(2.6rem, 5vw, 5rem)/1 var(--body); letter-spacing: -.045em; margin-top: .7rem; }
-.lede { color: var(--cream); font-size: clamp(1.05rem, 1.3vw, 1.35rem); max-width: 44ch; margin-top: 1.1rem; }
+.eyebrow { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); }
+h1 { font: 300 clamp(2.3rem, min(5vw, 8.4vh), 5rem)/1 var(--body); letter-spacing: -.045em; margin-top: .6rem; color: var(--ink); }
+.lede { font-size: clamp(1.05rem, 1.3vw, 1.35rem); max-width: 44ch; margin-top: 1rem; }
 
-/* three tiles, each a small loop with one number */
-.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.8rem, 1.6vw, 1.6rem); }
-.tile { background: rgba(20,24,17,.72); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-.tile video { display: block; width: 100%; height: clamp(6rem, 24vh, 17rem); object-fit: cover; border-bottom: 1px solid var(--line); }
-.tile .txt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem 1rem; align-items: center; padding: .9rem 1.1rem 1rem; }
-.lab { grid-column: 1 / -1; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--sage); }
-.num { font: 300 clamp(2.6rem, 4.2vw, 4rem)/.9 var(--body); letter-spacing: -.04em; white-space: nowrap; }
-.num small { font-size: .32em; letter-spacing: 0; color: var(--dim); margin-right: .25em; vertical-align: middle; }
-.tile .txt p:last-child { color: var(--cream); font-size: 1rem; }
+/* three tiles, each a small loop with one number; the loop shrinks first */
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.8rem, 1.6vw, 1.6rem);
+  max-height: 30rem; align-self: center; height: 100%; }
+.tile { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.tile video { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; background: var(--wash);
+  border-bottom: 1px solid var(--line); }
+.tile .txt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem 1rem; align-items: center; padding: .8rem 1.1rem .9rem; }
+.lab { grid-column: 1 / -1; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); }
+.num { font: 300 clamp(2.4rem, min(4.2vw, 7vh), 4rem)/.9 var(--body); letter-spacing: -.04em; white-space: nowrap; color: var(--ink); }
+.num small { font-size: .32em; letter-spacing: 0; color: var(--muted); margin-right: .25em; vertical-align: middle; }
+.tile .txt p:last-child { font-size: 1rem; }
+b { color: var(--ink); }
 
 /* the receipt, the partner, the way out */
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem clamp(1.5rem, 4vw, 4rem); }
-.receipt { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem clamp(1.5rem, 3vw, 3rem); }
+.receipt { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .6rem; }
 .chip { font-size: .8rem; padding: .35rem .7rem; border-radius: 999px; border: 1px solid; white-space: nowrap; }
-.chip.ok { color: var(--sage); border-color: rgba(220,229,196,.5); background: rgba(220,229,196,.08); }
-.chip.no { color: var(--flag); border-color: rgba(217,115,58,.55); background: rgba(217,115,58,.08); }
-.receipt span:last-child { color: var(--cream); margin-left: .3rem; }
-.nw { white-space: nowrap; }
-.partner { color: var(--cream); max-width: 46ch; flex: 1 1 22rem; }
-.go { display: flex; align-items: center; gap: 1.2rem; margin-left: auto; }
-.btn { font-size: .82rem; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; padding: .6rem 1.2rem;
-  border-radius: 6px; background: var(--paper); color: var(--ink); border: 1px solid var(--paper); }
-.btn:hover { background: var(--sage); border-color: var(--sage); }
-.go a:not(.btn) { color: var(--cream); font-size: .95rem; text-underline-offset: .2em; text-decoration-color: rgba(250,250,245,.4); }
-.go a:not(.btn):hover { color: var(--paper); }
-footer { font-size: .8rem; color: var(--dim); display: flex; flex-wrap: wrap; gap: .3rem 2rem; justify-content: space-between;
-  border-top: 1px solid var(--line); padding-top: .9rem; }
+.chip.ok { color: var(--blue); border-color: #93c5fd; background: var(--wash); }
+.chip.no { color: var(--text); border-color: var(--muted); background: var(--ground); }
+.receipt span:last-child { margin-left: .3rem; }
+.partner { max-width: 44ch; flex: 1 1 20rem; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-left: auto; }
+.btn { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; white-space: nowrap;
+  padding: .6rem 1.1rem; border-radius: 8px; border: 1px solid var(--blue); color: var(--blue); background: var(--ground);
+  transition: background .15s, color .15s, border-color .15s; }
+.btn:hover, .btn.go1 { background: var(--blue); color: #fff; }
+.btn.go1:hover { background: var(--blue2); border-color: var(--blue2); }
+footer { font-size: .8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .3rem 2rem; justify-content: space-between;
+  border-top: 1px solid var(--line); padding-top: .8rem; }
 
 @media (max-width: 900px) {
-  main { justify-content: flex-start; padding-block: 3rem; }
-  .veil { background: linear-gradient(180deg, rgba(20,24,17,.94), rgba(20,24,17,.88)); }
-  .tiles { grid-template-columns: 1fr; }
+  main { height: auto; display: flex; flex-direction: column; padding-block: 2.5rem; }
+  .veil { background: rgba(255,255,255,.94); }
+  .tiles { grid-template-columns: 1fr; max-height: none; }
   .tile video { height: 9rem; }
   .go { margin-left: 0; }
 }
@@ -75,8 +83,8 @@ footer { font-size: .8rem; color: var(--dim); display: flex; flex-wrap: wrap; ga
 </head>
 <body>
 <main>
-  <div class="bg"><video autoplay muted loop playsinline preload="auto" poster="../video/loops/papers.jpg" aria-hidden="true">
-    <source src="../video/loops/papers.mp4" type="video/mp4"></video></div>
+  <div class="bg"><video autoplay muted loop playsinline preload="auto" draggable="false" poster="../video/loops/light/hero.jpg" aria-hidden="true">
+    <source src="../video/loops/light/hero.mp4" type="video/mp4"><source src="../video/loops/papers.mp4" type="video/mp4"></video></div>
   <div class="bg veil"></div>
 
   <header>
@@ -86,21 +94,21 @@ footer { font-size: .8rem; color: var(--dim); display: flex; flex-wrap: wrap; ga
   </header>
 
   <section class="tiles" aria-label="What it does">
-    <article class="tile">
-      <video autoplay muted loop playsinline preload="auto" poster="../video/loops/papers.jpg" aria-hidden="true">
-        <source src="../video/loops/papers.mp4" type="video/mp4"></video>
+    <article class="tile" draggable="false">
+      <video autoplay muted loop playsinline preload="auto" draggable="false" poster="../video/loops/light/papers.jpg" aria-hidden="true">
+        <source src="../video/loops/light/papers.mp4" type="video/mp4"><source src="../video/loops/papers.mp4" type="video/mp4"></video>
       <div class="txt"><p class="lab">Read</p><p class="num" data-k="read"></p>
         <p>papers read. Exact quotes only.</p></div>
     </article>
-    <article class="tile">
-      <video autoplay muted loop playsinline preload="auto" poster="../video/loops/arrows.jpg" aria-hidden="true">
-        <source src="../video/loops/arrows.mp4" type="video/mp4"></video>
+    <article class="tile" draggable="false">
+      <video autoplay muted loop playsinline preload="auto" draggable="false" poster="../video/loops/light/arrows.jpg" aria-hidden="true">
+        <source src="../video/loops/light/arrows.mp4" type="video/mp4"><source src="../video/loops/arrows.mp4" type="video/mp4"></video>
       <div class="txt"><p class="lab">Check</p><p class="num" data-k="fit"></p>
         <p>explanations fit every claim. It finds the contradiction, then proves <b data-k="proved"></b> facts.</p></div>
     </article>
-    <article class="tile">
-      <video autoplay muted loop playsinline preload="auto" poster="../video/loops/field.jpg" aria-hidden="true">
-        <source src="../video/loops/field.mp4" type="video/mp4"></video>
+    <article class="tile" draggable="false">
+      <video autoplay muted loop playsinline preload="auto" draggable="false" poster="../video/loops/light/field.jpg" aria-hidden="true">
+        <source src="../video/loops/light/field.mp4" type="video/mp4"><source src="../video/loops/field.mp4" type="video/mp4"></video>
       <div class="txt"><p class="lab">Choose</p><p class="num"><small>about</small><span data-k="tests"></span></p>
         <p>tests to settle it, not <b data-k="random"></b>. Most useful first.</p></div>
     </article>
@@ -110,10 +118,10 @@ footer { font-size: .8rem; color: var(--dim); display: flex; flex-wrap: wrap; ga
     <p class="receipt"><span class="chip ok">✓ real proof → true</span><span class="chip no">✗ wrong proof → false</span>
       <span>Don't trust the model. Check the receipt.</span></p>
     <p class="partner">Our partner LabLoop plans it on a lab plate: near the best of
-      <b data-k="recipes"></b> chemistry recipes in about <b data-k="tries"></b> tries.
-      <a href="https://victornguyen7.github.io/LabLoop/" target="_blank" rel="noopener" class="nw">LabLoop ↗</a></p>
-    <p class="go"><a class="btn" href="https://github.com/Alex-lop/helloworld-print" target="_blank" rel="noopener">GitHub ↗</a>
-      <a href="walkthrough.html">Technical walk-through</a></p>
+      <b data-k="recipes"></b> chemistry recipes in about <b data-k="tries"></b> tries.</p>
+    <p class="go"><a class="btn" href="https://victornguyen7.github.io/LabLoop/" target="_blank" rel="noopener">LabLoop ↗</a>
+      <a class="btn go1" href="https://github.com/Alex-lop/helloworld-print" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn" href="walkthrough.html">Technical walk-through</a></p>
   </div>
 
   <footer>
@@ -136,6 +144,9 @@ const N = {
   tries: D.labloop.median,
 };
 document.querySelectorAll('[data-k]').forEach(el => { el.textContent = N[el.dataset.k]; });
+// ponytail: mark a video playing the dark fallback loop, so CSS can invert it (see video.dark)
+const mark = v => v.classList.toggle('dark', !!v.currentSrc && !v.currentSrc.includes('/light/'));
+document.querySelectorAll('video').forEach(v => { mark(v); v.addEventListener('loadeddata', () => mark(v)); });
 </script>
 </body>
 </html>
