@@ -4,6 +4,10 @@
 
 Christmas Final Hack 2026 · Theme: AI for Science · Alex Lopez and Victor Nguyen
 
+### Watch the pitch (4:43)
+
+https://github.com/user-attachments/assets/d377b8fd-fa2f-4baa-a526-69491bf2f8ab
+
 **Judges, start here:** the video pitch is `docs/pitch.mp4` and the slides are
 `docs/slides.pptx`. Live site: [alex-lop.github.io/helloworld-print/demo](https://alex-lop.github.io/helloworld-print/demo/).
 
