@@ -27,13 +27,10 @@ possible early. Then stop and wait; Alex or the coordinator will say "final" ton
    Move the briefs (`BUILD.md`, `DEMO.md`, `SITE.md`, `VIDEO.md`, `LOOP.md`, `REPLAY.md`,
    `PACKAGE.md`) to `docs/briefs/`. Fix what the move breaks: links in `README.md`, the
    root `index.html` redirect.
-3. `docs/pitch.mp4`: `video/pitch.mp4` if it exists, otherwise `video/film.mp4` (2:34, the
-   baseline). **Copy it from the working folder, not from the clone,** and add it in the clone:
-   the final video may not be committed, and should not have to be. Same for the slides.
-   Assert it is an MP4 of 3:00 or less and print its length.
-   **Print in capitals which file was used.** If it was the `film.mp4` fallback, the last
-   line of the run and of your report must say so: the fallback is a silent animation, it
-   passes the format check, and it would score badly, so nothing else would catch it.
+3. `docs/pitch.mp4`: `video/pitch.mp4` only (the real take, cut to the V3 script). There is no
+   fallback: never `pitch_full.mp4`, `pitch_scratch.mp4` or `pitch_trial.mp4`. **Copy it from the
+   working folder, not from the clone,** and add it in the clone: the final video may not be
+   committed. Same for the slides. Assert it is an MP4 of 3:00 or less with an audio stream.
 4. `docs/slides.pptx`: `pitch/slides.pptx` if it exists (copied from the working folder; it is
    not in git), else `deck/slides.pptx`. Print which. Otherwise the baseline: one slide per
    page of the current deck (`deck/project/slides/*.html`, rendered to an image with headless
