@@ -1,9 +1,20 @@
-# HelloWorld("print")
+# HelloWorld("print") × LabLoop
 
-**Papers say what a gene does. This keeps every gene network those papers allow, names
-what is true in all of them, and hands you a proof a verified checker can replay.**
+**AI reads the papers. A proof checker signs off.**
 
-Christmas Final Hack 2026 · Track T02 AI for Science.
+Christmas Final Hack 2026 · Theme: AI for Science · Alex Lopez and Victor Nguyen
+
+**Judges, start here:** the 3-minute pitch is `docs/pitch.mp4` and the slides are
+`docs/slides.pptx`. Live site: [alex-lop.github.io/helloworld-print/demo](https://alex-lop.github.io/helloworld-print/demo/).
+
+| In plain words | |
+| --- | --- |
+| **The problem** | One experiment can cost a lab thousands of dollars and months. Published papers contradict each other, and nobody gets warned before building on them. |
+| **What we built** | An AI reads 300 papers and keeps only facts it can quote word for word (128). A solver tries every possible gene wiring, finds that the papers contradict each other, finds the 6 fixes, and proves 7 facts true in every wiring that's left. Lean, a proof checker, double-checks every proof. LabLoop picks the next experiment. |
+| **Does it work** | Replaying 20 published experiments, our order proved all 7 facts after about 12 (median 11.5); random order took 19. LabLoop got within 5% of the best of 3,955 chemistry recipes in a median of 28 tries. |
+| **Limits** | The 7 facts were already known, no lab experiment was run, and one result in the demo is simulated. |
+
+## How it works
 
 An agent reads PubMed abstracts and keeps the sentence behind every fact it extracts. A
 solver holds the whole space of Boolean gene networks consistent with those facts. A claim
@@ -41,7 +52,7 @@ leancheck       Lean's verified checker replays the proof
 
 The headline: **no abstract we read claims AG activates AP3.** The solver proposed it as a
 repair from the *superman* mutant results alone, and the published model has it as a solid
-arrow backed by data. A rediscovery, which is the validation.
+arrow backed by data. The solver found a published result it was never given, which is the validation.
 
 ## One loop with LabLoop
 
