@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>pitch cutaways</title>
+<style>
+@font-face { font-family: Inter; src: url(fonts/inter-latin.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'JetBrains Mono'; src: url(../fonts/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2) format('woff2'); font-weight: 100 900; }
+html, body { margin: 0; background: #fff; }
+canvas { display: block; width: 1920px; height: 1080px; }
+</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Full-frame cutaways for the pitch video. anim.html?scene=<name>&t=<s> draws one instant;
+// &render=1 draws every frame and PUTs it to render.py. Keep key content above y≈880:
+// the editor's captions sit at the bottom.
+const W = 1920, H = 1080, FPS = 30, MONO = '"JetBrains Mono"';
+const C = { blue: '#1d4ed8', wash: '#dbeafe', slate: '#334155', ink: '#0b1220', muted: '#64748b',
+  line: '#e2e8f0', panel: '#f8fafc', bar: '#cbd5e1', red: '#dc2626', redWash: '#fee2e2',
+  green: '#16a34a', greenWash: '#dcfce7' };
+
+// ---------- motion ----------
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, p) => a + (b - a) * p;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = p => 1 - Math.pow(1 - clamp(p), 3);
+const eio = p => { p = clamp(p); return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+const back = p => { p = clamp(p); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const shake = (t, t0, amp, k = 10, w = 55) => t > t0 ? amp * Math.exp(-k * (t - t0)) * Math.sin(w * (t - t0)) : 0;
+function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mix(a, b, p) { p = clamp(p); const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16);
+  const ch = s => Math.round(((A >> s) & 255) + (((B >> s) & 255) - ((A >> s) & 255)) * p);
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`; }
+
+// ---------- drawing ----------
+function text(ctx, s, x, y, o = {}) {
+  const { size = 48, weight = 700, color = C.ink, align = 'center', font = 'Inter', alpha = 1, ls = 0, max = 0 } = o;
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.letterSpacing = ls + 'px';
+  let sz = size; ctx.font = `${weight} ${sz}px ${font}`;
+  if (max) { const w = ctx.measureText(s).width; if (w > max) { sz *= max / w; ctx.font = `${weight} ${sz}px ${font}`; } }
+  ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.restore();
+}
+function tw(ctx, s, size, weight = 700, font = 'Inter', ls = 0) {
+  ctx.save(); ctx.font = `${weight} ${size}px ${font}`; ctx.letterSpacing = ls + 'px';
+  const w = ctx.measureText(s).width; ctx.restore(); return w;
+}
+function box(ctx, x, y, w, h, r, fill, stroke, lw = 3) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+function pill(ctx, s, x, y, o = {}) {
+  const { size = 34, weight = 700, color = C.blue, fill = C.wash, alpha = 1 } = o;
+  if (alpha <= 0) return;
+  const w = tw(ctx, s, size, weight) + size * 1.4, h = size * 1.9;
+  ctx.save(); ctx.globalAlpha *= alpha; box(ctx, x - w / 2, y - h / 2, w, h, h / 2, fill);
+  text(ctx, s, x, y + 1, { size, weight, color }); ctx.restore();
+}
+function polyPartial(ctx, pts, p, color, w) {
+  let L = 0; const d = [];
+  for (let i = 1; i < pts.length; i++) { d.push(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); L += d[i - 1]; }
+  let left = L * clamp(p); if (left <= 0) return;
+  ctx.beginPath(); ctx.moveTo(...pts[0]);
+  for (let i = 1; i < pts.length && left > 0; i++) {
+    const k = Math.min(1, left / d[i - 1]);
+    ctx.lineTo(lerp(pts[i - 1][0], pts[i][0], k), lerp(pts[i - 1][1], pts[i][1], k)); left -= d[i - 1];
+  }
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+}
+function arrowLine(ctx, x1, y1, x2, y2, p, color = C.blue, w = 8) {
+  if (p <= 0) return;
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, hl = w * 3;
+  const ex = x1 + (x2 - x1) * clamp(p), ey = y1 + (y2 - y1) * clamp(p);
+  polyPartial(ctx, [[x1, y1], [ex - ux * hl * .6, ey - uy * hl * .6]], 1, color, w);
+  ctx.save(); ctx.translate(ex, ey); ctx.rotate(Math.atan2(uy, ux)); ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(-hl, -hl * .7); ctx.lineTo(-hl, hl * .7); ctx.closePath(); ctx.fillStyle = color; ctx.fill(); ctx.restore();
+}
+function checkBadge(ctx, x, y, r, p, o = {}) {
+  const { color = C.green, draw = 1, mark = '#fff' } = o;
+  if (p <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(back(p), back(p));
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fillStyle = color; ctx.fill();
+  polyPartial(ctx, [[-.44 * r, .02 * r], [-.12 * r, .33 * r], [.47 * r, -.3 * r]], draw, mark, r * .19);
+  ctx.restore();
+}
+function crossBadge(ctx, x, y, r, p, o = {}) {
+  const { color = C.red, draw = 1 } = o;
+  if (p <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(back(p), back(p));
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fillStyle = color; ctx.fill();
+  const k = .34 * r;
+  polyPartial(ctx, [[-k, -k], [k, k]], draw * 2, '#fff', r * .18);
+  polyPartial(ctx, [[k, -k], [-k, k]], draw * 2 - 1, '#fff', r * .18);
+  ctx.restore();
+}
+function sparkle(ctx, x, y, r, color) {
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * .3 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+}
+function burst(ctx, x, y, p, color, seed = 1, size = 60) {
+  if (p <= 0 || p >= 1) return;
+  const R = rng(seed); ctx.save(); ctx.strokeStyle = color; ctx.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * Math.PI * 2 + R() * .5, len = size * (.7 + R() * .6), r0 = len * eo(p) * .45, r1 = len * eo(p);
+    ctx.globalAlpha = 1 - p; ctx.lineWidth = 7 * (1 - p) + 1;
+    ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.stroke();
+  }
+  if (p < .3) { ctx.globalAlpha = 1 - p / .3; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, size * .32 * (p / .3 + .4), 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function paper(ctx, x, y, w, h, o = {}) {
+  const { rot = 0, alpha = 1, lines = 7, stroke = C.slate, seed = 3 } = o;
+  if (alpha <= 0) return;
+  const R = rng(seed);
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.rotate(rot);
+  const f = Math.min(w, h) * .2, lw = Math.max(2, w / 70);
+  ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(w / 2 - f, -h / 2); ctx.lineTo(w / 2, -h / 2 + f);
+  ctx.lineTo(w / 2, h / 2); ctx.lineTo(-w / 2, h / 2); ctx.closePath();
+  ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(w / 2 - f, -h / 2); ctx.lineTo(w / 2 - f, -h / 2 + f); ctx.lineTo(w / 2, -h / 2 + f); ctx.closePath();
+  ctx.fillStyle = C.line; ctx.fill(); ctx.stroke();
+  const pad = w * .14, lh = h * .68 / lines;
+  for (let i = 0; i < lines; i++) {
+    const ww = (w - 2 * pad) * (i === 0 ? .55 : .62 + R() * .38);
+    box(ctx, -w / 2 + pad, -h / 2 + h * .2 + i * lh, ww, Math.max(3, lh * .34), 3, i === 0 ? C.blue : C.bar);
+  }
+  ctx.restore();
+}
+function magnifier(ctx, x, y, r, o = {}) {
+  const { color = C.blue, glass = C.wash } = o, lw = r * .22;
+  ctx.save(); ctx.translate(x, y); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(r * .74, r * .74); ctx.lineTo(r * 1.5, r * 1.5); ctx.strokeStyle = color; ctx.lineWidth = lw * 1.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); if (glass) { ctx.fillStyle = glass; ctx.fill(); } ctx.lineWidth = lw; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, r * .6, Math.PI * 1.1, Math.PI * 1.45); ctx.strokeStyle = '#fff'; ctx.lineWidth = lw * .6; ctx.stroke();
+  ctx.restore();
+}
+function bulb(ctx, x, y, s, o = {}) {
+  const { color = C.blue, fill = C.wash, rays = 0 } = o;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (rays > 0) {
+    ctx.save(); ctx.globalAlpha *= clamp(rays * 2);
+    for (let i = 0; i < 7; i++) {
+      const a = -Math.PI / 2 + (i - 3) * .45, r0 = 76, r1 = 76 + 30 * eo(rays);
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0 - 10); ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1 - 10);
+      ctx.strokeStyle = color; ctx.lineWidth = 8; ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(0, -10, 52, Math.PI * .78, Math.PI * 2.22); ctx.lineTo(22, 46); ctx.lineTo(-22, 46); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = color; ctx.stroke();
+  box(ctx, -25, 53, 50, 12, 5, color); box(ctx, -19, 69, 38, 12, 5, color);
+  ctx.beginPath(); ctx.moveTo(-14, 22); ctx.lineTo(-8, 0); ctx.lineTo(0, 14); ctx.lineTo(8, 0); ctx.lineTo(14, 22);
+  ctx.lineWidth = 5; ctx.strokeStyle = color; ctx.stroke();
+  ctx.restore();
+}
+function flask(ctx, x, y, s, o = {}) {
+  const { color = C.blue, fill = C.wash, level = .5 } = o;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const path = () => { ctx.beginPath(); ctx.moveTo(-22, -70); ctx.lineTo(-22, -20); ctx.lineTo(-68, 56);
+    ctx.quadraticCurveTo(-76, 74, -56, 74); ctx.lineTo(56, 74); ctx.quadraticCurveTo(76, 74, 68, 56);
+    ctx.lineTo(22, -20); ctx.lineTo(22, -70); };
+  path(); ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.save(); path(); ctx.clip(); ctx.fillStyle = fill; ctx.fillRect(-80, 74 - 144 * level, 160, 200); ctx.restore();
+  path(); ctx.lineWidth = 8; ctx.strokeStyle = color; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-32, -72); ctx.lineTo(32, -72); ctx.lineCap = 'round'; ctx.stroke();
+  ctx.fillStyle = color; [[-16, 44, 6], [12, 30, 8], [4, 56, 5]].forEach(([a, b, r]) => { ctx.beginPath(); ctx.arc(a, b, r, 0, 7); ctx.fill(); });
+  ctx.restore();
+}
+
+// ---------- the wiring diagram: genes as light switches, 19 links, no names ----------
+const NODES = [[480, 300], [800, 270], [1120, 290], [1440, 320], [380, 555], [700, 535], [1020, 565], [1340, 545],
+  [560, 810], [960, 820], [1320, 800]];
+// [from, to, 1 = turns on (arrow) / 0 = turns off (bar)]
+const EDGES = [[0, 1, 1], [1, 2, 1], [2, 3, 0], [0, 4, 1], [0, 5, 0], [1, 5, 1], [1, 6, 0], [2, 6, 1], [2, 7, 0], [3, 7, 1],
+  [4, 5, 0], [5, 6, 1], [6, 7, 1], [4, 8, 1], [5, 8, 0], [5, 9, 1], [6, 9, 0], [6, 10, 1], [7, 10, 1]];
+const DX = 910, DY = 545;            // centre of the layout
+const qb = (a, c, b, t) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * c + t * t * b;
+
+function sw(ctx, x, y, s, o = {}) {
+  const { stroke = C.slate, knob = C.blue, on = true, alpha = 1, fill = '#fff' } = o;
+  if (alpha <= 0 || s <= 0) return;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.scale(s, s);
+  box(ctx, -42, -56, 84, 112, 16, fill, stroke, 5);
+  box(ctx, -15, -34, 30, 68, 14, C.panel, stroke, 4);
+  box(ctx, -11, on ? -30 : 0, 22, 30, 9, knob);
+  ctx.fillStyle = stroke; [-46, 46].forEach(v => { ctx.beginPath(); ctx.arc(0, v, 3.5, 0, 7); ctx.fill(); });
+  ctx.restore();
+}
+function wireGeom(a, b, i) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), k = (i % 2 ? 1 : -1) * .08 * L;
+  const ux = dx / L, uy = dy / L, r = Math.min(42 / Math.max(Math.abs(ux), 1e-6), 56 / Math.max(Math.abs(uy), 1e-6)) + 14;
+  const c = [(a[0] + b[0]) / 2 - uy * k, (a[1] + b[1]) / 2 + ux * k];
+  const pt = t => [qb(a[0], c[0], b[0], t), qb(a[1], c[1], b[1], t)];
+  return { pt, t0: r / L, t1: 1 - (r + 6) / L };
+}
+function wire(ctx, a, b, p, color, w, kind, i, o = {}) {
+  if (p <= 0) return;
+  const { dash = null, glow = 0, glowColor = C.wash } = o, g = wireGeom(a, b, i), te = g.t0 + (g.t1 - g.t0) * clamp(p);
+  ctx.save(); ctx.beginPath();
+  for (let s = 0; s <= 32; s++) { const P = g.pt(g.t0 + (te - g.t0) * s / 32); s ? ctx.lineTo(...P) : ctx.moveTo(...P); }
+  ctx.lineCap = 'round';
+  if (glow > 0) { ctx.strokeStyle = glowColor; ctx.lineWidth = w + glow; ctx.stroke(); }
+  if (dash) ctx.setLineDash(dash);
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke(); ctx.setLineDash([]);
+  if (p >= .999) {
+    const P = g.pt(g.t1), Q = g.pt(g.t1 - .02); ctx.translate(P[0], P[1]); ctx.rotate(Math.atan2(P[1] - Q[1], P[0] - Q[0]));
+    ctx.fillStyle = color; ctx.strokeStyle = color;
+    if (kind) { ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-18, -15); ctx.lineTo(-18, 15); ctx.closePath(); ctx.fill(); }
+    else { ctx.beginPath(); ctx.moveTo(2, -17); ctx.lineTo(2, 17); ctx.lineWidth = w + 2; ctx.stroke(); }
+  }
+  ctx.restore();
+}
+const wireMid = (e, i) => wireGeom(NODES[e[0]], NODES[e[1]], i).pt(.5);
+// o.edge(i) -> {p, color, w}; o.node(i) -> {p, stroke, knob}
+function diagram(ctx, o) {
+  ctx.save(); ctx.translate(o.ox || 0, o.oy || 0); ctx.scale(o.sc || 1, o.sc || 1);
+  if (o.under) o.under(ctx);
+  EDGES.forEach((e, i) => { const s = o.edge(i); wire(ctx, NODES[e[0]], NODES[e[1]], s.p, s.color || C.blue, s.w || 7, e[2], i); });
+  if (o.over) o.over(ctx);
+  NODES.forEach((n, i) => { const s = o.node(i); if (s.p > 0) sw(ctx, n[0], n[1], back(s.p), { on: i % 3 !== 1, alpha: clamp(s.p * 3), ...s }); });
+  ctx.restore();
+}
+// a small wiring diagram: the same genes, one random choice of links
+function tile(ctx, cx, cy, w, h, seed, o = {}) {
+  const { color = C.blue, border = C.line, alpha = 1, bw = 3, extra = null, s = 1 } = o;
+  if (alpha <= 0 || s <= 0) return;
+  const R = rng(seed * 7919 + 13);
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(cx, cy); ctx.scale(s, s);
+  box(ctx, -w / 2, -h / 2, w, h, Math.min(w, h) * .1, '#fff', border, bw);
+  const sc = Math.min(w * .84 / 1144, h * .78 / 662);
+  ctx.scale(sc, sc); ctx.translate(-DX, -DY);
+  ctx.strokeStyle = color; ctx.lineWidth = 2.4 / sc; ctx.lineCap = 'round';
+  const line = (a, b) => { ctx.beginPath(); ctx.moveTo(...NODES[a]); ctx.lineTo(...NODES[b]); ctx.stroke(); };
+  EDGES.forEach(e => { if (R() < .6) line(e[0], e[1]); });
+  for (let k = 0; k < 3; k++) { const a = Math.floor(R() * 11), b = Math.floor(R() * 11); if (a !== b) line(a, b); }
+  if (extra) extra(ctx, sc);
+  NODES.forEach(n => box(ctx, n[0] - 42, n[1] - 56, 84, 112, 20, '#fff', C.slate, 2.2 / sc));
+  ctx.restore();
+}
+
+// ---------- the fact card ----------
+function factCard(ctx, cx, cy, o = {}) {
+  const { s = 1, alpha = 1, k = 0, state = 'ok', w = 560, h = 150 } = o;
+  if (alpha <= 0 || s <= 0) return;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(cx, cy); ctx.scale(s, s);
+  const x0 = -w / 2, y0 = -h / 2, bad = state === 'fail', acc = bad ? C.red : C.blue;
+  box(ctx, x0, y0, w, h, 18, bad ? C.redWash : '#fff', bad ? C.red : C.bar, 3);
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x0, y0, w, h, 18); ctx.clip(); ctx.fillStyle = acc; ctx.fillRect(x0, y0, 12, h); ctx.restore();
+  text(ctx, `FACT ${String(k + 1).padStart(2, '0')}`, x0 + 40, y0 + 34, { size: 22, weight: 600, font: MONO, color: C.muted, align: 'left' });
+  const on = k % 3 !== 1;
+  sw(ctx, x0 + 76, y0 + 96, .36, { knob: acc });
+  if (on) arrowLine(ctx, x0 + 104, y0 + 96, x0 + 178, y0 + 96, 1, acc, 6);
+  else { polyPartial(ctx, [[x0 + 104, y0 + 96], [x0 + 172, y0 + 96]], 1, acc, 6); polyPartial(ctx, [[x0 + 176, y0 + 82], [x0 + 176, y0 + 110]], 1, acc, 7); }
+  sw(ctx, x0 + 206, y0 + 96, .36, { knob: acc, on });
+  text(ctx, on ? 'turns on' : 'turns off', x0 + 252, y0 + 80, { size: 38, weight: 800, align: 'left' });
+  text(ctx, 'quoted from the abstract', x0 + 252, y0 + 120, { size: 22, weight: 500, align: 'left', color: C.muted });
+  ctx.restore();
+}
+
+// ---------- the scenes ----------
+const SCENES = {
+  '0-11_cost': { time: '0:11', dur: 6,
+    line: "Here's why it matters. A single experiment can cost a scientist thousands of dollars and months of work.",
+    draw(ctx, t) {
+      // price tag drops in on its string and swings to rest
+      const ty = lerp(-760, 0, back(seg(t, .15, .95)));
+      const swing = t > .95 ? .2 * Math.exp(-2.4 * (t - .95)) * Math.sin(7 * (t - .95)) : 0;
+      ctx.save(); ctx.translate(600, 130 + ty);
+      ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fillStyle = C.slate; ctx.fill();
+      ctx.rotate(swing);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 140); ctx.strokeStyle = C.slate; ctx.lineWidth = 4; ctx.stroke();
+      ctx.translate(0, 120);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(200, 120); ctx.lineTo(200, 500); ctx.lineTo(-200, 500); ctx.lineTo(-200, 120); ctx.closePath();
+      ctx.fillStyle = C.wash; ctx.fill(); ctx.lineJoin = 'round'; ctx.lineWidth = 10; ctx.strokeStyle = C.blue; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 82, 18, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 6; ctx.stroke();
+      const pop = back(seg(t, .95, 1.4));
+      ctx.save(); ctx.translate(0, 290); ctx.scale(pop, pop);
+      text(ctx, '$1,000s', 0, 0, { size: 92, weight: 900, color: C.blue, max: 350, alpha: seg(t, .95, 1.05) }); ctx.restore();
+      text(ctx, 'per experiment', 0, 390, { size: 34, weight: 600, color: C.slate, alpha: seg(t, 1.2, 1.6) });
+      ctx.restore();
+      text(ctx, 'Thousands of dollars', 600, 860 + lerp(24, 0, eo(seg(t, 1.4, 1.9))), { size: 58, weight: 800, alpha: seg(t, 1.4, 1.8) });
+
+      // calendar: pages flip faster and faster
+      const ca = seg(t, .4, .8), cy = lerp(60, 0, eo(seg(t, .4, .9)));
+      const M = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL'], F = [1.3, 2.0, 2.6, 3.1, 3.5, 3.85], FD = .32;
+      const done = F.filter(f => t >= f + FD).length, flipping = F.findIndex(f => t >= f && t < f + FD);
+      const X = 1320, top = 230, w = 460, h = 500;
+      ctx.save(); ctx.globalAlpha = ca; ctx.translate(0, cy);
+      const page = (m, sy = 1, shade = 0) => {
+        ctx.save(); ctx.translate(0, top + 100); ctx.scale(1, sy); ctx.translate(0, -(top + 100));
+        box(ctx, X - w / 2, top + 100, w, h - 100, [0, 0, 22, 22], mix('#ffffff', C.line, shade), C.slate, 5);
+        text(ctx, M[m], X, top + 190, { size: 110, weight: 900, color: C.ink });
+        const R = rng(m + 5);
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++)
+          box(ctx, X - 3 * 56 - 22 + c * 56, top + 268 + r * 52, 44, 38, 7, R() < .28 ? C.blue : C.line);
+        ctx.restore();
+      };
+      box(ctx, X - w / 2 + 10, top + 110, w, h - 100, [0, 0, 22, 22], C.line);           // pages behind
+      if (flipping >= 0) { page(Math.min(done + 1, M.length - 1)); const p = eio(seg(t, F[flipping], F[flipping] + FD)); if (p < .98) page(done, 1 - p, p); }
+      else page(Math.min(done, M.length - 1));
+      box(ctx, X - w / 2, top, w, 104, [22, 22, 0, 0], C.blue, C.blue, 5);
+      [-110, 110].forEach(dx => box(ctx, X + dx - 10, top - 30, 20, 64, 10, C.slate));
+      ctx.restore();
+      text(ctx, 'Months of work', X, 860 + lerp(24, 0, eo(seg(t, 2.3, 2.8))), { size: 58, weight: 800, alpha: seg(t, 2.3, 2.7) });
+    } },
+
+  '0-17_28billion': { time: '0:17', dur: 6,
+    line: "And in the US alone, about $28 billion a year goes to research that other scientists can't reproduce.",
+    draw(ctx, t) {
+      const i1 = .62, i2 = 1.35;
+      if (t > i1 && t < i1 + .5) { ctx.fillStyle = C.wash; ctx.globalAlpha = .8 * (1 - (t - i1) / .5); ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+      ctx.save(); ctx.translate(shake(t, i1, 24) + shake(t, i2, 12), shake(t, i1, 10, 10, 47));
+      // impact ring
+      if (t > i1 && t < i1 + .6) { const p = (t - i1) / .6, s = 1 + .12 * eo(p); ctx.save(); ctx.globalAlpha = 1 - p;
+        box(ctx, 960 - 820 * s, 400 - 150 * s, 1640 * s, 300 * s, 40, null, C.blue, 6 * (1 - p) + 1); ctx.restore(); }
+      const s1 = lerp(2.4, 1, eo(seg(t, .3, i1)));
+      ctx.save(); ctx.translate(960, 400); ctx.scale(s1, s1);
+      text(ctx, '$28 BILLION', 0, 0, { size: 230, weight: 900, color: C.blue, max: 1600, ls: -4, alpha: seg(t, .3, .42) }); ctx.restore();
+      const s2 = lerp(2.4, 1, eo(seg(t, 1.05, i2)));
+      ctx.save(); ctx.translate(960, 610); ctx.scale(s2, s2);
+      text(ctx, 'A YEAR', 0, 0, { size: 140, weight: 900, color: C.ink, ls: 8, alpha: seg(t, 1.05, 1.17) }); ctx.restore();
+      ctx.restore();
+      text(ctx, "on research other scientists can't reproduce", 960, 745 + lerp(20, 0, eo(seg(t, 2.0, 2.6))),
+        { size: 50, weight: 600, color: C.slate, alpha: seg(t, 2.0, 2.5) });
+      text(ctx, 'Freedman, Cockburn & Simcoe, PLOS Biology 2015 · US preclinical research', 960, 835,
+        { size: 27, weight: 500, color: C.muted, alpha: seg(t, 2.8, 3.3) });
+    } },
+
+  '0-28_switches': { time: '0:28', dur: 8,
+    line: "We read 300 papers on how a flower grows. Together, they describe 19 ways genes switch each other on and off. Think of it as the flower's wiring diagram.",
+    draw(ctx, t) {
+      // papers fall into a pile, then the pile shrinks into the corner
+      const m = eio(seg(t, 3.0, 3.8)), R = rng(11);
+      ctx.save(); ctx.translate(lerp(960, 170, m), lerp(620, 165, m)); ctx.scale(lerp(1, .3, m), lerp(1, .3, m));
+      for (let k = 0; k < 24; k++) {
+        const jx = (R() - .5) * 140, rot = (R() - .5) * .5, t0 = .15 + k * .09, p = seg(t, t0, t0 + .45);
+        if (p <= 0) continue;
+        const side = k % 2 ? 1 : -1;                // slide in from the sides, clear of the counter
+        paper(ctx, lerp(side * 1250, jx, eo(p)), lerp(-120, 40 - k * 7, eo(p)) - Math.sin(p * Math.PI) * 90, 240, 310,
+          { rot: rot + (1 - eo(p)) * side * .8, seed: k + 1 });
+      }
+      ctx.restore();
+      const n = Math.round(300 * eo(seg(t, .2, 2.7)));
+      text(ctx, `${n} papers`, 960, 150, { size: 84, weight: 900, alpha: seg(t, .2, .5) * (1 - m) });
+      text(ctx, '300 papers', 170, 285, { size: 30, weight: 700, color: C.slate, alpha: m });
+
+      // genes as switches, then the wires between them
+      const ep = i => eo(seg(t, 4.5 + i * .11, 4.95 + i * .11));
+      diagram(ctx, { node: i => ({ p: seg(t, 3.7 + i * .1, 4.2 + i * .1) }), edge: i => ({ p: ep(i) }) });
+      const links = EDGES.filter((e, i) => ep(i) >= 1).length;
+      text(ctx, "The flower's wiring diagram", 960, 105 + lerp(16, 0, eo(seg(t, 5.6, 6.1))), { size: 66, weight: 800, alpha: seg(t, 5.6, 6.0) });
+      text(ctx, `${links} links`, 960, 178, { size: 38, weight: 700, color: C.blue, alpha: seg(t, 4.95, 5.2) });
+    } },
+
+  '0-38_sparks': { time: '0:38', dur: 6,
+    line: "Put all 19 together, and the wiring doesn't work. It can't explain what scientists actually saw.",
+    draw(ctx, t) {
+      const order = [3, 11, 6, 15, 0, 17, 9, 13], T = .6, step = .3, all = 3.0;
+      const sparkAt = i => { const k = order.indexOf(i); return k < 0 ? all : T + k * step; };
+      if (t > all && t < all + .45) { ctx.fillStyle = C.redWash; ctx.globalAlpha = .7 * (1 - (t - all) / .45); ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+      ctx.save(); ctx.translate(shake(t, all, 16, 7), shake(t, all, 8, 7, 41));
+      const red = p => mix(C.blue, C.red, p);
+      diagram(ctx, {
+        edge: i => ({ p: 1, color: red(seg(t, sparkAt(i), sparkAt(i) + .2)) }),
+        node: i => ({ p: 1, stroke: mix(C.slate, C.red, seg(t, all, all + .25)), knob: red(seg(t, all, all + .25)) }),
+      });
+      order.forEach((i, k) => { const [x, y] = wireMid(EDGES[i], i); burst(ctx, x, y, seg(t, T + k * step, T + k * step + .6), C.red, i + 3, 70); });
+      [1, 5, 6, 9].forEach((i, k) => burst(ctx, NODES[i][0], NODES[i][1], seg(t, all + k * .05, all + .7 + k * .05), C.red, 40 + i, 110));
+      ctx.restore();
+      const out = seg(t, 3.0, 3.3);
+      text(ctx, "The flower's wiring diagram", 960, 105, { size: 66, weight: 800, alpha: 1 - out });
+      text(ctx, '19 links', 960, 178, { size: 38, weight: 700, color: C.blue, alpha: 1 - out });
+      const a = seg(t, 3.2, 3.6), ww = tw(ctx, "The wiring doesn't work", 76, 900);
+      ctx.save(); ctx.globalAlpha = a; ctx.translate(0, lerp(16, 0, eo(a)));
+      const wx = 960 - ww / 2 - 60;               // warning triangle
+      ctx.beginPath(); ctx.moveTo(wx, 70); ctx.lineTo(wx + 38, 138); ctx.lineTo(wx - 38, 138); ctx.closePath();
+      ctx.fillStyle = C.red; ctx.lineJoin = 'round'; ctx.lineWidth = 8; ctx.strokeStyle = C.red; ctx.fill(); ctx.stroke();
+      text(ctx, '!', wx, 112, { size: 44, weight: 900, color: '#fff' });
+      text(ctx, "The wiring doesn't work", 960 + 20, 105, { size: 76, weight: 900, color: C.red });
+      ctx.restore();
+      text(ctx, "It can't explain what scientists saw", 960, 182, { size: 40, weight: 600, color: C.slate, alpha: seg(t, 3.5, 3.9) });
+    } },
+
+  '0-47_factcards': { time: '0:47', dur: 6,
+    line: 'So we built the warning system. Step one: an AI reads all 300 papers and pulls out the facts.',
+    draw(ctx, t) {
+      const pa = seg(t, 0, .35);
+      ctx.save(); ctx.globalAlpha = pa;
+      box(ctx, 170, 170, 600, 720, 22, '#fff', C.slate, 4);
+      text(ctx, 'ABSTRACT', 220, 225, { size: 26, weight: 600, font: MONO, color: C.muted, align: 'left', ls: 3 });
+      ctx.restore();
+      text(ctx, 'One paper', 470, 115, { size: 44, weight: 800, alpha: pa });
+      text(ctx, 'Facts', 1420, 115, { size: 44, weight: 800, alpha: seg(t, .9, 1.2) });
+      const R = rng(4), HL = [2, 5, 8, 11], lines = [];
+      for (let i = 0; i < 14; i++) lines.push(330 + R() * 160);
+      ctx.globalAlpha = pa;
+      lines.forEach((lw, i) => {
+        const y = 285 + i * 42, k = HL.indexOf(i), hs = .5 + k * .7, hp = k < 0 ? 0 : eo(seg(t, hs, hs + .35));
+        if (hp > 0) box(ctx, 208, y - 8, (lw + 24) * hp, 30, 6, C.wash);
+        box(ctx, 220, y, lw, 14, 4, hp > .5 ? C.blue : C.bar);
+      });
+      ctx.globalAlpha = 1;
+      HL.forEach((li, k) => {
+        const fs = .85 + k * .7, p = eo(seg(t, fs, fs + .6)); if (seg(t, fs, fs + .6) <= 0) return;
+        const sx = 220 + lines[li] / 2, sy = 285 + li * 42 + 7, ex = 1420, ey = 240 + k * 185;
+        const bx = lerp(sx, ex, p), by = lerp(sy, ey, p) - Math.sin(p * Math.PI) * 60;
+        factCard(ctx, bx, by, { k, s: lerp(.3, 1, p), alpha: seg(t, fs, fs + .15) });
+      });
+    } },
+
+  '0-53_shatter': { time: '0:53', dur: 8,
+    line: "But AI can make things up. So if a fact isn't written in the paper, word for word, it's thrown out. 128 facts survive.",
+    draw(ctx, t) {
+      text(ctx, 'In the paper, word for word?', 960, 150, { size: 60, weight: 800, alpha: seg(t, .2, .6) * (1 - seg(t, 4.6, 5.0)) });
+      const cy = 430, xs = [350, 960, 1570], scan = [[.9, 1.5], [2.5, 3.1], [1.7, 2.3]], S = .95, cw = 560 * S, ch = 150 * S;
+      const slide = eio(seg(t, 4.6, 5.3)), up = lerp(0, -40, slide);
+      const xAt = k => k === 0 ? lerp(350, 640, slide) : k === 2 ? lerp(1570, 1280, slide) : 960;
+      [0, 2, 1].forEach(k => {
+        const [a, b] = scan[k], x = xAt(k), y = cy + up, bad = k === 1, failed = bad && t > b;
+        if (bad && t >= 3.75) return;
+        const pop = seg(t, k * .12, .45 + k * .12);
+        ctx.save();
+        if (bad) ctx.translate(shake(t, 3.35, 14, 6, 60), 0);
+        factCard(ctx, x, y, { k: [0, 4, 2][k], s: S * back(pop), alpha: clamp(pop * 3), state: failed ? 'fail' : 'ok' });
+        const sp = seg(t, a, b);
+        if (sp > 0 && sp < 1) {                     // scanner
+          const lx = x - cw / 2 + cw * sp;
+          ctx.save(); ctx.beginPath(); ctx.roundRect(x - cw / 2, y - ch / 2, cw, ch, 18); ctx.clip();
+          ctx.fillStyle = 'rgba(219,234,254,.6)'; ctx.fillRect(x - cw / 2, y - ch / 2, cw * sp, ch); ctx.restore();
+          polyPartial(ctx, [[lx, y - ch / 2 - 14], [lx, y + ch / 2 + 14]], 1, C.blue, 6);
+        }
+        if (!bad) checkBadge(ctx, x + cw / 2 - 6, y - ch / 2 + 6, 30, seg(t, b, b + .3), { draw: seg(t, b + .15, b + .45) });
+        else {
+          crossBadge(ctx, x + cw / 2 - 6, y - ch / 2 + 6, 30, seg(t, b, b + .3), { draw: seg(t, b + .1, b + .4) });
+          const st = seg(t, 3.1, 3.35);
+          if (st > 0) { ctx.save(); ctx.globalAlpha = st; ctx.translate(x, y); ctx.rotate(-.1); ctx.scale(lerp(1.8, 1, eo(st)), lerp(1.8, 1, eo(st)));
+            box(ctx, -230, -38, 460, 76, 10, 'rgba(255,255,255,.9)', C.red, 6);
+            text(ctx, 'NOT IN THE PAPER', 0, 2, { size: 40, weight: 900, color: C.red, ls: 3 }); ctx.restore(); }
+          const cr = seg(t, 3.55, 3.75);             // cracks
+          if (cr > 0) { const R = rng(9); for (let j = 0; j < 7; j++) { const ang = j / 7 * 6.28 + R(); polyPartial(ctx,
+            [[x, y], [x + Math.cos(ang) * 90, y + Math.sin(ang) * 50], [x + Math.cos(ang + .3) * 260, y + Math.sin(ang + .3) * 90]], cr, C.red, 3); } }
+        }
+        ctx.restore();
+      });
+      // shards of the fake card
+      const st = t - 3.75;
+      if (st > 0 && st < 1.6) {
+        const R = rng(21), gx = 5, gy = 3, P = [];
+        for (let j = 0; j <= gy; j++) for (let i = 0; i <= gx; i++) {
+          const inner = i > 0 && i < gx && j > 0 && j < gy;
+          P.push([960 - cw / 2 + cw * i / gx + (inner ? (R() - .5) * 60 : 0), cy - ch / 2 + ch * j / gy + (inner ? (R() - .5) * 30 : 0)]);
+        }
+        const at = (i, j) => P[j * (gx + 1) + i];
+        for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++) for (const tri of [[at(i, j), at(i + 1, j), at(i + 1, j + 1)], [at(i, j), at(i + 1, j + 1), at(i, j + 1)]]) {
+          const c = [(tri[0][0] + tri[1][0] + tri[2][0]) / 3, (tri[0][1] + tri[1][1] + tri[2][1]) / 3];
+          const vx = (c[0] - 960) * 2.2 + (R() - .5) * 300, vy = (c[1] - cy) * 4 - 250 - R() * 250, w = (R() - .5) * 10;
+          const dx = vx * st, dy = vy * st + 1400 * st * st;
+          ctx.save(); ctx.globalAlpha = clamp(1 - st / 1.3); ctx.translate(c[0] + dx, c[1] + dy); ctx.rotate(w * st);
+          ctx.beginPath(); tri.forEach((q, n) => n ? ctx.lineTo(q[0] - c[0], q[1] - c[1]) : ctx.moveTo(q[0] - c[0], q[1] - c[1])); ctx.closePath();
+          ctx.fillStyle = C.redWash; ctx.fill(); ctx.strokeStyle = C.red; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+        }
+      }
+      // the counter
+      const ca = seg(t, 5.0, 5.3), n = Math.round(128 * eo(seg(t, 5.1, 6.6)));
+      const wn = tw(ctx, '128', 180, 900), wr = tw(ctx, ' facts survive', 70, 800), x0 = 960 - (wn + wr) / 2;
+      ctx.save(); ctx.globalAlpha = ca; ctx.translate(0, lerp(30, 0, eo(ca)));
+      text(ctx, String(n), x0 + wn, 690, { size: 180, weight: 900, color: C.blue, align: 'right' });
+      text(ctx, ' facts survive', x0 + wn, 712, { size: 70, weight: 800, align: 'left' });
+      ctx.restore();
+    } },
+
+  '1-01_solver': { time: '1:01', dur: 8,
+    line: "Step two is the heart of it: our solver. Think of it as a detective that tries every possible way to wire those facts together. Not some. Every single one.",
+    draw(ctx, t) {
+      const rows = [400, 620, 840], TW = 300, TH = 190, SP = 340, dirs = [-1, 1, -1], spd = [1, 1.25, .9];
+      const off = 9000 * eio(seg(t, .2, 6.6));
+      const wall = (alpha = 1) => rows.forEach((y, r) => {
+        const o = dirs[r] * off * spd[r], j0 = Math.floor((-o - 400) / SP), j1 = Math.ceil((W - o + 400) / SP);
+        for (let j = j0; j <= j1; j++) tile(ctx, j * SP + o + (r % 2) * 170, y, TW, TH, r * 100003 + j, { alpha });
+      });
+      wall(.9);
+      // the detective's lens, magnifying what passes under it
+      const lp = back(seg(t, .5, 1.1)), LX = 960, LY = 620, LR = 200;
+      if (lp > 0) {
+        ctx.save(); ctx.translate(LX, LY); ctx.scale(lp, lp); ctx.translate(-LX, -LY);
+        ctx.save(); ctx.beginPath(); ctx.arc(LX, LY, LR, 0, 7); ctx.clip(); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.translate(LX, LY); ctx.scale(1.7, 1.7); ctx.translate(-LX, -LY); wall(1);
+        ctx.restore();
+        ctx.save(); ctx.beginPath(); ctx.arc(LX, LY, LR, 0, 7); ctx.fillStyle = 'rgba(219,234,254,.25)'; ctx.fill(); ctx.restore();
+        magnifier(ctx, LX, LY, LR, { glass: null });
+        ctx.restore();
+      }
+      // label
+      const a = seg(t, 0, .4), w = tw(ctx, 'SOLVER', 130, 900, 'Inter', 10);
+      ctx.save(); ctx.globalAlpha = a; box(ctx, 0, 0, W, 300, 0, 'rgba(255,255,255,.92)'); ctx.restore();
+      magnifier(ctx, 960 - w / 2 - 60, 118, 38);
+      text(ctx, 'SOLVER', 960 + 40, 125, { size: 130, weight: 900, color: C.blue, ls: 10, alpha: a });
+      text(ctx, 'Tries every possible wiring', 960, 248, { size: 50, weight: 700, color: C.slate, alpha: seg(t, 3.0, 3.5) });
+    } },
+
+  '1-17_2004': { time: '1:17', dur: 8,
+    line: "One of those six isn't in any paper we read. But scientists published it back in 2004. The solver pointed to a real finding, just because something didn't add up.",
+    draw(ctx, t) {
+      const sc = .75, ox = 640 - DX * sc, oy = 540 - DY * sc;
+      const glow = t < 1.4 ? 0 : 20 + 12 * Math.sin((t - 1.4) * 6) * (1 - seg(t, 6.0, 7.0));
+      diagram(ctx, { ox, oy, sc, edge: () => ({ p: 1, color: C.bar }), node: () => ({ p: 1, knob: C.bar, stroke: C.muted }),
+        over: c => wire(c, NODES[8], NODES[9], eo(seg(t, .6, 1.4)), C.blue, 10, 1, 20, { dash: t < 1.4 ? [18, 14] : null, glow }) });
+      const [mx, my] = wireGeom(NODES[8], NODES[9], 20).pt(.5), LX = ox + mx * sc, LY = oy + my * sc;
+      pill(ctx, 'Not in any paper we read', LX, LY + 70, { size: 32, alpha: seg(t, 1.5, 1.9) });
+      // the 2004 paper slides in
+      const sp = eo(seg(t, 3.0, 3.8)), PX = lerp(2350, 1460, sp), PY = 520, pw = 480, ph = 640;
+      if (sp > 0) {
+        ctx.save(); ctx.translate(PX, PY); ctx.rotate(lerp(.25, 0, sp));
+        box(ctx, -pw / 2, -ph / 2, pw, ph, 18, '#fff', C.slate, 5);
+        text(ctx, '2004', 0, -ph / 2 + 120, { size: 150, weight: 900, color: C.blue });
+        text(ctx, 'Published model', 0, -ph / 2 + 215, { size: 32, weight: 700, color: C.slate });
+        tile(ctx, 0, 60, 380, 230, 5, { border: C.line, extra: (c, s) => {
+          c.save(); c.strokeStyle = C.wash; c.lineWidth = 16 / s; c.beginPath(); c.moveTo(...NODES[8]); c.lineTo(...NODES[9]); c.stroke();
+          c.strokeStyle = C.blue; c.lineWidth = 6 / s; c.stroke(); c.restore(); } });
+        [0, 1, 2].forEach(i => box(ctx, -pw / 2 + 50, 220 + i * 30, i === 2 ? 220 : 380, 12, 4, C.bar));
+        ctx.restore();
+      }
+      // connect the link to the paper, then the check
+      const cp = eio(seg(t, 4.3, 5.0));
+      if (cp > 0) {
+        ctx.save(); ctx.setLineDash([16, 14]);
+        const pts = []; for (let i = 0; i <= 30; i++) { const u = i / 30;
+          pts.push([qb(LX + 160, 1000, 1270, u), qb(LY - 10, LY - 160, 580, u)]); }
+        polyPartial(ctx, pts, cp, C.blue, 6); ctx.restore();
+      }
+      checkBadge(ctx, 1460 + 190, 580 - 115, 42, seg(t, 5.0, 5.35), { draw: seg(t, 5.2, 5.6) });
+      text(ctx, 'The solver found it anyway', 1460, 905 - 20, { size: 38, weight: 800, alpha: seg(t, 5.4, 5.8) });
+    } },
+
+  '1-49_20q': { time: '1:49', dur: 8,
+    line: 'So which experiment should you run next? LabLoop picks the one that cuts the possibilities in half, whatever the result. Like the perfect question in 20 Questions.',
+    draw(ctx, t) {
+      const R = rng(77), N = 40, cols = 10, SX = 172, SY = 128, x0 = 960 - 4.5 * SX, y0 = 360;
+      const pile = [], d = [];
+      for (let k = 0; k < N; k++) { pile.push([960 + (R() - .5) * 300, 560 + (R() - .5) * 180, (R() - .5) * .9]); d.push(R() * .8); }
+      const idx = [...Array(N).keys()]; for (let i = N - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+      const gone = new Set(idx.slice(0, N / 2));
+      for (let k = 0; k < N; k++) {
+        const ap = seg(t, .2 + k * .025, .5 + k * .025); if (ap <= 0) continue;
+        const m = eio(seg(t, 1.6 + (k % cols) * .03, 2.4 + (k % cols) * .03));
+        const gx = x0 + (k % cols) * SX, gy = y0 + Math.floor(k / cols) * SY;
+        const f = gone.has(k) ? eo(seg(t, 4.0 + d[k], 4.6 + d[k])) : 0;
+        const keep = gone.has(k) ? 0 : seg(t, 5.0, 5.4);
+        ctx.save(); ctx.translate(lerp(pile[k][0], gx, m), lerp(pile[k][1], gy, m) + f * 20); ctx.rotate(lerp(pile[k][2], 0, m));
+        tile(ctx, 0, 0, 150, 104, k + 500, { s: back(ap) * lerp(1, .82, f), alpha: lerp(1, .1, f), border: mix(C.line, C.blue, keep), bw: lerp(3, 5, keep) });
+        ctx.restore();
+      }
+      const tt = 'Like 20 Questions', w = tw(ctx, tt, 92, 900), a = seg(t, 0, .4);
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.beginPath(); ctx.arc(960 - w / 2 - 70, 128, 46, 0, 7); ctx.fillStyle = C.blue; ctx.fill(); ctx.restore();
+      text(ctx, '?', 960 - w / 2 - 70, 131, { size: 64, weight: 900, color: '#fff', alpha: a });
+      text(ctx, tt, 960 + 30, 128, { size: 92, weight: 900, alpha: a });
+      pill(ctx, 'One question to ask next', 960, 240, { alpha: seg(t, 2.6, 3.0) * (1 - seg(t, 5.0, 5.3)) });
+      pill(ctx, 'Half ruled out, whatever the answer', 960, 240, { alpha: seg(t, 5.2, 5.5) });
+    } },
+
+  '2-04_robot': { time: '2:04', dur: 6,
+    line: 'LabLoop writes the lab instructions, ready for a robot. For the demo, we simulate the result: off.',
+    draw(ctx, t) {
+      // the instruction sheet with its plate map
+      const sa = seg(t, 0, .35);
+      ctx.save(); ctx.globalAlpha = sa; ctx.translate(lerp(-60, 0, eo(sa)), 0);
+      box(ctx, 120, 140, 680, 760, 22, '#fff', C.slate, 4);
+      text(ctx, 'LAB INSTRUCTIONS', 164, 200, { size: 30, weight: 600, font: MONO, color: C.blue, align: 'left', ls: 3 });
+      text(ctx, 'Switch one gene off · check another', 164, 248, { size: 28, weight: 600, color: C.slate, align: 'left' });
+      box(ctx, 164, 285, 592, 420, 18, C.panel, C.line, 3);
+      const type = c => c < 4 ? 0 : c < 8 ? 1 : 2, wf = [C.blue, '#fff', C.slate], ws = [C.blue, C.muted, C.slate];
+      for (let c = 0; c < 12; c++) for (let r = 0; r < 8; r++) {
+        const p = back(seg(t, .3 + c * .06, .6 + c * .06)); if (p <= 0) continue;
+        ctx.beginPath(); ctx.arc(207 + c * 46, 334 + r * 46, 16 * p, 0, 7); ctx.fillStyle = wf[type(c)]; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = ws[type(c)]; ctx.stroke();
+      }
+      ['Sample', 'Blank', 'Reference'].forEach((s, i) => {
+        const lx = 190 + i * 200; ctx.beginPath(); ctx.arc(lx, 760, 15, 0, 7); ctx.fillStyle = wf[i]; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = ws[i]; ctx.stroke();
+        text(ctx, s, lx + 28, 761, { size: 30, weight: 600, color: C.slate, align: 'left' });
+      });
+      text(ctx, 'Ready for a robot', 164, 840, { size: 32, weight: 800, color: C.blue, align: 'left', alpha: seg(t, .9, 1.3) });
+      ctx.restore();
+
+      // the robot arm pipettes into the plate
+      const ra = seg(t, .3, .7);
+      ctx.save(); ctx.globalAlpha = ra;
+      polyPartial(ctx, [[900, 860], [1840, 860]], 1, C.slate, 6);
+      box(ctx, 1040, 815, 400, 45, 8, '#fff', C.slate, 5);
+      const SX = 1640, SY = 640, L1 = 320, L2 = 300, wells = [1, 3, 5, 7];
+      const keys = [[0, 1480, 700]];
+      wells.forEach((i, k) => { const s = .9 + k * .75, x = 1065 + i * 50; keys.push([s + .35, x, 760], [s + .55, x, 826], [s + .75, x, 760]); });
+      keys.push([4.5, 1480, 700]);
+      let tip = keys[keys.length - 1].slice(1);
+      for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) {
+        const p = eio(seg(t, keys[i - 1][0], keys[i][0])); tip = [lerp(keys[i - 1][1], keys[i][1], p), lerp(keys[i - 1][2], keys[i][2], p)]; break; }
+      for (let i = 0; i < 8; i++) {
+        const k = wells.indexOf(i), lit = k >= 0 && t > .9 + k * .75 + .5;
+        ctx.beginPath(); ctx.arc(1065 + i * 50, 832, 13, 0, 7); ctx.fillStyle = lit ? C.blue : '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.slate; ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(1560, 860); ctx.lineTo(1720, 860); ctx.lineTo(1690, 795); ctx.lineTo(1590, 795); ctx.closePath(); ctx.fillStyle = C.slate; ctx.fill();
+      box(ctx, 1618, 640, 44, 160, 10, C.slate);
+      const wx = tip[0], wy = tip[1] - 76, dx = wx - SX, dy = wy - SY, dd = Math.min(Math.hypot(dx, dy), L1 + L2 - 1);
+      const aa = Math.acos(clamp((L1 * L1 + dd * dd - L2 * L2) / (2 * L1 * dd), -1, 1)), base = Math.atan2(dy, dx);
+      const elbows = [base + aa, base - aa].map(th => [SX + L1 * Math.cos(th), SY + L1 * Math.sin(th)]);
+      const E = elbows[0][1] < elbows[1][1] ? elbows[0] : elbows[1];
+      polyPartial(ctx, [[SX, SY], E, [wx, wy]], 1, C.slate, 34);
+      box(ctx, wx - 10, wy, 20, 58, 6, C.slate);
+      ctx.beginPath(); ctx.moveTo(wx - 7, wy + 56); ctx.lineTo(wx + 7, wy + 56); ctx.lineTo(wx, wy + 76); ctx.closePath(); ctx.fill();
+      [[SX, SY, 26], [E[0], E[1], 22], [wx, wy, 18]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = C.blue; ctx.fill(); });
+      ctx.restore();
+
+      // the result, marked simulated
+      const rp = seg(t, 4.3, 4.65);
+      if (rp > 0) {
+        ctx.save(); ctx.globalAlpha = rp; ctx.translate(1300, 330 + lerp(20, 0, eo(rp)));
+        box(ctx, -230, -95, 460, 190, 24, '#fff', C.slate, 5);
+        text(ctx, 'RESULT', 0, -52, { size: 26, weight: 600, font: MONO, color: C.muted, ls: 4 });
+        sw(ctx, -105, 28, .72, { on: false, knob: C.slate });
+        text(ctx, 'OFF', 50, 30, { size: 100, weight: 900, color: C.slate });
+        ctx.restore();
+      }
+      const sp = seg(t, 4.7, 4.95);
+      if (sp > 0) {
+        ctx.save(); ctx.globalAlpha = sp; ctx.translate(1300, 530); ctx.rotate(-.08); const k = lerp(1.7, 1, eo(sp)); ctx.scale(k, k);
+        box(ctx, -210, -46, 420, 92, 12, '#fff', C.ink, 6);
+        text(ctx, 'SIMULATED', 0, 3, { size: 52, weight: 900, color: C.ink, ls: 6 });
+        ctx.restore();
+      }
+    } },
+
+  '3-05_brain': { time: '3:05', dur: 8,
+    line: 'But here\'s the bigger idea. AI models are incredibly good at imagining. They can read every paper ever written and dream up new experiments in seconds.',
+    draw(ctx, t) {
+      const BX = 960, BY = 560, bp = back(seg(t, 0, .8));
+      const lobes = [[-95, -120, 92], [-178, -38, 96], [-165, 72, 96], [-82, 132, 90], [-85, 0, 112]];
+      const all = lobes.concat(lobes.map(([x, y, r]) => [-x, y, r]));
+      const N = 12, emit = i => 1.2 + i * .42;
+      // ideas fly out and settle on a ring
+      for (let i = 0; i < N; i++) {
+        const e = emit(i), p = eo(seg(t, e, e + .7)); if (seg(t, e, e + .7) <= 0) continue;
+        const a = -Math.PI / 2 + i * Math.PI * 2 / N + .13, sx = BX + Math.cos(a) * 230, sy = BY + Math.sin(a) * 170;
+        const ex = BX + Math.cos(a) * 590, ey = BY + Math.sin(a) * 310, x = lerp(sx, ex, p), y = lerp(sy, ey, p), s = back(seg(t, e, e + .5));
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        box(ctx, -70, -46, 140, 92, 20, '#fff', C.blue, 4);
+        if (i % 3 === 0) bulb(ctx, 0, -2, .4);
+        else if (i % 3 === 1) flask(ctx, 0, 0, .42);
+        else { const P = [[-34, 18], [0, -20], [34, 18]]; polyPartial(ctx, [P[0], P[1], P[2]], 1, C.blue, 4);
+          P.forEach(([u, v]) => box(ctx, u - 9, v - 12, 18, 24, 5, '#fff', C.slate, 3)); }
+        ctx.restore();
+        burst(ctx, sx, sy, seg(t, e, e + .5), C.blue, i + 9, 70);
+      }
+      // the brain
+      ctx.save(); ctx.translate(BX, BY); ctx.scale(bp, bp);
+      all.forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x + Math.sign(x) * 8, y, r + 8, 0, 7); ctx.fillStyle = C.blue; ctx.fill(); });
+      all.forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x + Math.sign(x) * 8, y, r, 0, 7); ctx.fillStyle = C.wash; ctx.fill(); });
+      box(ctx, -7, -205, 14, 410, 7, C.blue);
+      [[-1], [1]].forEach(([s]) => {
+        polyPartial(ctx, [[s * 60, -150], [s * 120, -110], [s * 100, -60]], 1, C.blue, 7);
+        polyPartial(ctx, [[s * 210, -10], [s * 150, 10], [s * 160, 70]], 1, C.blue, 7);
+        polyPartial(ctx, [[s * 50, 60], [s * 110, 90], [s * 90, 160]], 1, C.blue, 7);
+      });
+      const dots = [[-120, -40], [-60, -90], [-170, 40], [-60, 20], [120, -40], [60, -90], [170, 40], [60, 20], [-110, 130], [110, 130]];
+      const settle = 1 - seg(t, 6.3, 7.0);
+      [[0, 1], [1, 3], [0, 2], [2, 3], [4, 5], [5, 7], [4, 6], [6, 7], [3, 8], [7, 9]].forEach(([a, b]) => polyPartial(ctx, [dots[a], dots[b]], 1, C.blue, 4));
+      dots.forEach(([x, y], i) => { const pulse = t > 1 ? (.5 + .5 * Math.sin(t * 5 + i * 1.7)) * settle : 0;
+        ctx.beginPath(); ctx.arc(x, y, 11 + 6 * pulse, 0, 7); ctx.fillStyle = mix(C.blue, '#60a5fa', pulse); ctx.fill(); });
+      ctx.restore();
+      text(ctx, 'AI imagines', 960, 110, { size: 80, weight: 900, alpha: seg(t, .2, .6) });
+    } },
+
+  '3-13_lean': { time: '3:13', dur: 8,
+    line: "Lean is incredibly good at proving. It's a special kind of programming language, called a functional programming language, built to show with total certainty that something is true.",
+    draw(ctx, t) {
+      const CODE = ['-- every wiring that fits the data', 'theorem seven_links :', '    forall w, fits w -> has_seven w := by',
+        '  intro w h', '  exact certificate w h'];
+      const KW = new Set(['theorem', 'forall', 'by', 'intro', 'exact']);
+      const m = eio(seg(t, 4.8, 5.6)), total = CODE.join('').length, shown = Math.floor(total * seg(t, .4, 3.4));
+      ctx.save(); ctx.globalAlpha = 1 - m; ctx.translate(960, 495); ctx.scale(lerp(1, .3, m), lerp(1, .3, m)); ctx.translate(-960, -495);
+      box(ctx, 330, 220, 1260, 550, 26, C.panel, C.bar, 3);
+      box(ctx, 330, 220, 1260, 72, [26, 26, 0, 0], '#eef2f7');
+      [0, 1, 2].forEach(i => { ctx.beginPath(); ctx.arc(375 + i * 34, 256, 10, 0, 7); ctx.fillStyle = C.bar; ctx.fill(); });
+      text(ctx, 'Lean', 960, 257, { size: 36, weight: 800, color: C.ink });
+      ctx.font = `400 40px ${MONO}`; const cw = ctx.measureText('M').width;
+      let left = shown, cur = null;
+      CODE.forEach((ln, r) => {
+        const y = 370 + r * 70, comment = ln.startsWith('--'), toks = ln.match(/[A-Za-z_]+|\s+|./g) || [];
+        let col = 0;
+        for (const tok of toks) {
+          const n = Math.min(tok.length, left); if (n <= 0) break;
+          const c = comment ? C.muted : KW.has(tok) ? C.blue : /[:=\->,]/.test(tok) ? C.slate : C.ink;
+          text(ctx, tok.slice(0, n), 420 + col * cw, y, { size: 40, weight: KW.has(tok) ? 700 : 400, font: MONO, color: c, align: 'left' });
+          col += n; left -= n;
+        }
+        if (left <= 0 && !cur) cur = [420 + col * cw, y];
+        if (r > 0) checkBadge(ctx, 378, y, 16, seg(t, 3.6 + r * .12, 3.9 + r * .12));
+      });
+      if (cur && t < 3.6 && (t * 2.2) % 1 < .6) box(ctx, cur[0] + 2, cur[1] - 24, 4, 48, 2, C.blue);
+      const sa = seg(t, 4.2, 4.5);
+      checkBadge(ctx, 400, 725, 16, sa);
+      text(ctx, 'proof checked · no errors', 430, 726, { size: 28, weight: 600, font: MONO, color: C.green, align: 'left', alpha: sa });
+      ctx.restore();
+      checkBadge(ctx, 960, 470, 200, seg(t, 5.1, 5.8), { draw: seg(t, 5.5, 6.1) });
+      text(ctx, 'Proved', 960, 780 + lerp(20, 0, eo(seg(t, 5.9, 6.3))), { size: 96, weight: 900, alpha: seg(t, 5.9, 6.3) });
+    } },
+};
+
+// the closing flow: imagine -> reason -> prove -> discover
+const STATIONS = ['AI imagines', 'Solver reasons', 'Lean proves', 'Labs discover'];
+function station(ctx, i, x, y, p, t, sparkT) {
+  if (p <= 0) return;
+  const s = back(p);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.arc(0, 0, 125, 0, 7); ctx.fillStyle = i === 2 ? C.greenWash : C.wash; ctx.fill();
+  if (i === 0) bulb(ctx, 0, -6, 1.1, { rays: seg(t, sparkT, sparkT + .5) });
+  if (i === 1) magnifier(ctx, -14, -14, 52, { glass: '#fff' });
+  if (i === 2) checkBadge(ctx, 0, 0, 82, 1, { draw: seg(t, sparkT, sparkT + .4) });
+  if (i === 3) {
+    flask(ctx, 0, 4, .95, { level: lerp(.35, .6, eo(seg(t, sparkT, sparkT + 2))) });
+    const R = rng(8);
+    for (let j = 0; j < 7; j++) {
+      const a = -Math.PI * .95 + j * Math.PI * .9 / 6 + (R() - .5) * .2, rr = 150 + R() * 40, q = seg(t, sparkT + j * .32, sparkT + .4 + j * .32);
+      if (q > 0) sparkle(ctx, Math.cos(a) * rr, Math.sin(a) * rr, 26 * back(q) * (j % 2 ? .75 : 1), C.blue);
+    }
+  }
+  ctx.restore();
+}
+SCENES['3-22_flow'] = { time: '3:22', dur: 8,
+  line: 'Put them together, and you get a new way to do science. The AI imagines. The solver reasons. Lean proves. And labs only spend their time and money on experiments that actually move us forward.',
+  draw(ctx, t) {
+    text(ctx, 'A new way to do science', 960, 170, { size: 72, weight: 900, alpha: seg(t, 0, .5) });
+    const X = [270, 730, 1190, 1650], Y = 480, st = [.4, 1.5, 2.6, 3.7];
+    X.forEach((x, i) => {
+      if (i < 3) arrowLine(ctx, x + 145, Y, X[i + 1] - 145, Y, eo(seg(t, st[i] + .5, st[i] + 1.0)), C.blue, 9);
+      station(ctx, i, x, Y, seg(t, st[i], st[i] + .5), t, i === 3 ? 4.4 : st[i] + .4);
+      text(ctx, STATIONS[i], x, 680 + lerp(16, 0, eo(seg(t, st[i] + .2, st[i] + .6))), { size: 46, weight: 800, alpha: seg(t, st[i] + .2, st[i] + .5) });
+    });
+  } };
+SCENES['3-22_flow_endtitle'] = { time: 'end', dur: 2,
+  line: "End title: AI imagines, solver reasons, Lean proves, labs discover. (That's the leap: from AI that guesses, to AI that discovers, and can prove it.)",
+  draw(ctx, t) {
+    text(ctx, 'From AI that guesses', 960, 210 + lerp(20, 0, eo(seg(t, 0, .5))), { size: 80, weight: 900, alpha: seg(t, 0, .4) });
+    text(ctx, 'to AI that discovers, and can prove it', 960, 315 + lerp(20, 0, eo(seg(t, .1, .6))), { size: 64, weight: 800, color: C.blue, alpha: seg(t, .1, .5) });
+    const X = [450, 800, 1150, 1500], Y = 590;
+    X.forEach((x, i) => {
+      const p = seg(t, .25 + i * .1, .7 + i * .1);
+      if (i < 3) arrowLine(ctx, x + 100, Y, X[i + 1] - 100, Y, p, C.blue, 7);
+      ctx.save(); ctx.translate(x, Y); ctx.scale(.66, .66); station(ctx, i, 0, 0, p, 9, 0); ctx.restore();
+      text(ctx, STATIONS[i], x, 725, { size: 34, weight: 800, alpha: p });
+    });
+    text(ctx, 'HelloWorld("print") × LabLoop', 960, 860, { size: 32, weight: 600, font: MONO, color: C.muted, alpha: seg(t, .6, 1.0) });
+  } };
+
+async function main() {
+  const P = new URLSearchParams(location.search), name = P.get('scene'), S = SCENES[name];
+  await Promise.all([400, 500, 600, 700, 800, 900].map(w => document.fonts.load(`${w} 40px Inter`))
+    .concat([400, 600, 700].map(w => document.fonts.load(`${w} 40px ${MONO}`))));
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const frame = t => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); S.draw(ctx, t); };
+  if (!P.get('render')) return frame(+(P.get('t') || 0));
+  const n = Math.round(S.dur * FPS);
+  for (let i = 0; i < n; i++) {
+    frame(i / FPS);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    await fetch(`/put/${name}/${String(i).padStart(4, '0')}.png`, { method: 'PUT', body: blob });
+  }
+  await fetch(`/done/${name}`, { method: 'PUT', body: JSON.stringify({ n, dur: S.dur, time: S.time, line: S.line }) });
+}
+main().catch(e => console.error('ANIM ERROR', e.stack || e));
+</script></body></html>

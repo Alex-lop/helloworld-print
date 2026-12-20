@@ -1,0 +1,26 @@
+[
+  {
+    "file": "0-11_cost.mp4",
+    "time": "0:11",
+    "line": "Here's why it matters. A single experiment can cost a scientist thousands of dollars and months of work.",
+    "duration": 6.0
+  },
+  {
+    "file": "0-17_28billion.mp4",
+    "time": "0:17",
+    "line": "And in the US alone, about $28 billion a year goes to research that other scientists can't reproduce.",
+    "duration": 6.0
+  },
+  {
+    "file": "0-28_switches.mp4",
+    "time": "0:28",
+    "line": "We read 300 papers on how a flower grows. Together, they describe 19 ways genes switch each other on and off. Think of it as the flower's wiring diagram.",
+    "duration": 8.0
+  },
+  {
+    "file": "0-38_sparks.mp4",
+    "time": "0:38",
+    "line": "Put all 19 together, and the wiring doesn't work. It can't explain what scientists actually saw.",
+    "duration": 6.0
+  }
+]
